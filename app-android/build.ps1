@@ -1,0 +1,104 @@
+﻿# Compile et signe LeSysteme.apk, sans Gradle : page web -> aapt2 -> javac -> d8 -> zipalign -> apksigner.
+# La page de l'app est ..\systeme.html, complétée par web\native.js (pont avec le téléphone)
+# et par la configuration de synchro de supabase\supabase.json si ce fichier existe.
+#
+# Outils trouvés automatiquement (ou indiqués en paramètre) :
+#   -jdk  : un JDK 17+ (sinon JAVA_HOME, sinon les dossiers d'installation habituels)
+#   -sdk  : le SDK Android (sinon ANDROID_HOME / ANDROID_SDK_ROOT, sinon %LOCALAPPDATA%\Android\Sdk)
+#           avec build-tools 35+ et platforms;android-35+
+param([string]$jdk = "", [string]$sdk = "")
+$ErrorActionPreference = "Stop"
+$root  = $PSScriptRoot
+
+function Trouver-Jdk {
+  $candidats = @($jdk, $env:JAVA_HOME) + @(
+    "$env:ProgramFiles\Android\openjdk\*", "$env:ProgramFiles\Android\Android Studio\jbr",
+    "$env:ProgramFiles\Eclipse Adoptium\*", "$env:ProgramFiles\Microsoft\jdk-*", "$env:ProgramFiles\Java\*") |
+    Where-Object { $_ } | ForEach-Object { Get-Item $_ -ErrorAction SilentlyContinue } | Sort-Object FullName -Descending
+  foreach ($c in $candidats) { if (Test-Path (Join-Path $c.FullName "bin\javac.exe")) { return $c.FullName } }
+  throw "JDK introuvable : installe un JDK 17 ou plus récent, ou indique-le avec -jdk ""C:\chemin\vers\jdk""."
+}
+function Trouver-Sdk {
+  foreach ($c in @($sdk, $env:ANDROID_HOME, $env:ANDROID_SDK_ROOT, "$env:LOCALAPPDATA\Android\Sdk")) {
+    if ($c -and (Test-Path (Join-Path $c "build-tools"))) { return $c }
+  }
+  throw "SDK Android introuvable : installe-le (build-tools et platforms;android-35), ou indique-le avec -sdk ""C:\chemin\vers\Sdk""."
+}
+$jdk = Trouver-Jdk
+$sdk = Trouver-Sdk
+$bt = (Get-ChildItem "$sdk\build-tools" -Directory | Where-Object { Test-Path "$($_.FullName)\aapt2.exe" } | Sort-Object { [version]($_.Name -replace '[^0-9.].*$', '') } -Descending | Select-Object -First 1).FullName
+$plat = Get-ChildItem "$sdk\platforms" -Directory -Filter "android-*" | Where-Object { Test-Path "$($_.FullName)\android.jar" } | Sort-Object { [int]($_.Name -replace '\D', '') } -Descending | Select-Object -First 1
+if (-not $bt -or -not $plat) { throw "Il manque build-tools ou platforms;android-35 dans le SDK : $sdk" }
+$jar = Join-Path $plat.FullName "android.jar"
+"Outils : JDK $jdk · build-tools $(Split-Path $bt -Leaf) · $($plat.Name)"
+$out   = Join-Path $root "build"
+$versionCode = "2"
+$versionName = "2.0"
+$env:JAVA_HOME = $jdk
+$env:Path = "$jdk\bin;$env:Path"
+$utf8 = New-Object System.Text.UTF8Encoding $false
+
+function Run($exe, [string[]]$a) { & $exe @a; if ($LASTEXITCODE -ne 0) { throw "Échec : $exe $($a -join ' ')" } }
+
+if (Test-Path $out) { Remove-Item -Recurse -Force $out }
+New-Item -ItemType Directory -Force "$out\classes", "$out\dex", "$out\gen", "$out\assets" | Out-Null
+
+"1/7 Page de l'app"
+$page = [IO.File]::ReadAllText((Join-Path $root "..\systeme.html"), $utf8)
+$cfgFile = Join-Path $root "supabase\supabase.json"
+if (Test-Path $cfgFile) {
+  $cfg = Get-Content $cfgFile -Raw | ConvertFrom-Json
+  $cfgJs = "window.SYSTEME_CONFIG = " + (@{ supabaseUrl = $cfg.supabaseUrl; supabaseKey = $cfg.supabaseKey } | ConvertTo-Json -Compress) + ";"
+  "   synchro : $($cfg.supabaseUrl)"
+} else {
+  $cfgJs = "window.SYSTEME_CONFIG = {};"
+  "   synchro : pas de supabase.json, l'app gardera les données sur le téléphone"
+}
+[IO.File]::WriteAllText("$out\assets\config.js", $cfgJs, $utf8)
+Copy-Item (Join-Path $root "web\native.js") "$out\assets\native.js"
+# Politique de sécurité (CSP) : la page ne peut charger que ses propres scripts et les polices Google,
+# et ne peut contacter aucun serveur elle-même (tout passe par le pont natif, qui filtre les serveurs).
+$csp = "default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' file: data: blob:; media-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+$head = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + $csp + '"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark">' +
+        '<script src="config.js"></script><script src="native.js"></script></head><body style="margin:0">'
+[IO.File]::WriteAllText("$out\assets\index.html", $head + $page + "</body></html>", $utf8)
+
+"2/7 Ressources"
+Run "$bt\aapt2.exe" @("compile", "--dir", "$root\res", "-o", "$out\res.zip")
+Run "$bt\aapt2.exe" @("link", "-o", "$out\base.apk", "-I", $jar, "--manifest", "$root\AndroidManifest.xml",
+  "-A", "$out\assets", "--java", "$out\gen", "--min-sdk-version", "26", "--target-sdk-version", "35",
+  "--version-code", $versionCode, "--version-name", $versionName, "$out\res.zip")
+
+"3/7 Java"
+$src = @(Get-ChildItem "$root\src" -Recurse -Filter *.java | ForEach-Object FullName) + @(Get-ChildItem "$out\gen" -Recurse -Filter *.java | ForEach-Object FullName)
+Run "$jdk\bin\javac.exe" (@("--release", "11", "-classpath", $jar, "-d", "$out\classes", "-encoding", "UTF-8", "-Xlint:-options") + $src)
+
+"4/7 Dex"
+$classes = Get-ChildItem "$out\classes" -Recurse -Filter *.class | ForEach-Object FullName
+Run "$bt\d8.bat" (@("--release", "--min-api", "26", "--lib", $jar, "--output", "$out\dex") + $classes)
+
+"5/7 Assemblage"
+Copy-Item "$out\base.apk" "$out\unsigned.apk"
+Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+$z = [System.IO.Compression.ZipFile]::Open("$out\unsigned.apk", "Update")
+[void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z, "$out\dex\classes.dex", "classes.dex")
+$z.Dispose()
+Run "$bt\zipalign.exe" @("-f", "-p", "4", "$out\unsigned.apk", "$out\aligned.apk")
+
+"6/7 Clé de signature"
+$ks = Join-Path $root "signature\le-systeme.jks"
+$pwFile = Join-Path $root "signature\mot-de-passe.txt"
+if (-not (Test-Path $ks)) {
+  New-Item -ItemType Directory -Force (Split-Path $ks) | Out-Null
+  $pw = -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 24 | ForEach-Object { [char]$_ })
+  Set-Content -Path $pwFile -Value $pw -Encoding ascii -NoNewline
+  Run "$jdk\bin\keytool.exe" @("-genkeypair", "-keystore", $ks, "-alias", "systeme", "-keyalg", "RSA", "-keysize", "2048",
+    "-validity", "10000", "-storepass", $pw, "-keypass", $pw, "-dname", "CN=Le Systeme")
+}
+$pw = (Get-Content $pwFile -Raw).Trim()
+
+"7/7 Signature"
+$apk = Join-Path $root "LeSysteme.apk"
+Run "$bt\apksigner.bat" @("sign", "--ks", $ks, "--ks-key-alias", "systeme", "--ks-pass", "pass:$pw", "--key-pass", "pass:$pw", "--out", $apk, "$out\aligned.apk")
+Run "$bt\apksigner.bat" @("verify", "--print-certs", $apk) | Select-Object -First 1
+"APK prêt : $apk ($([math]::Round((Get-Item $apk).Length / 1KB)) Ko) · version $versionName"

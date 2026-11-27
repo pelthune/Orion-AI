@@ -1,0 +1,550 @@
+/* Le Système · adaptateur Android
+   Branche la page sur le téléphone à travers window.SystemeNative (Bridge.java) :
+   - Jarvis : API Claude avec la clé de l'utilisateur (gardée côté Android, jamais lue ici), recherche web incluse
+   - micro et voix du téléphone
+   - agenda du téléphone (comptes Google inclus)
+   - synchro par compte (Supabase), si l'app a été configurée avec un projet
+   Il expose la même interface que les capacités d'artefact (window.claude.use), si bien que la page ne change presque pas. */
+(function(){
+"use strict";
+const N = window.SystemeNative;
+if(!N) return;
+const CFG = window.SYSTEME_CONFIG || {};
+const parse = s => { try{ return JSON.parse(s); }catch(e){ return null; } };
+let seq = 0;
+const nid = () => "n" + (++seq) + "-" + Date.now();
+
+/* ---------------- réseau (fait par le téléphone) ---------------- */
+const httpWait = {};
+window.__nativeHttp = (id, status, body) => { const w = httpWait[id]; if(w){ delete httpWait[id]; w({status, body}); } };
+const DESKTOP = !!N.desktop; // version PC (Electron) : pas de micro, de voix ni d'agenda du téléphone
+function http(method, url, headers, body, keyProvider){
+  if(N.httpAsync) return N.httpAsync(method, url, headers || {}, body == null ? "" : (typeof body === "string" ? body : JSON.stringify(body)), keyProvider || "");
+  return new Promise(res => {
+    const id = nid(); httpWait[id] = res;
+    N.http(id, method, url, JSON.stringify(headers || {}), body == null ? "" : (typeof body === "string" ? body : JSON.stringify(body)), keyProvider || "");
+  });
+}
+function raceAbort(p, signal, text){
+  if(!signal) return p;
+  return new Promise((res, rej) => {
+    if(signal.aborted) return rej({code:"cancelled", message:"annulé", text});
+    const onAbort = () => rej({code:"cancelled", message:"annulé", text});
+    signal.addEventListener("abort", onAbort, {once:true});
+    p.then(v => { signal.removeEventListener("abort", onAbort); res(v); }, e => { signal.removeEventListener("abort", onAbort); rej(e); });
+  });
+}
+
+/* ---------------- Jarvis : choix du modèle (HTTP brut, pas de SDK possible dans cette page sans compilation) ---------------- */
+const MODELS = {
+  sonnet:{id:"claude-sonnet-5-5", label:"Sonnet 5.5", provider:"anthropic"},
+  opus:{id:"claude-opus-5-5", label:"Opus 5.5", provider:"anthropic"},
+  gemini:{id:"gemini-4-argon", label:"Gemini 4 Argon", provider:"gemini"},
+  openrouter:{id:"openrouter/free", label:"OpenRouter (gratuit)", provider:"openrouter"}
+};
+// OpenRouter : modèle open source gratuit choisi dans Réglages (par défaut, le routeur qui prend un modèle gratuit disponible).
+const OR_ID = /^[a-z0-9._\/:-]{1,100}$/i;
+function orModel(){ let m = null; try{ m = localStorage.getItem(OR_KEY); }catch(e){} return m && OR_ID.test(m) ? m : "openrouter/free"; }
+// Profil actif : chaque profil a ses propres clés API et son propre modèle. Le premier profil (« principal ») garde les réglages d'origine.
+function profileId(){ try{ const p = JSON.parse(localStorage.getItem("systeme-profils") || "null"); return p && p.current && p.current !== "principal" && /^[A-Za-z0-9]{1,24}$/.test(p.current) ? p.current : ""; }catch(e){ return ""; } }
+const PID = profileId();
+const kp = p => PID ? p + ":" + PID : p;
+const MODEL_KEY = "systeme-modele" + (PID ? "-" + PID : "");
+const OR_KEY = "systeme-or-modele" + (PID ? "-" + PID : "");
+function modelChoice(){ let m = null; try{ m = localStorage.getItem(MODEL_KEY); }catch(e){} return MODELS[m] ? m : "sonnet"; }
+const PROVIDER_NAME = {anthropic:"Anthropic", gemini:"Google", openrouter:"OpenRouter"};
+function toTurns(input){
+  const turns = typeof input === "string" ? [{role:"user", content:input}] : input;
+  const out = [];
+  for(const t of turns){
+    const last = out[out.length-1];
+    if(last && last.role === t.role) last.content += "\n\n" + String(t.content);
+    else out.push({role:t.role, content:String(t.content)});
+  }
+  return out;
+}
+function apiError(provider, status, body){
+  const j = parse(body), msg = (j && j.error && (j.error.message || j.error.status)) || String(body || "");
+  const who = PROVIDER_NAME[provider];
+  const console_ = provider === "gemini" ? "aistudio.google.com" : provider === "openrouter" ? "openrouter.ai/settings/credits" : "platform.claude.com/settings/billing";
+  if(provider === "openrouter" && status === 429) return {code:"rate_limited", message:msg, text:"Limite gratuite d'OpenRouter atteinte (ou modèle saturé) : réessaie un peu plus tard, ou choisis un autre modèle gratuit dans Réglages."};
+  if(provider === "openrouter" && status === 402) return {code:"no_credit", message:msg, text:`Ce modèle OpenRouter n'est pas gratuit : choisis un modèle « gratuit » dans Réglages.\n(Message d'OpenRouter : ${msg.slice(0, 300)})`};
+  if(status === -2) return {code:"no_key", message:"Clé API manquante", text:`Ajoute ta clé API ${who} dans Réglages pour que je puisse réfléchir.`};
+  if(status === -1) return {code:"upstream_error", message:"Pas de connexion internet."};
+  if(status === 401 || status === 403 || /api key not valid|invalid api key|API_KEY_INVALID/i.test(msg)) return {code:"bad_key", message:msg, text:`Ta clé API est refusée par ${who}. Vérifie-la dans Réglages.`};
+  if(provider === "gemini" && /free tier|billing|FAILED_PRECONDITION/i.test(msg)) return {code:"no_credit", message:msg, text:"Gemini 4 Argon n'est pas disponible sans facturation : active-la sur aistudio.google.com."};
+  if(status === 429) return {code:"rate_limited", message:msg};
+  if(/credit|balance|billing|quota/i.test(msg)) return {code:"no_credit", message:msg, text:`Ton compte API n'a plus de crédit : recharge-le sur ${console_}.\n(Message de ${who} : ${msg.slice(0, 300)})`};
+  if(status === 529 || status >= 500) return {code:"upstream_error", message:"Le service d'IA est surchargé, réessaie dans un instant."};
+  return {code:"upstream_error", message:msg};
+}
+async function runTool(byName, name, args, signal){
+  const t = byName[name];
+  if(!t) return {ok:false, out:"Outil inconnu."};
+  try{
+    const out = await t.execute(args || {}, {signal: signal || new AbortController().signal});
+    return {ok:true, out: typeof out === "string" ? out : JSON.stringify(out == null ? null : out)};
+  }catch(e){ return {ok:false, out:"Erreur : " + ((e && e.message) || e)}; }
+}
+
+// Claude Sonnet 5.5 / Opus 5.5 : Messages API, recherche web côté Anthropic
+const CLAUDE_API = "https://api.anthropic.com/v1/messages";
+let webDisabled = false;
+const CLAUDE_HEADERS = {"content-type":"application/json", "anthropic-version":"2026-10-21", "anthropic-beta":"server-side-fallback-2026-07-01"};
+async function sampleClaude(model, input, opts){
+  const signal = opts.signal;
+  const client = opts.tools || [];
+  const byName = {}; client.forEach(t => { byName[t.name] = t; });
+  const tools = client.map(t => ({name:t.name, description:t.description, input_schema:t.inputSchema || {type:"object", properties:{}}}));
+  // Recherche web côté Anthropic, limitée à la source choisie (YouTube, Wikipédia…) si besoin.
+  const web = {type:"web_search_20260209", name:"web_search", max_uses:3};
+  if(Array.isArray(opts.domains) && opts.domains.length) web.allowed_domains = opts.domains;
+  let tools2 = webDisabled ? tools : tools.concat([web]), webNote = false;
+  const messages = toTurns(input);
+  let text = "", truncated = false;
+  for(let round = 0; round < 10; round++){
+    const body = {model:model.id, max_tokens:16000, messages, tools:tools2, output_config:{effort:"medium"}, fallbacks:"default"};
+    const r = await raceAbort(http("POST", CLAUDE_API, CLAUDE_HEADERS, body, kp("anthropic")), signal, text);
+    // Recherche web désactivée sur le compte API : on répond sans le web, et on le signale.
+    if(r.status === 400 && !webDisabled && /web.?search/i.test(String(r.body))){ webDisabled = true; webNote = true; tools2 = tools; round--; continue; }
+    if(r.status !== 200){ const e = apiError("anthropic", r.status, r.body); if(text) e.text = text + (e.text ? "\n" + e.text : ""); throw e; }
+    const msg = parse(r.body);
+    if(!msg) throw {code:"upstream_error", message:"Réponse illisible.", text};
+    if(msg.stop_reason === "refusal") throw {code:"refused", message:"Jarvis ne peut pas répondre à ça."};
+    const content = msg.content || [];
+    messages.push({role:"assistant", content}); // renvoyé tel quel (blocs de réflexion compris)
+    const said = content.filter(b => b.type === "text").map(b => b.text).join("");
+    if(said.trim()){ text = text ? text + "\n\n" + said : said; if(opts.onText){ try{ opts.onText({text, delta:said}); }catch(e){} } }
+    if(msg.stop_reason === "pause_turn") continue;
+    if(msg.stop_reason === "tool_use"){
+      const calls = content.filter(b => b.type === "tool_use");
+      const results = await Promise.all(calls.map(async c => {
+        const r2 = await runTool(byName, c.name, c.input, signal);
+        return r2.ok ? {type:"tool_result", tool_use_id:c.id, content:r2.out} : {type:"tool_result", tool_use_id:c.id, content:r2.out, is_error:true};
+      }));
+      if(signal && signal.aborted) throw {code:"cancelled", message:"annulé", text};
+      messages.push({role:"user", content:results}); // tous les résultats dans un seul message
+      continue;
+    }
+    truncated = msg.stop_reason === "max_tokens";
+    break;
+  }
+  if(!text.trim()) throw {code:"empty_completion", message:"Réponse vide."};
+  if(webNote) text += "\n\n(Recherche web désactivée sur ton compte Anthropic : active-la dans les réglages de ton organisation sur platform.claude.com. J'ai répondu sans le web.)";
+  return {text, truncated, modelTierApplied:"default"};
+}
+
+// Gemini 4 Argon : Interactions API de Google, sans état (tout l'historique est renvoyé), recherche Google intégrée
+const GEMINI_API = "https://generativelanguage.googleapis.com/v1beta/interactions";
+const GEMINI_HEADERS = {"content-type":"application/json", "Api-Revision":"2026-05-20"};
+function geminiSchema(s){
+  // Google n'accepte qu'un sous-ensemble du schéma : on garde type, description, enum, items, properties, required.
+  if(!s || typeof s !== "object") return s;
+  const out = {};
+  for(const k of ["type","description","enum","required"]) if(s[k] !== undefined) out[k] = s[k];
+  if(s.items) out.items = geminiSchema(s.items);
+  if(s.properties){ out.properties = {}; for(const p in s.properties) out.properties[p] = geminiSchema(s.properties[p]); }
+  return out;
+}
+async function sampleGemini(model, input, opts){
+  const signal = opts.signal;
+  const client = opts.tools || [];
+  const byName = {}; client.forEach(t => { byName[t.name] = t; });
+  const tools = client.map(t => ({type:"function", name:t.name, description:t.description, parameters:geminiSchema(t.inputSchema || {type:"object", properties:{}})}));
+  tools.push({type:"google_search"});
+  const history = toTurns(input).map(t => ({type: t.role === "user" ? "user_input" : "model_output", content:[{type:"text", text:t.content}]}));
+  let text = "", truncated = false;
+  for(let round = 0; round < 10; round++){
+    const body = {model:model.id, input:history, tools, generation_config:{thinking_level:"medium"}, store:false};
+    const r = await raceAbort(http("POST", GEMINI_API, GEMINI_HEADERS, body, kp("gemini")), signal, text);
+    if(r.status !== 200){ const e = apiError("gemini", r.status, r.body); if(text) e.text = text + (e.text ? "\n" + e.text : ""); throw e; }
+    const res = parse(r.body);
+    if(!res) throw {code:"upstream_error", message:"Réponse illisible.", text};
+    const steps = res.steps || [];
+    history.push(...steps); // renvoyés tels quels (réflexions et signatures comprises)
+    const said = steps.filter(s => s.type === "model_output").map(s => (s.content || []).filter(c => c.type === "text").map(c => c.text).join("")).join("");
+    if(said.trim()){ text = text ? text + "\n\n" + said : said; if(opts.onText){ try{ opts.onText({text, delta:said}); }catch(e){} } }
+    const calls = steps.filter(s => s.type === "function_call");
+    if(calls.length){
+      const results = await Promise.all(calls.map(async c => {
+        const r2 = await runTool(byName, c.name, c.arguments, signal);
+        return {type:"function_result", name:c.name, call_id:c.id, result:[{type:"text", text:r2.out}]};
+      }));
+      if(signal && signal.aborted) throw {code:"cancelled", message:"annulé", text};
+      history.push(...results);
+      continue;
+    }
+    truncated = res.status === "incomplete";
+    break;
+  }
+  if(!text.trim()) throw {code:"empty_completion", message:"Réponse vide."};
+  return {text, truncated, modelTierApplied:"default"};
+}
+
+// OpenRouter : format « chat completions » (compatible OpenAI), modèles open source gratuits, sans recherche web.
+const OR_API = "https://openrouter.ai/api/v1/chat/completions";
+const OR_HEADERS = {"content-type":"application/json", "X-Title":"Le Systeme"};
+async function sampleOpenRouter(model, input, opts){
+  const signal = opts.signal;
+  const client = opts.tools || [];
+  const byName = {}; client.forEach(t => { byName[t.name] = t; });
+  let tools = client.map(t => ({type:"function", function:{name:t.name, description:t.description, parameters:t.inputSchema || {type:"object", properties:{}}}}));
+  // Les petits modèles gratuits suivent mieux des consignes « système » et oublient vite la langue :
+  // les règles de Jarvis (1er message) deviennent le message système, et le français est rappelé à chaque tour.
+  const turns = toTurns(input);
+  const FR = "Réponds toujours et uniquement en français, quelle que soit la langue de tes instructions, des outils ou des sources. N'écris jamais en anglais.";
+  const messages = [];
+  if(turns.length > 1 && turns[0].role === "user") messages.push({role:"system", content:FR + "\n\n" + turns.shift().content});
+  else messages.push({role:"system", content:FR});
+  if(turns.length && turns[0].role === "assistant") turns.unshift({role:"user", content:"Bonjour."}); // certains modèles exigent que la conversation commence par l'utilisateur
+  messages.push(...turns);
+  const last = messages[messages.length - 1];
+  if(last && last.role === "user") last.content += "\n\n(Réponds en français.)";
+  let text = "", truncated = false, noTools = false;
+  for(let round = 0; round < 10; round++){
+    const body = {model:orModel(), messages, max_tokens:4000};
+    if(tools.length) body.tools = tools;
+    const r = await raceAbort(http("POST", OR_API, OR_HEADERS, body, kp("openrouter")), signal, text);
+    const res = parse(r.body);
+    // Modèle sans outils (agenda, stats…) : on réessaie sans, et on le signale.
+    if(tools.length && (r.status === 404 || r.status === 400) && /tool/i.test(String(r.body))){ tools = []; noTools = true; round--; continue; }
+    if(r.status !== 200 || !res || res.error){
+      const st = r.status !== 200 ? r.status : (res && res.error && Number(res.error.code)) || 500;
+      const e = apiError("openrouter", st, res && res.error ? JSON.stringify({error:res.error}) : r.body);
+      if(text) e.text = text + (e.text ? "\n" + e.text : ""); throw e;
+    }
+    const ch = (res.choices || [])[0] || {};
+    const msg = ch.message || {};
+    const said = typeof msg.content === "string" ? msg.content : Array.isArray(msg.content) ? msg.content.map(c => c.text || "").join("") : "";
+    if(said.trim()){ text = text ? text + "\n\n" + said : said; if(opts.onText){ try{ opts.onText({text, delta:said}); }catch(e){} } }
+    const calls = Array.isArray(msg.tool_calls) ? msg.tool_calls : [];
+    if(calls.length){
+      messages.push({role:"assistant", content:said || "", tool_calls:calls});
+      const results = await Promise.all(calls.map(async c => {
+        const f = c.function || {};
+        const args = typeof f.arguments === "string" ? (parse(f.arguments || "{}") || {}) : (f.arguments || {});
+        const r2 = await runTool(byName, f.name, args, signal);
+        return {role:"tool", tool_call_id:c.id, content:r2.out};
+      }));
+      if(signal && signal.aborted) throw {code:"cancelled", message:"annulé", text};
+      messages.push(...results);
+      continue;
+    }
+    truncated = ch.finish_reason === "length";
+    break;
+  }
+  if(!text.trim()) throw {code:"empty_completion", message:"Réponse vide du modèle gratuit : réessaie, ou choisis-en un autre dans Réglages."};
+  if(noTools) text += "\n\n(Ce modèle gratuit ne sait pas utiliser l'agenda ni tes stats : choisis-en un autre dans Réglages pour ça.)";
+  return {text, truncated, modelTierApplied:"default"};
+}
+// Liste des modèles gratuits (publique, sans clé) : ceux qui savent utiliser des outils d'abord.
+async function orFreeModels(){
+  const r = await http("GET", "https://openrouter.ai/api/v1/models", {});
+  const j = parse(r.body);
+  if(r.status !== 200 || !j || !Array.isArray(j.data)) throw new Error(r.status === -1 ? "Pas de connexion internet." : "Liste des modèles indisponible.");
+  return j.data
+    .filter(m => m && OR_ID.test(String(m.id)) && m.pricing && Number(m.pricing.prompt) === 0 && Number(m.pricing.completion) === 0)
+    .map(m => ({id:m.id, name:String(m.name || m.id).slice(0, 80), tools:Array.isArray(m.supported_parameters) && m.supported_parameters.includes("tools")}))
+    .sort((a, b) => (a.id === "openrouter/free" ? -1 : b.id === "openrouter/free" ? 1 : 0) || (b.tools - a.tools) || a.name.localeCompare(b.name));
+}
+
+async function sample(input, opts){
+  opts = opts || {};
+  if(opts.signal && opts.signal.aborted) throw {code:"cancelled", message:"annulé"};
+  const m = MODELS[modelChoice()];
+  if(m.provider === "openrouter") return sampleOpenRouter(m, input, opts);
+  return m.provider === "gemini" ? sampleGemini(m, input, opts) : sampleClaude(m, input, opts);
+}
+sample.limits = async () => ({maxPromptBytes:262144, tools:{maxCount:40}, modelTiers:["default","quick","complex"]});
+sample.json = async (input, opts) => { const r = await sample(input, opts); const m = r.text.match(/[\[{][\s\S]*[\]}]/); if(!m) throw {code:"invalid_json", message:"Pas de JSON.", text:r.text}; return JSON.parse(m[0]); };
+
+/* ---------------- micro (reconnaissance vocale du téléphone) ---------------- */
+const dh = {partial:[], final:[], state:[]};
+let dState = "idle", dStart = null, dStopping = false;
+const off = (arr, f) => () => { const i = arr.indexOf(f); if(i >= 0) arr.splice(i, 1); };
+function setDState(s, reason){ dState = s; dh.state.forEach(f => { try{ f(reason ? {state:s, reason} : {state:s}); }catch(e){} }); }
+window.__nativeDict = (type, text) => {
+  if(type === "ready"){ setDState("listening"); if(dStart){ dStart.res(); dStart = null; } }
+  else if(type === "partial") dh.partial.forEach(f => f({text}));
+  else if(type === "final"){ dh.partial.forEach(f => f({text:""})); if(text) dh.final.forEach(f => f({text:" " + text})); }
+  else if(type === "end"){ const r = dStopping ? "stopped" : "viewer_stopped"; dStopping = false; setDState("idle", r); }
+  else if(type === "error"){
+    const reason = text === "permission" ? "dismissed" : text === "unavailable" ? "unavailable" : text === "nomatch" ? "viewer_stopped" : "upstream_error";
+    if(dStart){ dStart.rej({code: reason === "viewer_stopped" ? "stopped" : reason, message:text}); dStart = null; }
+    dStopping = false; setDState("idle", reason);
+  }
+};
+const DICT = {
+  start(){ return new Promise((res, rej) => { dStart = {res, rej}; dStopping = false; setDState("starting"); N.startListening(); }); },
+  stop(){
+    if(dState === "idle") return Promise.resolve();
+    dStopping = true; N.stopListening();
+    return new Promise(res => { const u = DICT.onState(e => { if(e.state === "idle"){ u(); res(); } }); setTimeout(res, 4000); });
+  },
+  active(){ return dState !== "idle"; },
+  onPartial(f){ dh.partial.push(f); return off(dh.partial, f); },
+  onFinal(f){ dh.final.push(f); return off(dh.final, f); },
+  onState(f){ dh.state.push(f); return off(dh.state, f); }
+};
+
+/* ---------------- voix : la page utilise speechSynthesis, branché ici sur la voix du téléphone ---------------- */
+let voices = []; const vcb = [];
+let voicesAsked = 0;
+function readVoices(){
+  voices = (parse(N.voices()) || []).map(v => ({name:v.name, lang:String(v.lang || "").replace("_","-"), voiceURI:v.name, localService:!v.network, default:false}));
+}
+// Appelé par Android quand la synthèse vocale est prête : c'est le seul moment où l'on prévient la page.
+window.__nativeVoices = () => { readVoices(); vcb.forEach(f => { try{ f(); }catch(e){} }); };
+const speaking = {};
+const synth = {
+  speaking:false, pending:false, paused:false,
+  // Lecture silencieuse (sans prévenir la page) et au plus une fois par seconde : évite une boucle de rafraîchissement.
+  getVoices(){ if(!voices.length && Date.now() - voicesAsked > 1000){ voicesAsked = Date.now(); readVoices(); } return voices; },
+  speak(u){ const id = nid(); speaking[id] = u; N.speak(id, String(u.text || ""), u.voice ? u.voice.name : "", +u.rate || 1, +u.pitch || 1); },
+  cancel(){ N.stopSpeak(); Object.keys(speaking).forEach(id => window.__nativeSpeak(id, "end")); },
+  pause(){}, resume(){},
+  addEventListener(t, f){ if(t === "voiceschanged") vcb.push(f); }, removeEventListener(){}
+};
+window.__nativeSpeak = (id, ev) => {
+  const u = speaking[id]; if(!u) return;
+  if(ev === "start"){ synth.speaking = true; if(u.onstart) u.onstart(); }
+  else { delete speaking[id]; synth.speaking = Object.keys(speaking).length > 0; if(u.onend) u.onend(); }
+};
+function Utter(text){ this.text = text; this.lang = "fr-FR"; this.rate = 1; this.pitch = 1; this.voice = null; this.onstart = null; this.onend = null; this.onerror = null; }
+if(!DESKTOP){ // sur PC, la voix de Windows est déjà disponible dans la page
+  try{ Object.defineProperty(window, "speechSynthesis", {value:synth, configurable:true}); }catch(e){ window.speechSynthesis = synth; }
+  try{ Object.defineProperty(window, "SpeechSynthesisUtterance", {value:Utter, configurable:true}); }catch(e){ window.SpeechSynthesisUtterance = Utter; }
+}
+
+/* ---------------- agenda du téléphone, présenté comme le connecteur Google Agenda attendu par la page ---------------- */
+const calWait = {};
+window.__nativeCal = (id, ok, json) => { const w = calWait[id]; if(w){ delete calWait[id]; w(ok, json); } };
+function cal(fn, a, b){
+  return new Promise((res, rej) => {
+    const id = nid();
+    calWait[id] = (ok, json) => ok ? res(parse(json)) : rej(json === "permission"
+      ? {code:"approval_required", message:"Autorise l'accès à l'agenda du téléphone, puis réessaie."}
+      : {code:"tool_error", message:json});
+    if(b === undefined) N[fn](id, a); else N[fn](id, a, b);
+  });
+}
+const pad2 = n => String(n).padStart(2, "0");
+function localMs(s){ s = String(s || ""); if(/^\d{4}-\d{2}-\d{2}$/.test(s)) s += "T00:00:00"; return new Date(s.replace(/([+-]\d\d:\d\d|Z)$/, "")).getTime(); }
+function utcDay(s){ const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? Date.UTC(+m[1], +m[2]-1, +m[3]) : NaN; }
+function isoLocalDate(ms){ const d = new Date(ms); return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth()+1)}-${pad2(d.getUTCDate())}`; }
+const watches = [];
+const MCP = {
+  async callTool(server, tool, input){
+    if(server !== "Google Calendar") throw {code:"server_not_connected", message:"Indisponible dans l'app."};
+    input = input || {};
+    if(tool === "list_events"){
+      const start = input.startTime ? localMs(input.startTime) : Date.now();
+      const end = input.endTime ? localMs(input.endTime) : start + 7 * 864e5;
+      const rows = await cal("calList", start, end) || [];
+      const events = rows.map(x => x.journee
+        ? {summary:x.titre, start:{date:isoLocalDate(x.debut)}, end:{date:isoLocalDate(x.fin)}, location:x.lieu}
+        : {summary:x.titre, start:{dateTime:new Date(x.debut).toISOString()}, end:{dateTime:new Date(x.fin).toISOString()}, location:x.lieu});
+      return {content:[], payload:{events}};
+    }
+    if(tool === "create_event"){
+      const allDay = !!input.allDay;
+      let debut = allDay ? utcDay(input.startTime) : localMs(input.startTime);
+      let fin = allDay ? utcDay(input.endTime) : localMs(input.endTime);
+      if(!isFinite(debut)) throw {code:"tool_error", message:"Date de début illisible."};
+      if(!isFinite(fin) || fin <= debut) fin = debut + (allDay ? 864e5 : 36e5);
+      await cal("calInsert", JSON.stringify({titre:input.summary || "Rendez-vous", debut, fin, journee:allDay, lieu:input.location || "", notes:input.description || ""}));
+      return {content:[], payload:{ok:true}};
+    }
+    throw {code:"bad_request", message:"Outil inconnu."};
+  },
+  watchTool(server, tool, input, handler, opts){
+    let stop = false;
+    const run = async () => {
+      if(stop) return;
+      try{ const r = await MCP.callTool(server, tool, input); if(!stop) handler({type:"data", result:r}); }
+      catch(e){ if(!stop) handler({type:"error", error:e}); }
+    };
+    run(); watches.push(run);
+    const iv = setInterval(run, (opts && opts.refetchInterval) || 600000);
+    return () => { stop = true; clearInterval(iv); const i = watches.indexOf(run); if(i >= 0) watches.splice(i, 1); };
+  },
+  async invalidate(){ watches.forEach(f => f()); },
+  async listTools(){ return {servers:[{server:"Google Calendar", authStatus:"connected", tools:[{name:"list_events"},{name:"create_event"}]}]}; },
+  async describeTool(){ throw {code:"bad_request", message:"Pas de schéma."}; }
+};
+window.__nativePerm = (perm, ok) => { if(ok && /CALENDAR/.test(perm)) watches.forEach(f => f()); };
+
+/* ---------------- synchro par compte (Supabase) ---------------- */
+// Serveur de synchro : celui choisi dans Réglages, sinon celui fourni avec l'app (config.js).
+const SRV_KEY = "systeme-serveur";
+let custom = null; try{ custom = parse(localStorage.getItem(SRV_KEY) || "null"); }catch(e){}
+const srv = custom && custom.url && custom.key ? custom : (CFG.supabaseUrl && CFG.supabaseKey ? {url:CFG.supabaseUrl, key:CFG.supabaseKey} : null);
+const SUPA = srv ? {url:String(srv.url).replace(/\/$/, ""), key:srv.key, custom:!!(custom && custom.url)} : null;
+function checkServer(url, key){
+  url = String(url || "").trim().replace(/\/$/, ""); key = String(key || "").trim();
+  if(!/^https:\/\/[a-z0-9-]{1,63}\.supabase\.co$/i.test(url)) throw new Error("L'adresse doit ressembler à https://ton-projet.supabase.co (seuls les projets Supabase sont acceptés).");
+  if(/^sb_secret_/i.test(key)) throw new Error("C'est une clé secrète : ne la mets jamais dans l'app. Utilise la clé « publishable ».");
+  if(/^eyJ/.test(key)){
+    let role = ""; try{ role = JSON.parse(atob(key.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).role; }catch(e){}
+    if(role === "service_role") throw new Error("C'est la clé service_role (secrète) : utilise la clé « anon » ou « publishable ».");
+  } else if(!/^sb_publishable_/.test(key)) throw new Error("La clé doit commencer par sb_publishable_ (ou être la clé « anon »).");
+  return {url, key};
+}
+const SKEY = "systeme-session";
+let session = null; try{ session = parse(localStorage.getItem(SKEY) || "null"); }catch(e){}
+function saveSession(s){ session = s; try{ if(s) localStorage.setItem(SKEY, JSON.stringify(s)); else localStorage.removeItem(SKEY); }catch(e){} }
+async function auth(path, body){
+  const r = await http("POST", SUPA.url + "/auth/v1/" + path, {"apikey":SUPA.key, "content-type":"application/json"}, body);
+  const j = parse(r.body) || {};
+  if(r.status < 200 || r.status >= 300){
+    const m = j.error_description || j.msg || j.message || "";
+    if(r.status === -1) throw new Error("Pas de connexion internet.");
+    if(/invalid login/i.test(m)) throw new Error("E-mail ou mot de passe incorrect.");
+    if(/not confirmed/i.test(m)) throw new Error("Confirme d'abord ton adresse avec le lien reçu par e-mail.");
+    if(/already registered/i.test(m)) throw new Error("Un compte existe déjà avec cet e-mail : connecte-toi.");
+    if(/password/i.test(m)) throw new Error("Mot de passe trop court (6 caractères minimum).");
+    throw new Error(m || ("Erreur " + r.status));
+  }
+  return j;
+}
+function keep(j){ saveSession({access:j.access_token, refresh:j.refresh_token, exp:Date.now() + ((j.expires_in || 3600) - 60) * 1000, uid:j.user && j.user.id, email:j.user && j.user.email}); }
+async function token(){
+  if(!session) return null;
+  if(Date.now() > session.exp){
+    try{ keep(await auth("token?grant_type=refresh_token", {refresh_token:session.refresh})); }
+    catch(e){ if(!/internet/i.test(e.message)) saveSession(null); return null; }
+  }
+  return session.access;
+}
+async function rest(method, path, body){
+  const t = await token();
+  if(!t) throw {code:"revoked", message:"Non connecté."};
+  const r = await http(method, SUPA.url + "/rest/v1/" + path, {"apikey":SUPA.key, "authorization":"Bearer " + t, "content-type":"application/json"}, body);
+  if(r.status < 200 || r.status >= 300){
+    const code = r.status === 401 ? "revoked" : r.status === 413 ? "quota_exceeded" : r.status === 400 ? "invalid_argument" : "unavailable";
+    throw {code, message:String(r.body || r.status)};
+  }
+  return parse(r.body);
+}
+const polls = [];
+const snap = row => ({exists:!!row, data:() => row ? row.data : undefined, metadata:{fromCache:false, hasPendingWrites:false}});
+function docRef(path){
+  const doc = String(path).split("/").pop();
+  let last = null;
+  const q = "etats?select=data,updated_at&doc=eq." + encodeURIComponent(doc);
+  return {
+    id:doc, path,
+    async get(){ const rows = await rest("GET", q); return snap(rows && rows[0]); },
+    set(data){ return rest("POST", "rpc/ecrire_etat", {p_doc:doc, p_data:data, p_merge:false}).then(t => { last = t; }); },
+    update(data){ return rest("POST", "rpc/ecrire_etat", {p_doc:doc, p_data:data, p_merge:true}).then(t => { last = t; }); },
+    onSnapshot(next, err){
+      let stop = false, first = true;
+      const poll = async () => {
+        if(stop) return;
+        try{
+          const rows = await rest("GET", q); const row = rows && rows[0]; const u = row ? row.updated_at : null;
+          if(first || u !== last){ first = false; last = u; next(snap(row)); }
+        }catch(e){ if(e.code === "revoked" && !stop){ stop = true; if(err) err(e); } }
+      };
+      poll(); polls.push(poll);
+      const iv = setInterval(poll, 15000);
+      return () => { stop = true; clearInterval(iv); };
+    }
+  };
+}
+const DB = {doc:docRef};
+const USER = {
+  async id(){ return session ? session.uid : null; },
+  async can(){ return true; }, async isOwner(){ return true; }, async canEdit(){ return true; },
+  async me(){ return {id:session ? session.uid : null, name:"", email:session ? session.email : null, isOwner:true, canEdit:true}; }
+};
+window.__nativeResume = () => { polls.forEach(f => f()); watches.forEach(f => f()); };
+
+/* ---------------- connexion avec Google (Supabase OAuth + PKCE) ----------------
+   Le navigateur du téléphone fait la connexion Google, puis revient sur app.lesysteme://auth?code=…
+   Ce code ne sert à rien sans le secret (code_verifier) gardé ici : une autre app ne peut pas le voler. */
+const REDIRECT = "app.lesysteme://auth";
+const PKCE_KEY = "systeme-pkce";
+const GOOGLE_OK = !!(N.authRetour && !DESKTOP);
+const b64url = bytes => btoa(String.fromCharCode.apply(null, Array.from(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function googleStart(){
+  if(!SUPA) throw new Error("Aucun serveur de synchro réglé.");
+  const r = await http("GET", SUPA.url + "/auth/v1/settings", {"apikey":SUPA.key});
+  if(r.status === -1) throw new Error("Pas de connexion internet.");
+  const st = parse(r.body) || {};
+  if(!(st.external && st.external.google)) throw new Error("La connexion Google n'est pas activée sur ce serveur de synchro (Supabase › Authentication › Providers › Google).");
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
+  let challenge = verifier, method = "plain";
+  try{ if(crypto.subtle){ challenge = b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)))); method = "s256"; } }catch(e){}
+  localStorage.setItem(PKCE_KEY, JSON.stringify({v:verifier, t:Date.now()}));
+  N.openUrl(SUPA.url + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(REDIRECT) +
+    "&code_challenge=" + encodeURIComponent(challenge) + "&code_challenge_method=" + method);
+}
+let authBusy = false;
+async function googleFinish(){
+  if(authBusy || !N.authRetour) return;
+  const raw = N.authRetour();
+  if(!raw) return;
+  authBusy = true;
+  const done = err => { authBusy = false; if(window.__systemeAuthDone) window.__systemeAuthDone(err || null); };
+  try{
+    const u = new URL(raw);
+    const p = new URLSearchParams(u.search + "&" + u.hash.replace(/^#/, ""));
+    const pk = parse(localStorage.getItem(PKCE_KEY) || "null");
+    localStorage.removeItem(PKCE_KEY);
+    if(p.get("error")) return done("Connexion Google annulée ou refusée" + (p.get("error_description") ? " : " + p.get("error_description").replace(/\+/g, " ") : "."));
+    const code = p.get("code");
+    if(!code || !pk || !pk.v || Date.now() - pk.t > 15 * 60000) return done("La connexion Google a expiré : réessaie.");
+    keep(await auth("token?grant_type=pkce", {auth_code:code, code_verifier:pk.v}));
+    done(null);
+  }catch(e){ done((e && e.message) || String(e)); }
+}
+window.__nativeAuth = googleFinish;
+window.addEventListener("load", () => setTimeout(googleFinish, 300));
+
+/* ---------------- ce que la page voit ---------------- */
+window.claude = {
+  use: async name => {
+    if(name === "sample") return N.hasKey(kp(MODELS[modelChoice()].provider)) ? sample : null;
+    if(name === "dictation") return DESKTOP ? null : DICT;   // PC : dictée Windows (Win+H)
+    if(name === "mcp") return DESKTOP ? null : MCP;          // PC : bouton « Ajouter à Google Agenda »
+    if(name === "db") return SUPA && session ? DB : null;
+    if(name === "user") return USER;
+    return null; // tts, desktop… : la page utilise la voix du téléphone via speechSynthesis
+  }
+};
+window.SystemeApp = {
+  native:true,
+  desktop:DESKTOP,
+  minimize:() => { if(N.minimize) N.minimize(); },
+  quit:() => { if(N.quit) N.quit(); },
+  hasKey:p => N.hasKey(kp(p || MODELS[modelChoice()].provider)),
+  setKey:(p, k) => N.setKey(kp(p), String(k || "").trim()),
+  clearKey:p => N.clearKey(kp(p)),
+  clearKeysOf:id => { if(/^[A-Za-z0-9]{1,24}$/.test(String(id)) && id !== "principal"){ ["anthropic","gemini","openrouter"].forEach(p => N.clearKey(p + ":" + id)); try{ localStorage.removeItem("systeme-modele-" + id); localStorage.removeItem("systeme-or-modele-" + id); }catch(e){} } },
+  models:() => Object.entries(MODELS).map(([k, m]) => ({key:k, label:m.label, provider:m.provider})),
+  model:() => modelChoice(),
+  modelLabel:() => modelChoice() === "openrouter" ? "un modèle open source gratuit (" + orModel() + ")" : MODELS[modelChoice()].label,
+  setModel:k => { if(MODELS[k]) localStorage.setItem(MODEL_KEY, k); },
+  webSearch:() => MODELS[modelChoice()].provider !== "openrouter",
+  orModel:() => orModel(),
+  setOrModel:id => { if(OR_ID.test(String(id))) localStorage.setItem(OR_KEY, id); },
+  orFreeModels:() => orFreeModels(),
+  openUrl:u => N.openUrl(u),
+  ttsSettings:N.ttsSettings ? () => N.ttsSettings() : null,
+  reminders:list => { try{ N.setReminders(JSON.stringify(list || [])); }catch(e){} },
+  sync:{
+    configured:!!SUPA,
+    email:() => session ? session.email : null,
+    async signIn(email, pw){ keep(await auth("token?grant_type=password", {email, password:pw})); },
+    async signUp(email, pw){ const j = await auth("signup", {email, password:pw}); if(j.access_token){ keep(j); return true; } return false; },
+    signOut(){ saveSession(null); },
+    google:GOOGLE_OK,
+    signInGoogle:() => googleStart(),
+    server:() => SUPA ? {host:SUPA.url.replace(/^https:\/\//, ""), custom:SUPA.custom} : null,
+    hasDefault:!!(CFG.supabaseUrl && CFG.supabaseKey),
+    setServer(url, key){ const s = checkServer(url, key); localStorage.setItem(SRV_KEY, JSON.stringify(s)); saveSession(null); },
+    resetServer(){ localStorage.removeItem(SRV_KEY); saveSession(null); }
+  }
+};
+})();

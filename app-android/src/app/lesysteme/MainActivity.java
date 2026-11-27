@@ -1,0 +1,167 @@
+package app.lesysteme;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import org.json.JSONObject;
+
+/**
+ * Le Système : l'interface est une page web embarquée dans l'app (assets/index.html),
+ * reliée au téléphone par le pont {@link Bridge} (réseau, micro, voix, agenda, rappels).
+ */
+public class MainActivity extends Activity {
+
+    static final int REQ_PERMS = 41;
+    static final int REQ_DICTEE = 42;
+    private static final int FOND = 0xFF04060C;
+
+    /** Retour de la fenêtre de dictée Google (secours du micro). */
+    @Override
+    protected void onActivityResult(int code, int resultat, Intent data) {
+        super.onActivityResult(code, resultat, data);
+        if (code != REQ_DICTEE || bridge == null) return;
+        java.util.ArrayList<String> r = resultat == RESULT_OK && data != null
+                ? data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS) : null;
+        bridge.resultatDictee(r != null && !r.isEmpty() ? r.get(0) : "");
+    }
+
+    WebView web;
+    Bridge bridge;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow().setStatusBarColor(FOND);
+        getWindow().setNavigationBarColor(FOND);
+
+        web = new WebView(this);
+        web.setBackgroundColor(FOND);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        // La page vient des ressources de l'app (file:///android_asset, toujours permis) :
+        // aucun accès aux autres fichiers du téléphone ni aux contenus d'autres apps.
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setGeolocationEnabled(false);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setTextZoom(100);
+        s.setSupportMultipleWindows(false);
+
+        web.setWebChromeClient(new WebChromeClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+                return ouvrirDehors(req.getUrl());
+            }
+        });
+
+        bridge = new Bridge(this);
+        web.addJavascriptInterface(bridge, "SystemeNative");
+        setContentView(web);
+
+        if (state != null) web.restoreState(state);
+        else web.loadUrl("file:///android_asset/index.html");
+
+        noterRetourAuth(getIntent());
+        demanderNotifications();
+    }
+
+    // ---------------------------------------------------------------- connexion Google
+    // Le navigateur revient sur app.lesysteme://auth?code=… ; la page échange ce code
+    // (avec le secret PKCE qu'elle seule connaît) contre une session de synchro.
+    private String retourAuth = null;
+
+    private void noterRetourAuth(Intent i) {
+        Uri u = i != null ? i.getData() : null;
+        if (u == null || !"app.lesysteme".equals(u.getScheme()) || !"auth".equals(u.getHost())) return;
+        synchronized (this) { retourAuth = u.toString(); }
+        if (i != null) i.setData(null);
+        appelerJs("window.__nativeAuth && window.__nativeAuth()");
+    }
+
+    synchronized String prendreRetourAuth() { String r = retourAuth; retourAuth = null; return r == null ? "" : r; }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        noterRetourAuth(intent);
+    }
+
+    /** Les liens https (Google, YouTube, Google Agenda…) s'ouvrent dans le navigateur ou l'app concernée. */
+    private boolean ouvrirDehors(Uri uri) {
+        String scheme = uri.getScheme();
+        if ("file".equals(scheme)) return false;
+        if ("https".equals(scheme) || "http".equals(scheme)) {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (ActivityNotFoundException ignored) { }
+        }
+        return true;
+    }
+
+    private void demanderNotifications() {
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_PERMS);
+        }
+    }
+
+    /** Appelée par le pont : demande une permission, la réponse revient à la page via __nativePerm. */
+    void demanderPermission(String... perms) {
+        runOnUiThread(() -> requestPermissions(perms, REQ_PERMS));
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        super.onRequestPermissionsResult(code, perms, results);
+        for (int i = 0; i < perms.length; i++) {
+            boolean ok = i < results.length && results[i] == PackageManager.PERMISSION_GRANTED;
+            appelerJs("window.__nativePerm && window.__nativePerm(" + JSONObject.quote(perms[i]) + "," + ok + ")");
+        }
+    }
+
+    void appelerJs(String code) {
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript(code, null); });
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        if (web != null) web.saveState(out);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        appelerJs("window.__nativeResume && window.__nativeResume()");
+        appelerJs("window.__nativeVoices && window.__nativeVoices()"); // voix ajoutées dans les réglages d'Android
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (bridge != null) bridge.fermer();
+        if (web != null) { web.destroy(); web = null; }
+        super.onDestroy();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (web != null && web.canGoBack()) web.goBack();
+        else super.onBackPressed();
+    }
+
+    static int couleurFond() { return Color.rgb(4, 6, 12); }
+}

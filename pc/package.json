@@ -1,0 +1,8 @@
+{
+  "name": "le-systeme-pc-build",
+  "private": true,
+  "description": "Outils de fabrication de la version PC : « npm install » télécharge le moteur Electron utilisé par build-pc.ps1.",
+  "devDependencies": {
+    "electron": "44.5.1"
+  }
+}

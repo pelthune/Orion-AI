@@ -1,0 +1,9 @@
+{
+  "name": "le-systeme",
+  "productName": "Le Système",
+  "version": "2.0.0",
+  "description": "Progression perso façon RPG avec un assistant vocal.",
+  "main": "main.js",
+  "private": true,
+  "license": "MIT"
+}

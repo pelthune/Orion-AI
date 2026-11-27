@@ -1,0 +1,26 @@
+# --- À NE JAMAIS PUBLIER ---
+# Clé de signature de l'app : avec elle, n'importe qui pourrait publier une fausse mise à jour.
+app-android/signature/
+*.jks
+*.keystore
+mot-de-passe.txt
+
+# Configuration de TON serveur de synchro (chacun met la sienne, voir supabase.exemple.json)
+app-android/supabase/supabase.json
+
+# Fichiers générés
+app-android/build/
+pc/Le Systeme/
+pc/runtime/
+pc/node_modules/
+pc/package-lock.json
+*.apk
+*.idsig
+
+# Réglages locaux (éditeur, outils)
+.claude/
+.vscode/
+.idea/
+*.log
+Thumbs.db
+.DS_Store
