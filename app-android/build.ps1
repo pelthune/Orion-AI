@@ -6,7 +6,8 @@
 #   -jdk  : un JDK 17+ (sinon JAVA_HOME, sinon les dossiers d'installation habituels)
 #   -sdk  : le SDK Android (sinon ANDROID_HOME / ANDROID_SDK_ROOT, sinon %LOCALAPPDATA%\Android\Sdk)
 #           avec build-tools 35+ et platforms;android-35+
-param([string]$jdk = "", [string]$sdk = "")
+#   -public : APK à partager publiquement, SANS le serveur de supabase.json (résultat : public\LeSysteme.apk)
+param([string]$jdk = "", [string]$sdk = "", [switch]$public)
 $ErrorActionPreference = "Stop"
 $root  = $PSScriptRoot
 
@@ -46,7 +47,7 @@ New-Item -ItemType Directory -Force "$out\classes", "$out\dex", "$out\gen", "$ou
 "1/7 Page de l'app"
 $page = [IO.File]::ReadAllText((Join-Path $root "..\systeme.html"), $utf8)
 $cfgFile = Join-Path $root "supabase\supabase.json"
-if (Test-Path $cfgFile) {
+if ((Test-Path $cfgFile) -and -not $public) {
   $cfg = Get-Content $cfgFile -Raw | ConvertFrom-Json
   $cfgJs = "window.SYSTEME_CONFIG = " + (@{ supabaseUrl = $cfg.supabaseUrl; supabaseKey = $cfg.supabaseKey } | ConvertTo-Json -Compress) + ";"
   "   synchro : $($cfg.supabaseUrl)"
@@ -99,6 +100,7 @@ $pw = (Get-Content $pwFile -Raw).Trim()
 
 "7/7 Signature"
 $apk = Join-Path $root "LeSysteme.apk"
+if ($public) { New-Item -ItemType Directory -Force (Join-Path $root "public") | Out-Null; $apk = Join-Path $root "public\LeSysteme.apk" }
 Run "$bt\apksigner.bat" @("sign", "--ks", $ks, "--ks-key-alias", "systeme", "--ks-pass", "pass:$pw", "--key-pass", "pass:$pw", "--out", $apk, "$out\aligned.apk")
 Run "$bt\apksigner.bat" @("verify", "--print-certs", $apk) | Select-Object -First 1
 "APK prêt : $apk ($([math]::Round((Get-Item $apk).Length / 1KB)) Ko) · version $versionName"
