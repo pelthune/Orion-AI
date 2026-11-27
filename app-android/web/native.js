@@ -67,13 +67,24 @@ function apiError(provider, status, body){
   const j = parse(body), msg = (j && j.error && (j.error.message || j.error.status)) || String(body || "");
   const who = PROVIDER_NAME[provider];
   const console_ = provider === "gemini" ? "aistudio.google.com" : provider === "openrouter" ? "openrouter.ai/settings/credits" : "platform.claude.com/settings/billing";
-  if(provider === "openrouter" && status === 429) return {code:"rate_limited", message:msg, text:"Limite gratuite d'OpenRouter atteinte (ou modèle saturé) : réessaie un peu plus tard, ou choisis un autre modèle gratuit dans Réglages."};
+  if(status === 429){
+    // La vraie raison du blocage : message du fournisseur (OpenRouter met parfois le détail dans metadata.raw).
+    const meta = j && j.error && j.error.metadata;
+    const detail = [msg, meta && typeof meta.raw === "string" ? meta.raw : ""].filter(Boolean).join(" · ").slice(0, 300);
+    let why = `${who} refuse la demande pour le moment : trop de demandes ou quota atteint. Réessaie dans quelques minutes.`;
+    if(provider === "openrouter"){
+      if(/per-day|daily/i.test(detail)) why = "Tu as atteint la limite de messages gratuits du jour sur OpenRouter. Elle se remet à zéro le lendemain.";
+      else if(/per-min/i.test(detail)) why = "Trop de messages en une minute sur OpenRouter : attends une minute, puis réessaie.";
+      else if(/upstream|provider returned/i.test(detail)) why = "Ce modèle gratuit est saturé en ce moment (trop de monde). Choisis-en un autre dans Réglages, ou réessaie plus tard.";
+      else why = "Limite gratuite d'OpenRouter atteinte (ou modèle saturé) : réessaie un peu plus tard, ou choisis un autre modèle gratuit dans Réglages.";
+    } else if(/credit|balance|billing/i.test(detail)) why = `Ton compte ${who} n'a pas assez de crédit ou la facturation n'est pas activée : vérifie sur ${console_}.`;
+    return {code:"rate_limited", message:msg, text: why + (detail ? `\n(Détail ${who} : ${detail})` : "")};
+  }
   if(provider === "openrouter" && status === 402) return {code:"no_credit", message:msg, text:`Ce modèle OpenRouter n'est pas gratuit : choisis un modèle « gratuit » dans Réglages.\n(Message d'OpenRouter : ${msg.slice(0, 300)})`};
   if(status === -2) return {code:"no_key", message:"Clé API manquante", text:`Ajoute ta clé API ${who} dans Réglages pour que je puisse réfléchir.`};
   if(status === -1) return {code:"upstream_error", message:"Pas de connexion internet."};
   if(status === 401 || status === 403 || /api key not valid|invalid api key|API_KEY_INVALID/i.test(msg)) return {code:"bad_key", message:msg, text:`Ta clé API est refusée par ${who}. Vérifie-la dans Réglages.`};
   if(provider === "gemini" && /free tier|billing|FAILED_PRECONDITION/i.test(msg)) return {code:"no_credit", message:msg, text:"Gemini 4 Argon n'est pas disponible sans facturation : active-la sur aistudio.google.com."};
-  if(status === 429) return {code:"rate_limited", message:msg};
   if(/credit|balance|billing|quota/i.test(msg)) return {code:"no_credit", message:msg, text:`Ton compte API n'a plus de crédit : recharge-le sur ${console_}.\n(Message de ${who} : ${msg.slice(0, 300)})`};
   if(status === 529 || status >= 500) return {code:"upstream_error", message:"Le service d'IA est surchargé, réessaie dans un instant."};
   return {code:"upstream_error", message:msg};

@@ -1743,7 +1743,7 @@ async function sendJarvis(raw){
     const c = e && e.code, part = e && e.text;
     if(["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(c)){ AI = null; S.jarvis.push({t:"L'accès à l'IA n'est pas autorisé dans cette vue. Je repasse en réponses préparées."}); }
     else if(c==="cancelled"){ if(part) S.jarvis.push({t:part + " …"}); }
-    else if(c==="rate_limited") S.jarvis.push({t:"Limite d'utilisation atteinte. Réessaie un peu plus tard."});
+    else if(c==="rate_limited") S.jarvis.push({t:part || "Limite d'utilisation atteinte. Réessaie un peu plus tard."});
     else if(c==="refused") S.jarvis.push({t:"Je ne peux pas répondre à ça. Reformule autrement."});
     else S.jarvis.push({t:(part ? part + "\n" : "") + "Connexion interrompue. Renvoie ton message pour réessayer."});
   }finally{
