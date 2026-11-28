@@ -1,4 +1,4 @@
-LE SYSTÈME — progression perso façon RPG + assistant vocal (Android et PC)
+ORION AI — progression perso façon RPG + assistant vocal (Android et PC)
 Projet non officiel, sans lien avec Anthropic, Google ni Supabase.
 
 Installer
