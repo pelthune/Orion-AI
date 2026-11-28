@@ -146,6 +146,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        // L'app est ouverte : les rappels déjà affichés dans la barre du téléphone n'ont plus à s'accumuler.
+        android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm != null) nm.cancelAll();
         appelerJs("window.__nativeResume && window.__nativeResume()");
         appelerJs("window.__nativeVoices && window.__nativeVoices()"); // voix ajoutées dans les réglages d'Android
     }

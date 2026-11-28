@@ -523,12 +523,16 @@ function blip(kind){
 }
 
 /* ================= feedback ================= */
+// Jamais plus de 3 bulles à l'écran, et un seul bip pour une rafale : sinon elles cachent tout sur téléphone.
+const MAX_TOASTS = 3;
+var lastBlip = 0;
 function toast(head, body, kind){
   const el = document.createElement("div");
   el.className = "toast " + (kind||"");
   el.innerHTML = `<b>[ ${esc(head)} ]</b>${esc(body)}`;
   $("#toasts").prepend(el);
-  blip(kind);
+  while($("#toasts").children.length > MAX_TOASTS) $("#toasts").lastElementChild.remove();
+  if(Date.now() - lastBlip > 700){ lastBlip = Date.now(); blip(kind); }
   setTimeout(()=>{ el.style.transition="opacity .4s"; el.style.opacity="0"; setTimeout(()=>el.remove(),400); }, 3800);
 }
 function levelUp(){
@@ -549,12 +553,29 @@ function gain(stat, xp, reason){
   if(up) setTimeout(levelUp, 250);
 }
 function addTitle(t){ if(!S.titles.includes(t)){ S.titles.push(t); S.player.title = t; toast("Titre obtenu", t, "gold"); } }
+// En fin de journée, les alertes sont regroupées dans penBatch et annoncées en un seul message.
+var penBatch = null;
 function addPenalty(text, src, stat){
-  if(S.cfg && S.cfg.penalites === false){ toast("Jarvis", `${src}. On se rattrape demain.`); return; }
+  if(S.cfg && S.cfg.penalites === false){
+    if(penBatch) penBatch.missed.push(src); else toast("Jarvis", `${src}. On se rattrape demain.`);
+    return;
+  }
   if(S.penalties.some(p=>!p.done && p.text===text)) return;
   S.penalties.push({id:uid(),text,src,stat,created:today(),deadline:daysAgo(-2),done:false});
+  if(penBatch){ penBatch.added.push(text); return; }
   toast("Alerte système", `Objectif non accompli. Quête de pénalité : ${text}`, "red");
   deskNotify(`[ALERTE SYSTÈME] Quête de pénalité : ${text}`);
+}
+// Un seul message pour toute la journée écoulée.
+function announceDay(b){
+  if(b.added.length){
+    const n = b.added.length;
+    const msg = n === 1 ? `Objectif non accompli. Quête de pénalité : ${b.added[0]}` : `${n} quêtes de pénalité ajoutées. Retrouve-les dans l'onglet Quêtes.`;
+    toast("Alerte système", msg + (S.streak.dis ? ` Streak gelée à ${S.streak.dis} j.` : ""), "red");
+    deskNotify(`[ALERTE SYSTÈME] ${msg}`);
+  } else if(b.missed.length){
+    toast("Jarvis", b.missed.length === 1 ? `${b.missed[0]}. On se rattrape demain.` : `${b.missed.length} objectifs manqués. On se rattrape demain.`);
+  } else if(activePen().length) toast("Discipline", `Streak gelée à ${S.streak.dis} jours tant que les pénalités ne sont pas faites.`, "red");
 }
 const activePen = () => S.penalties.filter(p=>!p.done);
 const lastDate = arr => arr.length ? arr.map(x=>x.d).sort().pop() : null;
@@ -564,6 +585,7 @@ function sportGap(){ const pw = Math.max(1, +(S.cfg && S.cfg.sport && S.cfg.spor
 function endDay(sim){
   const done = S.daily.done;
   let allOk = true;
+  penBatch = {added:[], missed:[]};
   DAILY.forEach(q=>{ if(!done[q.k]){ allOk = false; addPenalty(q.pen, `${q.label} (manqué)`, q.stat); } });
   // consommations suivies
   let savedToday = 0;
@@ -605,7 +627,8 @@ function endDay(sim){
   if(mod("apprentissage") && lastC && daysBetween(lastC, today()) >= 3) addPenalty("30 min de pratique, ou expliquer une notion par écrit dans le journal", `Aucune session « ${learnName()} » depuis 3 jours`, "INT");
   // discipline
   if(allOk && activePen().length === 0){ S.streak.dis++; gain("DIS", 30, `Journée parfaite · streak ${S.streak.dis}`); if(S.streak.dis>=30) addTitle("Celui qui ne lâche rien"); }
-  else if(activePen().length) toast("Discipline", `Streak gelée à ${S.streak.dis} jours tant que les pénalités ne sont pas faites.`, "red");
+  const batch = penBatch; penBatch = null;
+  announceDay(batch);
   S.daily = freshDaily();
   if(sim) toast("Système","Fin de journée simulée. Nouvelle journée commencée.");
 }
@@ -625,11 +648,14 @@ function reminders(){
 }
 function checkReminders(){
   const n = nowMin(); let changed = false;
+  const due = [], again = []; // plusieurs rappels au même moment = un seul message
   if(S.cfg && S.cfg.done) reminders().forEach(r=>{
     const tm = toMin(r.t);
-    if(n >= tm && n < tm + 60 && !S.daily.notified[r.k]){ S.daily.notified[r.k] = 1; toast("Rappel", `${r.label} · ${r.t}`); deskNotify(`[RAPPEL] ${r.label} · ${r.t}`); changed = true; }
-    if(n >= tm + 60 && n < tm + 120 && S.daily.notified[r.k] === 1 && r.k !== "coucher"){ S.daily.notified[r.k] = 2; toast("Jarvis", `Toujours pas de « ${r.label} » validé. Je te relance.`, "red"); deskNotify(`Jarvis : toujours pas de « ${r.label} » validé. Je te relance.`); changed = true; }
+    if(n >= tm && n < tm + 60 && !S.daily.notified[r.k]){ S.daily.notified[r.k] = 1; due.push(r); changed = true; }
+    if(n >= tm + 60 && n < tm + 120 && S.daily.notified[r.k] === 1 && r.k !== "coucher"){ S.daily.notified[r.k] = 2; again.push(r); changed = true; }
   });
+  if(due.length){ const m = due.map(r=>`${r.label} · ${r.t}`).join(", "); toast("Rappel", m); deskNotify(`[RAPPEL] ${m}`); }
+  if(again.length){ const m = `Toujours pas de « ${again.map(r=>r.label).join(" », « ")} » validé. Je te relance.`; toast("Jarvis", m, "red"); deskNotify(`Jarvis : ${m}`); }
   if(S.daily.date !== today() && !syncPending){ endDay(false); changed = true; }
   if(changed){ save(); render(); }
 }
