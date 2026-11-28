@@ -23,9 +23,9 @@ Aucune publicité, aucune mesure d'audience. L'application ne remplace pas un av
 
 **Catégorie :** Productivité
 **Politique de confidentialité :**
-https://github.com/pelthune/le-systeme-jarvis-et-solo-leveling/blob/main/PRIVACY.md
+https://github.com/pelthune/Orion-AI/blob/main/PRIVACY.md
 **Lien de suppression de compte :**
-https://github.com/pelthune/le-systeme-jarvis-et-solo-leveling/blob/main/PRIVACY.md#supprimer-tes-données
+https://github.com/pelthune/Orion-AI/blob/main/PRIVACY.md#supprimer-tes-données
 
 ## Images
 - Icône 512 × 512 : `app-android/icone-512.png`

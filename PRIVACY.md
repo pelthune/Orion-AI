@@ -59,4 +59,4 @@ information personnelle.
 L'application n'est pas destinée aux enfants de moins de 15 ans.
 
 ## Contact
-https://github.com/pelthune/le-systeme-jarvis-et-solo-leveling/issues
+https://github.com/pelthune/Orion-AI/issues

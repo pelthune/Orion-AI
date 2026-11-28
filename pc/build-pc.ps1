@@ -65,7 +65,7 @@ foreach ($p in $pngs) { $sz = if ($p[0] -ge 256) { 0 } else { $p[0] }; $w.Write(
 foreach ($p in $pngs) { $w.Write($p[1]) }
 $w.Flush(); [IO.File]::WriteAllBytes($ico, $f.ToArray()); $w.Dispose()
 
-# Remplace l'icône du .exe (ressources Windows) pour qu'il affiche l'hexagone du Système.
+# Remplace l'icône du .exe (ressources Windows) pour qu'il affiche l'icône du Système.
 Add-Type -TypeDefinition @"
 using System; using System.Collections.Generic; using System.IO; using System.Runtime.InteropServices;
 public static class IconeExe {

@@ -1972,7 +1972,7 @@ document.addEventListener("click", e=>{
 document.addEventListener("change", e=>{ if(e.target.id==="chex"){ chartEx = e.target.value; render(); } });
 /* ---------- signaler une réponse de l'IA (demandé par Google Play) ---------- */
 // La réponse est masquée sur l'appareil, puis la page de signalement s'ouvre. Rien de la conversation n'est envoyé.
-const REPORT_URL = "https://github.com/pelthune/le-systeme-jarvis-et-solo-leveling/issues/new?title=" + encodeURIComponent("Signalement d'une réponse de l'IA") + "&body=" + encodeURIComponent("Décris en quelques mots ce qui posait problème (sans informations personnelles) :\n");
+const REPORT_URL = "https://github.com/pelthune/Orion-AI/issues/new?title=" + encodeURIComponent("Signalement d'une réponse de l'IA") + "&body=" + encodeURIComponent("Décris en quelques mots ce qui posait problème (sans informations personnelles) :\n");
 const reportBtn = (key, m) => NATIVE && !m.reported ? `<button type="button" class="report" data-act="report" data-k="${esc(key)}" id="rp-${esc(key)}">Signaler cette réponse</button>` : "";
 function reportReply(key){
   const m = key[0] === "j" ? S.jarvis[+key.slice(1)] : S.research.find(x=>x.id === key.slice(1));
@@ -2547,12 +2547,11 @@ var DESK = null, deskApp = false, deskInstall = "unavailable", notifState = "una
 function deskNotify(body){ if(deskApp && notifState === "granted") DESK.notification.show({body:String(body).slice(0,300)}).catch(()=>{}); }
 function drawIcon(){
   const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d");
-  const bg = g.createRadialGradient(128,90,10,128,128,180); bg.addColorStop(0,"#123a7a"); bg.addColorStop(1,"#04060c");
+  const bg = g.createLinearGradient(0,0,0,256); bg.addColorStop(0,"#3898ff"); bg.addColorStop(1,"#0d3e9e");
   g.fillStyle = bg; g.fillRect(0,0,256,256);
-  const hex = r => { g.beginPath(); for(let i=0;i<6;i++){ const a = Math.PI/3*i - Math.PI/2; g.lineTo(128+r*Math.cos(a), 128+r*Math.sin(a)); } g.closePath(); };
-  g.shadowColor = "#58b8ff"; g.shadowBlur = 24; g.lineWidth = 10; g.strokeStyle = "#58b8ff"; hex(96); g.stroke();
-  g.shadowBlur = 0; g.fillStyle = "rgba(88,184,255,.18)"; hex(84); g.fill();
-  g.shadowBlur = 18; g.fillStyle = "#dcefff"; g.font = "700 120px 'Chakra Petch', 'Segoe UI', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("S", 128, 136);
+  g.strokeStyle = "#fff"; g.lineWidth = 24; g.beginPath(); g.arc(128,128,84.5,0,Math.PI*2); g.stroke();
+  g.fillStyle = "#fff"; g.fillRect(110,136.5,36.6,15.9);
+  for(const [x,y,r] of [[110,136.5,15.9],[128,125.4,22.3],[146.7,137.5,14.8]]){ g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fill(); }
   return c.toDataURL("image/png");
 }
 function registerShortcut(){

@@ -1,4 +1,4 @@
-﻿# Compile et signe LeSysteme.apk (et, avec -play, le fichier .aab pour Google Play), sans Gradle : page web -> aapt2 -> javac -> d8 -> zipalign -> apksigner.
+﻿# Compile et signe l’APK (et, avec -play, le fichier .aab pour Google Play), sans Gradle : page web -> aapt2 -> javac -> d8 -> zipalign -> apksigner.
 # La page de l'app est ..\systeme.html, complétée par web\native.js (pont avec le téléphone)
 # et par la configuration de synchro de supabase\supabase.json si ce fichier existe.
 #
@@ -6,7 +6,7 @@
 #   -jdk  : un JDK 17+ (sinon JAVA_HOME, sinon les dossiers d'installation habituels)
 #   -sdk  : le SDK Android (sinon ANDROID_HOME / ANDROID_SDK_ROOT, sinon %LOCALAPPDATA%\Android\Sdk)
 #           avec build-tools 35+ et platforms;android-36+
-#   -public : APK à partager publiquement, SANS le serveur de supabase.json (résultat : public\LeSysteme.apk)
+#   -public : APK à partager publiquement, SANS le serveur de supabase.json (résultat : public\orionai.apk)
 #   -play   : fichier pour Google Play, toujours sans serveur (résultat : play\LeSysteme.aab)
 #             demande bundletool dans outils\bundletool\ (github.com/google/bundletool/releases)
 param([string]$jdk = "", [string]$sdk = "", [switch]$public, [switch]$play)
@@ -105,7 +105,7 @@ $pw = (Get-Content $pwFile -Raw).Trim()
 
 "7/7 Signature"
 $apk = Join-Path $root "LeSysteme.apk"
-if ($public) { New-Item -ItemType Directory -Force (Join-Path $root "public") | Out-Null; $apk = Join-Path $root "public\LeSysteme.apk" }
+if ($public) { New-Item -ItemType Directory -Force (Join-Path $root "public") | Out-Null; $apk = Join-Path $root "public\orionai.apk" }
 Run "$bt\apksigner.bat" @("sign", "--ks", $ks, "--ks-key-alias", "systeme", "--ks-pass", "pass:$pw", "--key-pass", "pass:$pw", "--out", $apk, "$out\aligned.apk")
 Run "$bt\apksigner.bat" @("verify", "--print-certs", $apk) | Select-Object -First 1
 "APK prêt : $apk ($([math]::Round((Get-Item $apk).Length / 1KB)) Ko) · version $versionName"

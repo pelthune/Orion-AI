@@ -4,14 +4,14 @@ Projet non officiel, sans lien avec Anthropic, Google ni Supabase.
 Installer
 - Lis cette notice jusqu'au bout (voir « /!\ » à la fin).
 - Android (8 ou plus récent) :
-  1. Télécharge LeSysteme.apk sur le téléphone (il arrive dans Mes fichiers › Téléchargements) :
-     https://github.com/pelthune/le-systeme-jarvis-et-solo-leveling/releases/latest
+  1. Télécharge orionai.apk sur le téléphone (il arrive dans Mes fichiers › Téléchargements) :
+     https://github.com/pelthune/Orion-AI/releases/latest
      Cet APK ne contient aucun serveur de synchro : chacun règle le sien (voir plus bas).
   2. Autorise l'installation : Paramètres › Applications › ⋮ (en haut à droite) › Accès spécial
      › Installation d'applis inconnues › Mes fichiers › Autoriser depuis cette source.
-  3. Ouvre LeSysteme.apk depuis Mes fichiers et installe-le.
+  3. Ouvre orionai.apk depuis Mes fichiers et installe-le.
   4. Par sécurité, après l'installation : désactive cette autorisation (même chemin)
-     et supprime LeSysteme.apk des téléchargements.
+     et supprime orionai.apk des téléchargements.
   (Les noms des menus peuvent varier selon la marque du téléphone.)
 - PC (Windows) : ouvre le dossier « Le Systeme » et lance « LANCER LE SYSTÈME.exe ».
 - Au premier lancement : ton pseudo, puis le questionnaire (ce que tu veux suivre).
@@ -45,7 +45,7 @@ Fichiers du projet
   Prérequis (Windows) : JDK 17+ et SDK Android (build-tools 35+, platforms;android-35), trouvés automatiquement.
   Commande : powershell -ExecutionPolicy Bypass -File app-android\build.ps1
   Résultat : app-android/LeSysteme.apk, le fichier à installer sur le téléphone.
-  APK à partager publiquement (sans ton serveur) : ajoute -public (résultat : app-android/public/LeSysteme.apk).
+  APK à partager publiquement (sans ton serveur) : ajoute -public (résultat : app-android/public/orionai.apk).
 - Version PC (Windows) : dossier pc/.
   Prérequis : Node.js, puis « npm install » dans le dossier pc (télécharge Electron 44.5.1).
   Commande : powershell -ExecutionPolicy Bypass -File pc\build-pc.ps1
