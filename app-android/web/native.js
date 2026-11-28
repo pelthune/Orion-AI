@@ -1,4 +1,4 @@
-/* Le Système · adaptateur Android
+/* Orion AI · adaptateur Android
    Branche la page sur le téléphone à travers window.SystemeNative (Bridge.java) :
    - Orion : API Claude avec la clé de l'utilisateur (gardée côté Android, jamais lue ici), recherche web incluse
    - micro et voix du téléphone
@@ -194,7 +194,7 @@ async function sampleGemini(model, input, opts){
 
 // OpenRouter : format « chat completions » (compatible OpenAI), modèles open source gratuits, sans recherche web.
 const OR_API = "https://openrouter.ai/api/v1/chat/completions";
-const OR_HEADERS = {"content-type":"application/json", "X-Title":"Le Systeme"};
+const OR_HEADERS = {"content-type":"application/json", "X-Title":"Orion AI"};
 async function sampleOpenRouter(model, input, opts){
   const signal = opts.signal;
   const client = opts.tools || [];

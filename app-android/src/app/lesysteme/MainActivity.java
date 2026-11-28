@@ -21,7 +21,7 @@ import android.webkit.WebViewClient;
 import org.json.JSONObject;
 
 /**
- * Le Système : l'interface est une page web embarquée dans l'app (assets/index.html),
+ * Orion AI : l'interface est une page web embarquée dans l'app (assets/index.html),
  * reliée au téléphone par le pont {@link Bridge} (réseau, micro, voix, agenda, rappels).
  */
 public class MainActivity extends Activity {

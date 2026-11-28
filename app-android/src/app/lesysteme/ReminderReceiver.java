@@ -11,7 +11,7 @@ import android.content.Intent;
 
 import org.json.JSONObject;
 
-/** Affiche un rappel du Système à l'heure prévue, même si l'app est fermée. */
+/** Affiche un rappel d'Orion AI à l'heure prévue, même si l'app est fermée. */
 public class ReminderReceiver extends BroadcastReceiver {
 
     static final String CANAL = "rappels";
@@ -26,12 +26,12 @@ public class ReminderReceiver extends BroadcastReceiver {
         long at = intent.getLongExtra("at", 0);
 
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
-        nm.createNotificationChannel(new NotificationChannel(CANAL, "Rappels du Système", NotificationManager.IMPORTANCE_HIGH));
+        nm.createNotificationChannel(new NotificationChannel(CANAL, "Rappels d'Orion AI", NotificationManager.IMPORTANCE_HIGH));
         Intent ouvrir = new Intent(ctx, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(ctx, 0, ouvrir, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification n = new Notification.Builder(ctx, CANAL)
                 .setSmallIcon(R.drawable.ic_notif)
-                .setContentTitle(titre == null ? "Le Système" : titre)
+                .setContentTitle(titre == null ? "Orion AI" : titre)
                 .setContentText(texte == null ? "" : texte)
                 .setStyle(new Notification.BigTextStyle().bigText(texte == null ? "" : texte))
                 .setColor(0xFF58B8FF)

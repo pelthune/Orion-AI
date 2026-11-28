@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Le Système</string>
+    <string name="app_name">Orion AI</string>
     <color name="fond">#04060C</color>
     <style name="Systeme" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/fond</item>

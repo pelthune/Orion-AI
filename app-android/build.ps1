@@ -7,7 +7,7 @@
 #   -sdk  : le SDK Android (sinon ANDROID_HOME / ANDROID_SDK_ROOT, sinon %LOCALAPPDATA%\Android\Sdk)
 #           avec build-tools 35+ et platforms;android-36+
 #   -public : APK à partager publiquement, SANS le serveur de supabase.json (résultat : public\orionai.apk)
-#   -play   : fichier pour Google Play, toujours sans serveur (résultat : play\LeSysteme.aab)
+#   -play   : fichier pour Google Play, toujours sans serveur (résultat : play\orionai.aab)
 #             demande bundletool dans outils\bundletool\ (github.com/google/bundletool/releases)
 param([string]$jdk = "", [string]$sdk = "", [switch]$public, [switch]$play)
 $ErrorActionPreference = "Stop"
@@ -38,8 +38,8 @@ if (-not $bt -or -not $plat -or [int]($plat.Name -replace '\D', '') -lt 36) { th
 $jar = Join-Path $plat.FullName "android.jar"
 "Outils : JDK $jdk · build-tools $(Split-Path $bt -Leaf) · $($plat.Name)"
 $out   = Join-Path $root "build"
-$versionCode = "3"
-$versionName = "2.1"
+$versionCode = "4"
+$versionName = "2.2"
 $env:JAVA_HOME = $jdk
 $env:Path = "$jdk\bin;$env:Path"
 $utf8 = New-Object System.Text.UTF8Encoding $false
@@ -104,7 +104,7 @@ if (-not (Test-Path $ks)) {
 $pw = (Get-Content $pwFile -Raw).Trim()
 
 "7/7 Signature"
-$apk = Join-Path $root "LeSysteme.apk"
+$apk = Join-Path $root "orionai-perso.apk"
 if ($public) { New-Item -ItemType Directory -Force (Join-Path $root "public") | Out-Null; $apk = Join-Path $root "public\orionai.apk" }
 Run "$bt\apksigner.bat" @("sign", "--ks", $ks, "--ks-key-alias", "systeme", "--ks-pass", "pass:$pw", "--key-pass", "pass:$pw", "--out", $apk, "$out\aligned.apk")
 Run "$bt\apksigner.bat" @("verify", "--print-certs", $apk) | Select-Object -First 1
@@ -127,7 +127,7 @@ if ($play) {
   [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($mod, "$out\dex\classes.dex", "dex/classes.dex")
   $mod.Dispose(); $lu.Dispose()
   New-Item -ItemType Directory -Force (Join-Path $root "play") | Out-Null
-  $aab = Join-Path $root "play\LeSysteme.aab"
+  $aab = Join-Path $root "play\orionai.aab"
   Run "$jdk\bin\java.exe" @("-jar", $bundletool.FullName, "build-bundle", "--modules=$out\base.zip", "--output=$out\unsigned.aab")
   Run "$jdk\bin\jarsigner.exe" @("-keystore", $ks, "-storepass", $pw, "-keypass", $pw, "-sigalg", "SHA256withRSA", "-digestalg", "SHA-256", "-signedjar", $aab, "$out\unsigned.aab", "systeme")
   Run "$jdk\bin\java.exe" @("-jar", $bundletool.FullName, "validate", "--bundle=$aab") | Out-Null

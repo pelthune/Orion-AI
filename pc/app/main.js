@@ -1,4 +1,4 @@
-// Le Système · version PC (Electron)
+// Orion AI · version PC (Electron)
 // La fenêtre affiche la même page que l'app Android. Ce fichier fait le travail « système » :
 // clés API chiffrées par Windows, appels réseau, rappels en notification, liens externes.
 "use strict";
@@ -7,6 +7,9 @@ const path = require("path");
 const fs = require("fs");
 
 app.setAppUserModelId("app.lesysteme.pc");
+// L'application a changé de nom : les données restent dans leur dossier d'origine pour ne rien perdre.
+// (Un dossier demandé au lancement avec --user-data-dir reste prioritaire.)
+if (!app.commandLine.hasSwitch("user-data-dir")) app.setPath("userData", path.join(app.getPath("appData"), "Le Système"));
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 
 const ICON = path.join(__dirname, "icon.png");
@@ -86,7 +89,7 @@ function schedule(r) {
   const delay = r.at - Date.now();
   if (!(delay > 0) || delay > 2147483647) return;
   timers.push(setTimeout(() => {
-    if (Notification.isSupported()) new Notification({ title: String(r.title || "Le Système"), body: String(r.body || ""), icon: ICON }).show();
+    if (Notification.isSupported()) new Notification({ title: String(r.title || "Orion AI"), body: String(r.body || ""), icon: ICON }).show();
     if (r.repeat) schedule(Object.assign({}, r, { at: r.at + DAY }));
   }, delay));
 }
@@ -110,7 +113,7 @@ ipcMain.on("openUrl", (e, url) => {
 function createWindow() {
   win = new BrowserWindow({
     width: 1240, height: 880, minWidth: 380, minHeight: 600,
-    backgroundColor: "#04060c", icon: ICON, title: "Le Système", show: false,
+    backgroundColor: "#04060c", icon: ICON, title: "Orion AI", show: false,
     autoHideMenuBar: true, fullscreen: true,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false,
@@ -122,7 +125,7 @@ function createWindow() {
   // Les liens externes (Google, YouTube, Google Agenda…) s'ouvrent dans le navigateur, jamais dans le logiciel.
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: "deny" }; });
   win.webContents.on("will-navigate", (e, url) => {
-    // La fenêtre n'affiche que la page du Système : tout autre lien part dans le navigateur.
+    // La fenêtre n'affiche que la page d'Orion AI : tout autre lien part dans le navigateur.
     e.preventDefault();
     if (/^https:\/\//.test(url)) shell.openExternal(url);
   });

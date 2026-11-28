@@ -1,21 +1,21 @@
-# Fiche Google Play — Le Système
+# Fiche Google Play — Orion AI
 
 ## Textes à copier
 **Nom de l'application** (30 caractères max)
-Le Système : quêtes & progrès
+Orion AI : quêtes & progrès
 
 **Description courte** (80 caractères max)
 Transforme tes habitudes en quêtes : stats, rangs, avatar et assistant Orion.
 
 **Description complète**
-Le Système transforme ta progression personnelle en jeu de rôle.
+Orion AI transforme ta progression personnelle en jeu de rôle.
 
 • Choisis ce que tu veux suivre : sport, hygiène, repas, sommeil, apprentissage, lecture, épargne, confiance…
 • Valide tes quêtes du jour, gagne de l'XP et monte en rang, de E jusqu'au très difficile rang S.
 • Personnalise ton avatar et débloque des titres honorifiques avec l'or gagné.
 • Crée des classes spéciales : quand un grand événement arrive dans ta vie, ton personnage s'éveille, pour de bon.
 • Reçois des rappels et des conseils pour garder l'équilibre.
-• Assistant « Orion » (facultatif) : il répond à l'écrit ou à la voix et remplit le Système pour toi.
+• Assistant « Orion » (facultatif) : il répond à l'écrit ou à la voix et remplit l'application pour toi.
 
 L'assistant demande ta propre clé API (Anthropic, Google ou OpenRouter). Certaines offres sont gratuites mais limitées,
 d'autres payantes selon l'usage. La synchronisation, facultative, utilise ton propre projet Supabase.
@@ -61,7 +61,7 @@ Les données qui quittent l'appareil (IA ou synchro, à l'initiative de l'utilis
 2. Créer l'application (gratuite, en français).
 3. Activer « Play App Signing » (proposé par défaut). La clé de `app-android/signature/` devient ta clé d'envoi :
    garde-la sauvegardée et privée.
-4. Test fermé : envoyer `app-android/play/LeSysteme.aab`, ajouter au moins 12 testeurs, les garder inscrits
+4. Test fermé : envoyer `app-android/play/orionai.aab`, ajouter au moins 12 testeurs, les garder inscrits
    14 jours d'affilée.
 5. Remplir la fiche et les déclarations ci-dessus.
 6. Demander l'accès à la production, puis publier.

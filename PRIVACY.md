@@ -1,8 +1,8 @@
-# Politique de confidentialité — Le Système
+# Politique de confidentialité — Orion AI
 
 Dernière mise à jour : 28 novembre 2026
 
-Le Système est une application de progression personnelle (quêtes, statistiques, assistant « Orion »).
+Orion AI est une application de progression personnelle (quêtes, statistiques, assistant « Orion »).
 Projet non officiel et gratuit, sans lien avec Anthropic, Google, OpenRouter ni Supabase.
 
 ## En bref

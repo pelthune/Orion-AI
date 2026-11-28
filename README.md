@@ -13,7 +13,7 @@ Installer
   4. Par sécurité, après l'installation : désactive cette autorisation (même chemin)
      et supprime orionai.apk des téléchargements.
   (Les noms des menus peuvent varier selon la marque du téléphone.)
-- PC (Windows) : ouvre le dossier « Le Systeme » et lance « LANCER LE SYSTÈME.exe ».
+- PC (Windows) : ouvre le dossier « Orion AI » et lance « LANCER ORION AI.exe ».
 - Au premier lancement : ton pseudo, puis le questionnaire (ce que tu veux suivre).
 - Assistant : dans Réglages & profils, choisis le modèle (Sonnet 5.5, Opus 5.5, Gemini 4 Argon
   ou OpenRouter gratuit) et colle ta propre clé API (platform.claude.com, aistudio.google.com ou openrouter.ai).
@@ -44,17 +44,17 @@ Fichiers du projet
 - Version Android : dossier app-android/.
   Prérequis (Windows) : JDK 17+ et SDK Android (build-tools 35+, platforms;android-35), trouvés automatiquement.
   Commande : powershell -ExecutionPolicy Bypass -File app-android\build.ps1
-  Résultat : app-android/LeSysteme.apk, le fichier à installer sur le téléphone.
+  Résultat : app-android/orionai-perso.apk, le fichier à installer sur le téléphone.
   APK à partager publiquement (sans ton serveur) : ajoute -public (résultat : app-android/public/orionai.apk).
 - Version PC (Windows) : dossier pc/.
   Prérequis : Node.js, puis « npm install » dans le dossier pc (télécharge Electron 44.5.1).
   Commande : powershell -ExecutionPolicy Bypass -File pc\build-pc.ps1
-  Résultat : pc/Le Systeme/, avec « LANCER LE SYSTÈME.exe ».
+  Résultat : pc/Orion AI/, avec « LANCER ORION AI.exe ».
 - Serveur de synchro par défaut (facultatif) : copie app-android/supabase/supabase.exemple.json
   en supabase.json et remplis-le avant de compiler. Sans lui, chacun règle son serveur dans l'app.
   (À publier : systeme.html, app-android/ et pc/ sans les fichiers ci-dessous, LICENSE, README.
    À ne JAMAIS publier : app-android/signature/ et app-android/supabase/supabase.json.)
 
 /!\ Ne jamais publier : app-android/signature/ (clé de signature) et supabase.json (adresse de ton serveur).
-Le fichier .gitignore les exclut déjà, ainsi que les fichiers générés (APK, pc/Le Systeme, pc/runtime).
+Le fichier .gitignore les exclut déjà, ainsi que les fichiers générés (APK, pc/Orion AI, pc/runtime).
 Licence : MIT (voir LICENSE).

@@ -1,4 +1,4 @@
-﻿# Fabrique la version PC du Système : un dossier « Le Systeme » avec « LANCER LE SYSTÈME.exe ».
+﻿# Fabrique la version PC d’Orion AI : un dossier « Orion AI » avec « LANCER ORION AI.exe ».
 # Moteur Electron (Windows x64), cherché dans cet ordre :
 #   1. le paramètre -runtime "C:\chemin\vers\un\dossier\Electron"
 #   2. la variable d'environnement SYSTEME_ELECTRON
@@ -8,7 +8,7 @@ param([string]$runtime = "")
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 $proj = Split-Path $root
-$out  = Join-Path $root "Le Systeme"
+$out  = Join-Path $root "Orion AI"
 $appDir = Join-Path $out "resources\app"
 $utf8 = New-Object System.Text.UTF8Encoding $false
 
@@ -23,7 +23,7 @@ New-Item -ItemType Directory -Force $out | Out-Null
 robocopy $runtime $out /E /XD (Join-Path $runtime "resources\app") (Join-Path $runtime ".vs") /NFL /NDL /NJH /NJS /NP | Out-Null
 Get-ChildItem (Join-Path $out "locales") -File | Where-Object { $_.Name -notin @("fr.pak", "en-US.pak") } | Remove-Item -Force
 $exeSrc = Get-ChildItem $out -Filter *.exe | Select-Object -First 1
-$exe = Join-Path $out "LANCER LE SYSTÈME.exe"
+$exe = Join-Path $out "LANCER ORION AI.exe"
 Rename-Item $exeSrc.FullName (Split-Path $exe -Leaf)
 
 "2/5 Application"
@@ -65,7 +65,7 @@ foreach ($p in $pngs) { $sz = if ($p[0] -ge 256) { 0 } else { $p[0] }; $w.Write(
 foreach ($p in $pngs) { $w.Write($p[1]) }
 $w.Flush(); [IO.File]::WriteAllBytes($ico, $f.ToArray()); $w.Dispose()
 
-# Remplace l'icône du .exe (ressources Windows) pour qu'il affiche l'icône du Système.
+# Remplace l'icône du .exe (ressources Windows) pour qu'il affiche l'icône d'Orion AI.
 Add-Type -TypeDefinition @"
 using System; using System.Collections.Generic; using System.IO; using System.Runtime.InteropServices;
 public static class IconeExe {
@@ -101,8 +101,8 @@ public static class IconeExe {
 
 "4/5 Raccourci"
 $sh = New-Object -ComObject WScript.Shell
-$lnk = $sh.CreateShortcut((Join-Path $out "Le Système.lnk"))
-$lnk.TargetPath = $exe; $lnk.WorkingDirectory = $out; $lnk.IconLocation = "$ico,0"; $lnk.Description = "Le Système"
+$lnk = $sh.CreateShortcut((Join-Path $out "Orion AI.lnk"))
+$lnk.TargetPath = $exe; $lnk.WorkingDirectory = $out; $lnk.IconLocation = "$ico,0"; $lnk.Description = "Orion AI"
 $lnk.Save()
 
 "5/5 Terminé"

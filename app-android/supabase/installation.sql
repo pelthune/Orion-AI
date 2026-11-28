@@ -1,4 +1,4 @@
--- Le Système · base de données de la synchro (à coller une seule fois dans Supabase › SQL Editor › Run)
+-- Orion AI · base de données de la synchro (à coller une seule fois dans Supabase › SQL Editor › Run)
 -- Chaque joueur ne peut lire et écrire que ses propres données (Row Level Security).
 
 create table if not exists public.etats (

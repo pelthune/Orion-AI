@@ -15,7 +15,7 @@ $blanc = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(
 $bleu = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 110, 196, 255))
 $titre = New-Object System.Drawing.Font "Segoe UI", 70, ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
 $sous = New-Object System.Drawing.Font "Segoe UI", 30, ([System.Drawing.FontStyle]::Regular), ([System.Drawing.GraphicsUnit]::Pixel)
-$g.DrawString("LE SYSTÈME", $titre, $blanc, 410, 150)
+$g.DrawString("ORION AI", $titre, $blanc, 410, 150)
 $g.DrawString("Tes habitudes deviennent des quêtes.", $sous, $bleu, 416, 258)
 $g.DrawString("Monte en rang. Deviens meilleur.", $sous, $bleu, 416, 304)
 $g.Dispose()
