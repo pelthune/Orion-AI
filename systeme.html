@@ -239,6 +239,7 @@ svg text{fill:var(--mute);font-family:var(--f-mono);font-size:10px}
 .caps{display:flex;gap:6px;flex-wrap:wrap}
 /* logiciel PC en plein écran : boutons Réduire / Quitter, discrets jusqu'au survol */
 .winctl{position:fixed;top:6px;right:8px;z-index:70;display:flex;gap:2px;opacity:.3;transition:opacity .2s}
+.winctl[hidden]{display:none}
 .winctl:hover,.winctl:focus-within{opacity:1}
 .winctl button{width:30px;height:26px;border:0;background:transparent;color:var(--mute);font-size:17px;line-height:1;cursor:pointer;font-family:var(--f-body)}
 .winctl button:hover{color:var(--ice);background:rgba(88,184,255,.12)}
@@ -304,7 +305,7 @@ const STATS = {
   DIS:{n:"Discipline",d:"Régularité globale"}
 };
 const RANKS = ["E","D","C","B","A","S"];
-const ALL_TABS = [["statut","Statut"],["quetes","Quêtes"],["corps","Corps"],["vitalite","Vitalité"],["esprit","Esprit"],["fortune","Fortune"],["social","Social"],["recherche","Recherche"]];
+const ALL_TABS = [["statut","Statut"],["quetes","Quêtes"],["boutique","Boutique"],["corps","Corps"],["vitalite","Vitalité"],["esprit","Esprit"],["fortune","Fortune"],["social","Social"],["recherche","Recherche"]];
 let TABS = ALL_TABS;
 const KEY = "systeme-proto-v1";
 const NATIVE = !!(window.SystemeApp && window.SystemeApp.native); // dans l'app Android ou PC
@@ -410,7 +411,7 @@ function learnName(){ const a = (S.cfg && S.cfg.apprent) || {}; return a.preset 
 function readName(){ return READ_THEMES[(S.cfg && S.cfg.lecture && S.cfg.lecture.theme) || "autre"] || "Lectures"; }
 function sportName(){ return SPORT_TYPES[(S.cfg && S.cfg.sport && S.cfg.sport.type) || "autre"] || "Sport"; }
 function visibleTabs(){
-  return ALL_TABS.filter(([k])=> k==="statut" || k==="quetes" || k==="recherche"
+  return ALL_TABS.filter(([k])=> k==="statut" || k==="quetes" || k==="boutique" || k==="recherche"
     || (k==="corps" && mod("sport"))
     || (k==="vitalite" && (mod("hygiene") || mod("repas") || mod("sommeil") || mod("conso")))
     || (k==="esprit" && (mod("apprentissage") || mod("lecture") || mod("journal")))
@@ -447,8 +448,366 @@ const nowMin = () => { const d = new Date(); return d.getHours()*60+d.getMinutes
 const nowHM = () => fromMin(nowMin());
 const uid = () => Math.random().toString(36).slice(2,9);
 const need = l => 80 + l*40;
-const rankOf = l => l<5?"E":l<10?"D":l<18?"C":l<28?"B":l<40?"A":"S";
 const statVal = xp => 10 + Math.floor(xp/40);
+// Le rang dépend des points de statistiques gagnés (toutes stats confondues, 1 point = 40 XP).
+// Chaque palier demande bien plus que le précédent : le rang S représente environ un an de régularité.
+const RANK_PTS = {E:0, D:20, C:70, B:200, A:550, S:1500};
+const statPoints = () => Object.keys(STATS).reduce((a,k)=>a + Math.max(0, statVal((S.stats && S.stats[k]) || 0) - 10), 0);
+const rankOf = pts => RANKS.reduce((r,x)=>pts >= RANK_PTS[x] ? x : r, "E");
+const myRank = () => rankOf(statPoints());
+function rankProgress(){
+  const pts = statPoints(), r = rankOf(pts), next = RANKS[RANKS.indexOf(r) + 1];
+  if(!next) return {pts, r, next:null, pct:100, text:`Rang S atteint · ${pts} points de stats`};
+  return {pts, r, next, pct:Math.min(100, (pts - RANK_PTS[r]) / (RANK_PTS[next] - RANK_PTS[r]) * 100), text:`${pts} / ${RANK_PTS[next]} points de stats vers le rang ${next}`};
+}
+/* ---------- titres ---------- */
+const doneBooks = () => (S.books || []).filter(b=>b.st === "fini").length;
+const clearedPen = () => (S.penalties || []).filter(p=>p.done).length;
+const TITLES = [
+  {t:"Apprenti du Système", how:"Atteindre le rang D", ok:()=>statPoints() >= RANK_PTS.D},
+  {t:"Aventurier tenace", how:"Atteindre le rang C", ok:()=>statPoints() >= RANK_PTS.C},
+  {t:"Vétéran", how:"Atteindre le rang B", ok:()=>statPoints() >= RANK_PTS.B},
+  {t:"Élite", how:"Atteindre le rang A", ok:()=>statPoints() >= RANK_PTS.A},
+  {t:"Légende vivante", how:"Atteindre le rang S", ok:()=>statPoints() >= RANK_PTS.S},
+  {t:"Régulier", how:"7 journées parfaites", ok:()=>S.streak.dis >= 7},
+  {t:"Celui qui ne lâche rien", how:"30 journées parfaites", ok:()=>S.streak.dis >= 30},
+  {t:"Inébranlable", how:"100 journées parfaites", ok:()=>S.streak.dis >= 100},
+  {t:"Corps en marche", how:"10 exercices notés", ok:()=>(S.workouts || []).length >= 10},
+  {t:"Corps d'acier", how:"100 exercices notés", ok:()=>(S.workouts || []).length >= 100},
+  {t:"Lecteur", how:"Terminer 1 livre", ok:()=>doneBooks() >= 1},
+  {t:"Érudit", how:"Terminer 10 livres", ok:()=>doneBooks() >= 10},
+  {t:"Phénix", how:"Rattraper 10 pénalités", ok:()=>clearedPen() >= 10},
+  {t:"Bâtisseur de trésor", how:"Atteindre un objectif d'épargne", ok:()=>false},
+  {t:"Collectionneur", how:"Faire un premier achat en boutique", ok:()=>!!(S.shop && S.shop.log && S.shop.log.length)}
+];
+function checkTitles(){ TITLES.forEach(x=>{ if(x.ok()) addTitle(x.t); }); }
+/* ---------- classes spéciales : un événement de la vraie vie transforme le personnage, sans retour possible ---------- */
+// Volontairement absentes de TAB_RESET : aucune réinitialisation d'onglet n'efface une classe éveillée.
+const CLASS_BONUS = 0.25;
+function classes(){ if(!S.classes || !Array.isArray(S.classes.list)) S.classes = {list:[]}; return S.classes; }
+const awakened = () => classes().list.filter(c=>c.at).sort((a,b)=>a.order - b.order);
+const myClass = () => awakened().pop() || null;
+// Bonus de la classe actuelle sur sa statistique (symétrique : décocher une quête retire aussi le bonus).
+function classXp(stat, xp){ const c = myClass(); return c && c.stat === stat ? Math.sign(xp) * Math.round(Math.abs(xp) * (1 + CLASS_BONUS)) : xp; }
+function addClass(v){
+  const n = String(v.n || "").trim().slice(0, 40), ev = String(v.event || "").trim().slice(0, 200);
+  if(!n) throw new Error("Donne un nom à ta classe.");
+  if(!ev) throw new Error("Décris l'événement réel qui la débloquera.");
+  if(!STATS[v.stat]) throw new Error("Choisis une statistique.");
+  if(classes().list.some(c=>c.n.toLowerCase() === n.toLowerCase())) throw new Error("Une classe porte déjà ce nom.");
+  if(classes().list.length >= 20) throw new Error("20 classes maximum.");
+  classes().list.push({id:uid(), n, event:ev, stat:v.stat, at:null});
+  toast("Classe scellée", `${n} s'éveillera quand l'événement arrivera.`, "gold");
+}
+function openAwaken(id){
+  const c = classes().list.find(x=>x.id === id && !x.at); if(!c) return;
+  $("#overlay").innerHTML = `<div class="lvlup" role="dialog" aria-modal="true" aria-labelledby="awT"><form class="box pbox" data-form="awaken" data-k="${esc(c.id)}" novalidate>
+    <span class="label" style="color:var(--gold)">[ Système ] · Éveil</span><h2 id="awT">${esc(c.n)}</h2>
+    <p>Événement : <b>${esc(c.event)}</b></p>
+    <p>Ne continue que si cet événement a <b>vraiment</b> eu lieu. La transformation est <b>définitive</b> : impossible de l'annuler, de la modifier ou de la supprimer, même en réinitialisant un onglet.${myClass() ? ` Ta classe « ${esc(myClass().n)} » laissera sa place et restera dans ton histoire.` : ""}</p>
+    <div class="fld w2"><label for="awS">Raconte ce qui s'est passé</label><input id="awS" name="story" maxlength="200" autocomplete="off"></div>
+    <div class="fld w2"><label for="awN">Pour confirmer, tape le nom de la classe</label><input id="awN" name="confirm" maxlength="40" autocomplete="off" placeholder="${esc(c.n)}"></div>
+    <div class="btns"><button class="btn">Me transformer</button><button class="btn ghost" type="button" data-act="class-cancel">Pas encore</button></div>
+    <div class="perr" id="awErr" aria-live="polite"></div></form></div>`;
+}
+function awaken(id, v){
+  const c = classes().list.find(x=>x.id === id && !x.at); if(!c) return;
+  const er = $("#awErr"), story = String(v.story || "").trim().slice(0, 200);
+  if(!story){ if(er) er.textContent = "Raconte en quelques mots ce qui s'est passé."; return; }
+  if(String(v.confirm || "").trim().toLowerCase() !== c.n.toLowerCase()){ if(er) er.textContent = "Le nom tapé ne correspond pas à la classe."; return; }
+  c.order = awakened().length + 1; c.at = today(); c.story = story;
+  S.player.title = c.n;
+  $("#overlay").innerHTML = `<div class="lvlup" data-act="close-lvl"><div class="box"><h2>ÉVEIL</h2>
+    <p>${esc(pn())} devient <b>${esc(c.n)}</b>.<br>+${CLASS_BONUS * 100} % d'XP et d'or en ${esc(STATS[c.stat].n)}.</p><button class="btn big" data-act="close-lvl">Continuer</button></div></div>`;
+  blip("lvl");
+  save(); render();
+}
+function classWin(){
+  const cur = myClass(), past = awakened().slice(0, -1).reverse(), sealed = classes().list.filter(c=>!c.at);
+  const bonus = c => `+${CLASS_BONUS * 100} % en ${STATS[c.stat] ? STATS[c.stat].n : c.stat}`;
+  const curHtml = cur ? `<div class="row" style="border-color:var(--gold)"><div class="grow"><div class="lbl" style="color:var(--gold)">${esc(cur.n)}</div><div class="sub">${esc(bonus(cur))} · éveillée le ${fmtDate(cur.at)} · ${esc(cur.story)}</div></div><span class="tag ok">définitive</span></div>` : `<div class="empty">Aucune classe pour l'instant : ton personnage n'a pas encore connu son éveil.</div>`;
+  const sealedHtml = sealed.map(c=>`<div class="row" style="flex-wrap:wrap"><div class="grow" style="min-width:60%"><div class="lbl">${esc(c.n)}</div><div class="sub">Événement : ${esc(c.event)} · ${esc(bonus(c))}</div></div><button class="btn" type="button" data-act="class-awaken" data-k="${esc(c.id)}">L'événement est arrivé</button><button class="btn ghost" type="button" data-act="class-del" data-k="${esc(c.id)}" id="cd-${esc(c.id)}">Retirer</button></div>`).join("");
+  const pastHtml = past.map(c=>`<div class="row"><div class="grow"><div class="lbl" style="font-size:14px">${esc(c.n)}</div><div class="sub">éveillée le ${fmtDate(c.at)} · ${esc(c.story)}</div></div></div>`).join("");
+  return win("Classe spéciale", cur ? cur.n : "non éveillée", `<div class="list">${curHtml}${sealedHtml}</div>
+    ${pastHtml ? `<details class="vset" style="margin-top:8px"><summary>Anciennes classes</summary><div class="list" style="margin-top:8px">${pastHtml}</div></details>` : ""}
+    <details class="vset" style="margin-top:8px" id="classNew" ${classOpen ? "open" : ""}><summary>Créer une classe spéciale</summary>
+    <form class="f" data-form="newclass" novalidate style="margin-top:10px"><div class="fld w2"><label for="clN">Nom de la classe</label><input id="clN" name="n" maxlength="40" autocomplete="off" placeholder="Ex. : Diplômé"></div>
+    <div class="fld w2"><label for="clE">Événement réel qui la débloque</label><input id="clE" name="event" maxlength="200" autocomplete="off" placeholder="Ex. : obtenir mon diplôme"></div>
+    <div class="fld"><label for="clS">Statistique renforcée</label><select id="clS" name="stat">${Object.entries(STATS).map(([k,x])=>`<option value="${k}">${x.n}</option>`).join("")}</select></div><button class="btn">Sceller la classe</button></form></details>`, "", "c12");
+}
+var classOpen = false;
+document.addEventListener("toggle", e=>{ if(e.target && e.target.id === "classNew") classOpen = e.target.open; }, true);
+
+/* ---------- boutique : l'or gagné avec les quêtes s'échange contre des titres honorifiques et des personnalisations d'avatar ---------- */
+const HONORS = [
+  {id:"h1", t:"Novice déterminé", price:200},
+  {id:"h2", t:"Veilleur de l'aube", price:500},
+  {id:"h3", t:"Esprit affûté", price:900},
+  {id:"h4", t:"Gardien de la flamme", price:1500},
+  {id:"h5", t:"Cœur d'acier", price:2500},
+  {id:"h6", t:"Stratège du quotidien", price:4000},
+  {id:"h7", t:"Maître de soi", price:6000},
+  {id:"h8", t:"Sentinelle d'azur", price:9000},
+  {id:"h9", t:"Pilier de la constance", price:15000},
+  {id:"h10", t:"Souverain de soi-même", price:30000}
+];
+// Avatar : chaque catégorie a des choix gratuits (price 0) et d'autres à débloquer avec l'or. Le premier est celui de départ.
+const AV = {
+  skin:{n:"Peau", o:[["s1","Teinte 1",0,"#f6d7bd"],["s2","Teinte 2",0,"#e8b98f"],["s3","Teinte 3",0,"#c98f62"],["s4","Teinte 4",0,"#9a6440"],["s5","Teinte 5",0,"#653e28"]]},
+  hair:{n:"Coiffure", o:[["court","Courte",0],["mi","Mi-longue",0],["long","Longue",0],["rase","Rasée",0],["pointes","En pointes",400],["queue","Queue haute",400],["crete","Crête",600]]},
+  hairColor:{n:"Couleur des cheveux", o:[["noir","Noir",0,"#1d1a1f"],["brun","Brun",0,"#5a3722"],["blond","Blond",0,"#d9ac54"],["roux","Roux",0,"#b4501f"],["argent","Argent",500,"#dfe6f2"],["azur","Azur",700,"#3f9dff"],["violet","Violet",700,"#8a5cf0"]]},
+  eyes:{n:"Yeux", o:[["marron","Marron",0,"#5b3a1e"],["bleu","Bleu",0,"#3f77c4"],["vert","Vert",0,"#3d8a5a"],["lueur","Lueur azur",800,"#6fe3ff"],["braise","Lueur braise",1200,"#ff5a5a"]]},
+  outfit:{n:"Tenue", o:[["tshirt","T-shirt",0],["sweat","Sweat à capuche",600],["costume","Costume",1500],["cape","Cape de voyage",2500],["armure","Armure",4000]]},
+  acc:{n:"Accessoire", o:[["rien","Aucun",0],["lunettes","Lunettes",300],["casque","Casque audio",700],["bandeau","Bandeau",900],["couronne","Couronne",8000]]},
+  aura:{n:"Aura", o:[["rien","Aucune",0],["azur","Aura azur",1000],["violette","Aura violette",2000],["flammes","Flammes",4000],["doree","Aura dorée",6000]]}
+};
+const avKey = (cat, id) => cat + ":" + id;
+const avOpt = (cat, id) => AV[cat].o.find(o=>o[0] === id);
+function defaultShop(){ return {gold:0, owned:[], avatarOwned:[], log:[]}; }
+function shop(){
+  if(!S.shop) S.shop = defaultShop();
+  const sh = S.shop;
+  if(!Array.isArray(sh.owned)) sh.owned = [];
+  if(!Array.isArray(sh.avatarOwned)) sh.avatarOwned = [];
+  if(!Array.isArray(sh.log)) sh.log = [];
+  if(sh.items) delete sh.items; // ancienne boutique de récompenses
+  return sh;
+}
+const avOwns = (cat, id) => { const o = avOpt(cat, id); return !!o && (o[2] === 0 || shop().avatarOwned.includes(avKey(cat, id))); };
+// Choix actuels ; un élément non possédé (après réinitialisation de la boutique, par ex.) revient au choix de départ.
+function avatarLook(){
+  const a = S.avatar || {}, out = {};
+  for(const cat in AV) out[cat] = avOwns(cat, a[cat]) ? a[cat] : AV[cat].o[0][0];
+  return out;
+}
+var avSeq = 0;
+// Portrait en style « anime RPG » : contours, ombres en aplats, yeux détaillés et mèches avec reflets. Dessin original, en SVG.
+function avatarSVG(look, cls, label){
+  const col = cat => avOpt(cat, look[cat])[3];
+  const skin = col("skin"), hc = col("hairColor"), ec = col("eyes"), glow = look.eyes === "lueur" || look.eyes === "braise";
+  const u = "av" + (++avSeq), INK = "#18121f", SH = "#7a2f3a";
+  const line = `stroke="${INK}" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"`;
+  const shape = (d, fill, extra) => `<path d="${d}" fill="${fill}" ${line} ${extra || ""}/>`;
+  const flat = (d, fill, op) => `<path d="${d}" fill="${fill}" opacity="${op == null ? 1 : op}"/>`;
+  const stroke = (d, c, w, op) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${op == null ? 1 : op}"/>`;
+  const hair = d => `<path d="${d}" fill="${hc}"/><path d="${d}" fill="url(#${u}h)" ${line}/>`;
+  const metal = d => `<path d="${d}" fill="url(#${u}m)" ${line}/>`;
+
+  /* ---- fond et aura ---- */
+  const AURA = {azur:"#58b8ff", violette:"#a56bff", doree:"#ffc861", flammes:"#ff7a2f"};
+  const ac = AURA[look.aura];
+  let back = `<rect width="200" height="220" fill="url(#${u}bg)"/>
+    ${stroke("M100 14l82 47v94l-82 47-82-47V61z", "#4d8fe0", 1, .22)}${stroke("M100 30l68 39v78l-68 39-68-39V69z", "#4d8fe0", .8, .14)}`;
+  if(ac){
+    back += `<circle cx="100" cy="100" r="104" fill="url(#${u}au)"/>`;
+    if(look.aura === "flammes") back += flat("M30 220C6 178 22 150 34 124c2 16 10 20 16 24-8-34 8-52 16-70 0 18 8 24 14 28-2-36 8-62 24-88 4 30 24 44 26 74 8-6 12-16 12-26 18 26 26 52 18 82 8-4 14-12 16-22 14 30 16 62-6 94z", "#ff6a21", .55) + flat("M50 220c-14-30-2-50 8-68 2 12 8 16 14 20-4-30 14-46 22-66 2 20 20 30 22 52 8-4 12-10 12-18 18 24 24 54 8 80z", "#ffc43d", .55);
+    else for(const [x, y, r] of [[30,60,2.2],[170,48,1.8],[22,130,1.5],[178,118,2.4],[44,28,1.4],[158,172,1.6],[36,178,2],[166,86,1.2]]) back += `<path d="M${x} ${y - r * 3}L${x + r} ${y - r}L${x + r * 3} ${y}L${x + r} ${y + r}L${x} ${y + r * 3}L${x - r} ${y + r}L${x - r * 3} ${y}L${x - r} ${y - r}Z" fill="${ac}"/>`;
+  }
+  if(cls) back += `<circle cx="100" cy="82" r="68" fill="none" stroke="#ffc861" stroke-width="2.5" opacity=".9"/><circle cx="100" cy="82" r="75" fill="none" stroke="#ffc861" stroke-width="1.2" stroke-dasharray="2 7" opacity=".9"/>
+    ${[0,45,90,135,180,225,270,315].map(a=>`<path d="M100 2l3 9-3 5-3-5z" fill="#ffe3a1" transform="rotate(${a} 100 82)"/>`).join("")}`;
+
+  /* ---- cheveux : derrière ---- */
+  const BACK = {
+    mi:"M57 92C50 48 72 22 100 22s50 26 43 70c-2 16 2 28 13 38-12 6-23 3-28-5l-6 10-6-9H84l-6 9-6-10c-5 8-16 11-28 5 11-10 15-22 13-38z",
+    long:"M58 80C52 40 76 21 100 21s48 19 42 59c4 36 14 66 29 98-10 5-20 3-27-5 2 13-4 23-15 28l-5-23-6 18-8-26H90l-8 26-6-18-5 23c-11-5-17-15-15-28-7 8-17 10-27 5 15-32 25-62 29-98z",
+    queue:"M118 36c30-22 62 0 52 38-6 22 0 42 16 58-18 6-30-1-36-12 0 10 2 18 8 24-24 0-34-24-27-46 6-20 2-34-17-42z"
+  };
+  /* ---- tenues ---- */
+  const OUT_BACK = {
+    sweat:shape("M56 184c-8-28 8-46 24-50h40c16 4 32 22 24 50z", "#29324a"),
+    cape:shape("M8 220c4-40 30-62 66-70l-6-26c10 12 20 20 32 22 12-2 22-10 32-22l-6 26c36 8 62 30 66 70z", "#5e2544")
+  };
+  const OUT = {
+    tshirt:shape("M30 220c2-36 22-54 52-61l18 10 18-10c30 7 50 25 52 61z", "#3a5f99")
+      + flat("M30 220c2-30 16-47 38-56-12 18-14 36-12 56zM170 220c-2-30-16-47-38-56 12 18 14 36 12 56z", "#0b1430", .28)
+      + stroke("M82 159c4 15 32 15 36 0", "#86acdf", 4) + stroke("M82 159c4 15 32 15 36 0", INK, 1.2),
+    sweat:shape("M28 220c2-40 24-58 54-64l18 16 18-16c30 6 52 24 54 64z", "#46536f")
+      + flat("M28 220c2-32 16-48 38-58-10 20-12 38-10 58zM172 220c-2-32-16-48-38-58 10 20 12 38 10 58z", "#0b1430", .28)
+      + shape("M76 156c4 14 14 24 24 28 10-4 20-14 24-28l-8-6c-4 10-10 15-16 17-6-2-12-7-16-17z", "#566586")
+      + stroke("M92 181v26M108 181v26", "#dbe4f5", 2.4) + stroke("M92 207v5M108 207v5", "#8f9ab5", 4) + stroke("M64 212l12-18h48l12 18", "#222b40", 1.8, .8),
+    costume:shape("M28 220c2-38 22-55 54-63h36c32 8 52 25 54 63z", "#1d2439")
+      + shape("M83 155l17 50 17-50-17 9z", "#eef2fb") + shape("M96 168l4-5 4 5-2 6 6 34-8 12-8-12 6-34z", "#b62f48")
+      + shape("M83 154l-11 12 8 6-9 8 29 36-10-46z", "#2b3450") + shape("M117 154l11 12-8 6 9 8-29 36 10-46z", "#2b3450")
+      + shape("M83 154l5-6 12 16-8 6zM117 154l-5-6-12 16 8 6z", "#ffffff") + shape("M132 189l14-2 1 6-14 2z", "#dfe6f5"),
+    cape:shape("M54 220c2-32 14-52 32-62h28c18 10 30 30 32 62z", "#2b3a5e")
+      + stroke("M100 168v52", "#c99b45", 2) + flat("M54 220c2-28 12-47 26-57-6 20-6 38-4 57zM146 220c-2-28-12-47-26-57 6 20 6 38 4 57z", "#07102a", .3)
+      + shape("M72 150c-18 8-34 22-42 46 16-14 34-18 52-22l6-16z", "#7d3258") + shape("M128 150c18 8 34 22 42 46-16-14-34-18-52-22l-6-16z", "#7d3258")
+      + stroke("M80 172q20 14 40 0", "#ffc861", 2.2) + `<circle cx="80" cy="171" r="6.5" fill="#ffc861" ${line}/><circle cx="120" cy="171" r="6.5" fill="#ffc861" ${line}/><circle cx="80" cy="171" r="2.2" fill="#8a5a12"/><circle cx="120" cy="171" r="2.2" fill="#8a5a12"/>`,
+    armure:shape("M44 220c2-34 18-54 40-62h32c22 8 38 28 40 62z", "#26304a")
+      + metal("M74 166l26 10 26-10 6 30-18 24H86l-18-24z") + stroke("M100 178v42M74 196l26 10 26-10", "#2c364c", 1.4, .8)
+      + metal("M82 146c4 14 32 14 36 0l8 18-26 14-26-14z")
+      + metal("M14 214c0-34 22-54 56-52l6 20c-24 2-42 14-50 36z") + metal("M186 214c0-34-22-54-56-52l-6 20c24 2 42 14 50 36z")
+      + metal("M28 190c6-24 22-34 44-32l2 11c-20 1-34 9-42 25z") + metal("M172 190c-6-24-22-34-44-32l-2 11c20 1 34 9 42 25z")
+      + stroke("M20 206c8-22 26-34 52-35M180 206c-8-22-26-34-52-35", "#ffd98a", 1.6)
+      + `<circle cx="100" cy="191" r="13" fill="#58b8ff" opacity=".25"/>` + shape("M100 180l9 11-9 13-9-13z", "#63c6ff") + flat("M100 183l5 8h-5z", "#ffffff", .8)
+  };
+
+  /* ---- visage ---- */
+  const FACE = "M64 78c0-30 16-43 36-43s36 13 36 43c0 21-6 36-18 47-7 7-13 12-18 12s-11-5-18-12c-12-11-18-26-18-47z";
+  const NECK = "M87 118h26v34c-4 8-9 12-13 12s-9-4-13-12z";
+  const eye = (right) => {
+    const flip = right ? `transform="matrix(-1 0 0 1 200 0)"` : "", x = right ? 116.5 : 83.5;
+    const white = "M71.5 94c3-8 15-10.5 22-4 0 8-5 12-11.5 12-6 0-9.500-3-10.500-8z";
+    return `${glow ? `<ellipse cx="${x}" cy="94" rx="15" ry="11" fill="${ec}" opacity=".28"/>` : ""}
+      <clipPath id="${u}e${right ? "r" : "l"}"><path d="${white}" ${flip}/></clipPath>
+      <path d="${white}" fill="#fbfcff" ${flip}/>
+      <g clip-path="url(#${u}e${right ? "r" : "l"})"><ellipse cx="${x}" cy="94" rx="6.4" ry="7.8" fill="${ec}"/><ellipse cx="${x}" cy="94" rx="6.4" ry="7.8" fill="url(#${u}i)" stroke="${INK}" stroke-width=".9"/>
+      <ellipse cx="${x}" cy="94" rx="2.5" ry="3.5" fill="${glow ? "#ffffff" : INK}"/><ellipse cx="${x}" cy="98.5" rx="3.8" ry="2" fill="#fff" opacity=".35"/>
+      <path d="M68 80h30v10c-8-4-20-3-30 5z" fill="${INK}" opacity=".22" ${flip}/></g>
+      <circle cx="${x - 2.3}" cy="91" r="2.2" fill="#fff"/><circle cx="${x + 2.7}" cy="97" r="1" fill="#fff"/>
+      <g ${flip}><path d="M69 95c2-10 17-14.5 26.500-5.500l-1.500 1.800c-8-6-17-3.500-21.500 3z" fill="${INK}" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/>
+      ${stroke("M69.500 94.500l-3-2.500", INK, 1.6)}${stroke("M77 101.800c3 1 7 .6 10-.8", INK, 1, .55)}${stroke("M74 84.500c6-3.500 13-3.500 18-.5", SH, 1, .45)}</g>`;
+  };
+  const brow = "M70.500 81.500c6-5.500 16-6 24-1.500l-.800 2.600c-8-2.600-15-2.400-23.200-1.100z";
+
+  /* ---- cheveux : devant ---- */
+  const FRONT = {
+    court:"M62 94c-7-26-3-48 11-59l-4-8 14 5c5-6 12-9 21-9l-2-8 11 9c20 3 33 19 31 41l8 4-7 5c1 8-1 14-5 21 0-12-2-19-6-25l-4 14c-2-11-6-18-12-23l-1 15c-6-9-14-15-24-19 2 9 0 15-5 20-1-6-3-9-6-11-4 8-9 12-14 14-3 4-5 9-6 14z",
+    mi:"M60 116c-12-52 6-92 41-92s53 40 39 92c-6-10-6-24-8-40-8 7-17 8-25 4 4-5 4-10 2-15-9 14-24 21-38 18-2 11-4 22-11 33z",
+    long:"M62 108c-12-52 8-84 38-84s50 32 38 84c-5-13-3-26-8-39-12 3-24-3-29-17-6 17-20 29-32 30-4 7-5 16-7 26z",
+    pointes:"M62 94L50 72l13-2-16-27 24 5-5-30 22 15 9-29 13 25 21-21-1 28 26-5-17 23 15 12-15 6-1 22c-3-12-6-19-12-25l-4 15-9-21-7 17-7-19-9 17-4-15-10 19-4-13c-4 6-7 14-10 25z",
+    queue:"M63 92c-8-40 10-66 38-66 30 0 45 26 36 66-3-17-9-28-19-35-12 15-30 22-47 19-4 4-6 9-8 16z"
+  };
+  const LOCKS = {
+    long:["M68 78c-7 22-5 50 5 74-12-12-19-38-14-62z", "M132 78c7 22 5 50-5 74 12-12 19-38 14-62z"],
+    queue:["M66 76c-6 14-6 30 0 46-8-8-11-24-8-36z"]
+  };
+  let front = "";
+  if(look.hair === "rase" || look.hair === "crete"){
+    front = `<path d="M64 82c-2-33 15-49 36-49s38 16 36 49c-3-14-7-21-15-25-13-5-29-5-42 0-8 4-12 11-15 25z" fill="${hc}" opacity="${look.hair === "rase" ? .8 : .4}"/>`;
+    if(look.hair === "crete") front += hair("M83 62C72 42 78 22 98 2c0 9 3 12 9 6 2 9 8 12 15 9-5 7-4 12 3 15-6 5-6 10-3 17l-4 13c-9-9-25-9-35 0z") + stroke("M92 50c0-14 3-24 9-34M106 52c1-12 4-19 9-25", "#fff", 1.8, .35);
+  } else {
+    front = hair(FRONT[look.hair]) + (LOCKS[look.hair] || []).map(hair).join("")
+      + flat("M72 55c7-13 20-20 35-19l-5 4 11-1c-10 3-17 7-22 14l-1-6-7 9v-6z", "#fff", .34)
+      + stroke("M118 40c8 5 13 13 15 22M84 38c-7 5-11 12-13 20", INK, 1, .35);
+    if(look.hair === "queue") front += shape("M122 34l14 4-4 12-13-5z", "#58b8ff");
+  }
+
+  const ACC = {
+    rien:"",
+    lunettes:`<g fill="#bfe0ff" fill-opacity=".12" stroke="#10172a" stroke-width="2.4" stroke-linejoin="round"><path d="M69 86h28l-2 17c-6 4-18 4-23-1z"/><path d="M131 86h-28l2 17c6 4 18 4 23-1z"/></g>${stroke("M97 90q3-3 6 0M69 89l-7-2M131 89l7-2", "#10172a", 2.2)}${stroke("M74 99l9-10M108 99l9-10", "#fff", 1.4, .55)}`,
+    casque:stroke("M56 96C50 46 74 20 100 20s50 26 44 76", INK, 10) + stroke("M56 96C50 46 74 20 100 20s50 26 44 76", "#37435f", 6.5) + shape("M52 82h11c4 0 7 4 7 9v18c0 5-3 9-7 9H52c-5-6-7-30 0-36z", "#2a344d") + shape("M148 82h-11c-4 0-7 4-7 9v18c0 5 3 9 7 9h11c5-6 7-30 0-36z", "#2a344d") + stroke("M55 90v20M145 90v20", "#5fd0ff", 3),
+    bandeau:shape("M62 66c24-9 52-9 76 0l-1 13c-24-8-50-8-74 0z", "#b52b45") + metal("M89 63h22l-2 12H91z") + shape("M137 72l30 9-12 5 15 13-33-17z", "#b52b45"),
+    couronne:shape("M68 44l-6-32 21 18 17-28 17 28 21-18-6 32c-20-8-44-8-64 0z", "#ffc861") + flat("M68 44c20-8 44-8 64 0l1-6c-21-8-45-8-66 0z", "#a56a12", .55) + `<circle cx="100" cy="30" r="5.5" fill="#58b8ff" ${line}/><circle cx="80" cy="35" r="3" fill="#ff5a6e" ${line}/><circle cx="120" cy="35" r="3" fill="#ff5a6e" ${line}/>` + stroke("M74 22l9 12M100 8v13", "#fff4cf", 1.6, .8)
+  };
+
+  return `<svg viewBox="0 0 200 220" role="img" aria-label="${esc(label || "Avatar du joueur")}" style="width:100%;height:auto;display:block">
+    <defs>
+      <radialGradient id="${u}bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="${cls ? "#4a3a1c" : "#1d3b73"}"/><stop offset="1" stop-color="#050a18"/></radialGradient>
+      <radialGradient id="${u}au"><stop offset="0" stop-color="${ac || "#000"}" stop-opacity=".85"/><stop offset=".55" stop-color="${ac || "#000"}" stop-opacity=".35"/><stop offset="1" stop-color="${ac || "#000"}" stop-opacity="0"/></radialGradient>
+      <linearGradient id="${u}h" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0a0418" stop-opacity=".48"/></linearGradient>
+      <linearGradient id="${u}i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05030c" stop-opacity=".75"/><stop offset=".55" stop-color="#05030c" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".45"/></linearGradient>
+      <linearGradient id="${u}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8f0fc"/><stop offset=".45" stop-color="#8c9bb8"/><stop offset=".7" stop-color="#c3d0e6"/><stop offset="1" stop-color="#4a5874"/></linearGradient>
+      <clipPath id="${u}c"><rect width="200" height="220" rx="16"/></clipPath>
+    </defs>
+    <g clip-path="url(#${u}c)">
+      ${back}
+      ${BACK[look.hair] ? hair(BACK[look.hair]) + flat(BACK[look.hair], "#080214", .22) : ""}
+      ${OUT_BACK[look.outfit] || ""}
+      ${shape(NECK, skin)}${flat("M87 124c6 13 20 13 26 0v14c-8 8-18 8-26 0z", SH, .3)}
+      ${OUT[look.outfit]}
+      ${shape("M66 88c-9-4-12 4-9 12 2 7 7 11 12 9z", skin)}${shape("M134 88c9-4 12 4 9 12-2 7-7 11-12 9z", skin)}${stroke("M62 94q3 1 4 8M138 94q-3 1-4 8", SH, 1.2, .5)}
+      ${shape(FACE, skin)}
+      ${flat("M136 80c0 21-6 36-18 47-7 7-13 12-18 12 4-5 17-14 22-27 5-11 7-21 5-34z", SH, .17)}
+      ${flat("M66 70c8-24 60-24 68 0v14c-10-12-20-6-30-10-12 8-24 2-38 12z", SH, look.hair === "rase" || look.hair === "crete" ? 0 : .2)}
+      <ellipse cx="76" cy="108" rx="7" ry="3.6" fill="#ff5f6d" opacity=".16"/><ellipse cx="124" cy="108" rx="7" ry="3.6" fill="#ff5f6d" opacity=".16"/>
+      ${eye(false)}${eye(true)}
+      ${stroke("M101.500 101.500l-2.500 9.500 3.500 1", SH, 1.5, .65)}${flat("M97 113q3 2.500 7 0-3 1-7 0z", SH, .35)}
+      ${stroke("M91 121c5 3.500 13 3.500 19-1.500", "#5e2430", 1.9)}${stroke("M96 126.500q4 1.500 8 0", SH, 1.4, .35)}
+      ${front}
+      <path d="${brow}" fill="${hc}" stroke="${INK}" stroke-width=".9" stroke-linejoin="round" opacity=".95"/><path d="${brow}" fill="${hc}" stroke="${INK}" stroke-width=".9" stroke-linejoin="round" opacity=".95" transform="matrix(-1 0 0 1 200 0)"/>
+      ${ACC[look.acc] || ""}
+      ${cls ? shape("M100 196l12 12-12 12-12-12z", "#ffc861") + flat("M100 201l6 7-6 1z", "#fff", .8) : ""}
+    </g>
+    <rect x="1" y="1" width="198" height="218" rx="15" fill="none" stroke="${cls ? "#ffc861" : "#3f7fd6"}" stroke-width="2"/>
+  </svg>`;
+}
+function avatarBox(look, width){
+  const c = myClass();
+  return `<div style="width:${width}px;max-width:70%;margin:0 auto">${avatarSVG(look, c, "Avatar de " + pn())}</div>`;
+}
+var avTry = null; // élément verrouillé en cours d'essayage : {cat, id}
+function avPick(cat, id){
+  if(!AV[cat] || !avOpt(cat, id)) return;
+  if(avOwns(cat, id)){ avTry = null; S.avatar = Object.assign(avatarLook(), {[cat]:id}); save(); }
+  else avTry = {cat, id};
+  render();
+}
+function avBuy(){
+  if(!avTry) return;
+  const sh = shop(), {cat, id} = avTry, o = avOpt(cat, id);
+  if(sh.gold < o[2]){ toast("Boutique", `Il te manque ${o[2] - sh.gold} or.`, "red"); return; }
+  sh.gold -= o[2]; sh.avatarOwned.push(avKey(cat, id));
+  sh.log.unshift({d:today(), n:`Avatar : ${o[1]}`, price:o[2]}); sh.log = sh.log.slice(0, 50);
+  S.avatar = Object.assign(avatarLook(), {[cat]:id}); avTry = null;
+  toast("Avatar", `${o[1]} débloqué.`, "gold");
+  checkTitles(); save(); render();
+}
+const ownedTitles = () => [...new Set([...S.titles, ...shop().owned.map(id=>(HONORS.find(h=>h.id === id) || {}).t).filter(Boolean)])];
+function buyHonor(id){
+  const sh = shop(), h = HONORS.find(x=>x.id === id); if(!h || sh.owned.includes(id)) return;
+  if(sh.gold < h.price){ toast("Boutique", `Il te manque ${h.price - sh.gold} or.`, "red"); return; }
+  sh.gold -= h.price; sh.owned.push(id);
+  sh.log.unshift({d:today(), n:`Titre : ${h.t}`, price:h.price}); sh.log = sh.log.slice(0, 50);
+  addTitle(h.t); checkTitles();
+}
+function wearTitle(t){ if(ownedTitles().includes(t)){ S.player.title = t; toast("Titre", `Tu portes maintenant « ${t} ».`, "gold"); } }
+const wearBtn = t => S.player.title === t ? `<span class="tag ok">porté</span>` : `<button class="btn ghost" type="button" data-act="title-wear" data-k="${esc(t)}">Porter</button>`;
+function vBoutique(){
+  const sh = shop(), look = avatarLook();
+  const shown = avTry ? Object.assign({}, look, {[avTry.cat]:avTry.id}) : look;
+  const tryOpt = avTry && avOpt(avTry.cat, avTry.id);
+  const tryBar = tryOpt ? `<div class="row" style="flex-wrap:wrap;border-color:var(--gold)"><div class="grow" style="min-width:60%"><div class="lbl">Essayage : ${esc(tryOpt[1])}</div><div class="sub">${tryOpt[2]} or${sh.gold < tryOpt[2] ? " · il te manque " + (tryOpt[2] - sh.gold) : ""}</div></div>
+      <button class="btn" type="button" data-act="av-buy" ${sh.gold < tryOpt[2] ? "disabled" : ""}>Acheter</button><button class="btn ghost" type="button" data-act="av-cancel">Retirer</button></div>` : "";
+  const cats = Object.entries(AV).map(([cat, c])=>`<div style="margin-top:10px"><div class="label">${c.n}</div><div class="btns" style="margin-top:6px;flex-wrap:wrap">${c.o.map(o=>{
+      const own = avOwns(cat, o[0]), on = shown[cat] === o[0];
+      return `<button class="btn ghost" type="button" data-act="av-pick" data-k="${cat}:${o[0]}" aria-pressed="${on}" style="text-transform:none;letter-spacing:0;${on ? "border-color:var(--glow);background:rgba(88,184,255,.18)" : ""}">${o[3] ? `<span aria-hidden="true" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${o[3]};margin-right:6px;vertical-align:-1px"></span>` : ""}${esc(o[1])}${own ? "" : ` <span style="color:var(--gold)">🔒 ${o[2]}</span>`}</button>`; }).join("")}</div></div>`).join("");
+  const honors = HONORS.map(h=>{ const own = sh.owned.includes(h.id), can = sh.gold >= h.price;
+    return `<div class="row" style="flex-wrap:wrap"><div class="grow" style="min-width:60%"><div class="lbl">${esc(h.t)}</div><div class="sub">${own ? "titre acquis" : h.price + " or" + (can ? "" : " · il te manque " + (h.price - sh.gold))}</div></div>
+      ${own ? wearBtn(h.t) : `<button class="btn${can ? "" : " ghost"}" type="button" data-act="honor-buy" data-k="${h.id}" id="hb-${h.id}"${can ? "" : " disabled"}>Acheter</button>`}</div>`; }).join("");
+  const feats = [{t:"Éveillé", how:"Titre de départ"}, ...TITLES].map(x=>{ const got = S.titles.includes(x.t);
+    return `<div class="row" style="flex-wrap:wrap"><div class="grow" style="min-width:60%"><div class="lbl" style="font-size:14px">${esc(x.t)}</div><div class="sub">${esc(x.how)}</div></div>${got ? wearBtn(x.t) : `<span class="tag">à débloquer</span>`}</div>`; }).join("");
+  const log = sh.log.slice(0, 10).map(l=>`<div class="row"><div class="grow"><div class="lbl" style="font-size:14px">${esc(l.n)}</div><div class="sub">${fmtDate(l.d)}</div></div><span class="xp" style="color:var(--gold)">−${+l.price} or</span></div>`).join("") || `<div class="empty">Aucun achat pour l'instant.</div>`;
+  return `<div class="grid">
+    ${win("Mon avatar", `${sh.gold} or`, `${avatarBox(shown, 220)}<p style="text-align:center;margin:6px 0 0"><b>${esc(pn())}</b> · « ${esc(S.player.title)} »</p>${tryBar}${cats}<p style="margin:12px 0 0;font-size:12px;color:var(--mute)">Chaque XP gagné rapporte 1 pièce d'or. Touche un élément verrouillé pour l'essayer avant de l'acheter.</p>`, "", "c12")}
+    ${win("Titres honorifiques", "à acheter avec l'or", `<div class="list">${honors}</div>`, "", "c7")}
+    ${win("Achats", "les 10 derniers", `<div class="list">${log}</div>`, "", "c5")}
+    ${win("Titres d'exploits", "ils se méritent, sans or", `<div class="list">${feats}</div>`, "", "c12")}
+  </div>`;
+}
+/* ---------- conseils du Système : calculés sur l'appareil à partir de ton activité récente ---------- */
+const since = (arr, days) => (arr || []).filter(x=>x && x.d && x.d >= daysAgo(days - 1));
+function advice(){
+  const out = [], h = new Date().getHours(), add = (t, m) => out.push({t, m});
+  if(h >= 23 || h < 5) add("Il est tard", "Le meilleur gain de ce soir, c'est de dormir. Le reste attendra demain.");
+  if(mod("sport")){
+    const days = new Set(since(S.workouts, 7).map(w=>w.d)).size;
+    if(days >= 6) add("Repos mérité", `Tu t'es entraîné ${days} jours sur les 7 derniers. Prévois un jour de repos : c'est pendant la récupération que tu progresses.`);
+  }
+  if(mod("apprentissage")){
+    const todayMin = (S.code.sessions || []).filter(x=>x.d === today()).reduce((a,x)=>a + (+x.min || 0), 0);
+    const weekMin = since(S.code.sessions, 7).reduce((a,x)=>a + (+x.min || 0), 0);
+    if(todayMin >= 240) add("Tu as beaucoup travaillé", `${Math.round(todayMin/60)} h aujourd'hui : bravo. Pense à prendre un peu de bon temps et à reposer tes yeux.`);
+    else if(weekMin >= 1500) add("Semaine chargée", `${Math.round(weekMin/60)} h cette semaine. Garde-toi un moment sans objectif : sortie, ami, loisir.`);
+  }
+  if(mod("sommeil")){
+    const nights = since(S.sleep.log, 4);
+    if(nights.length >= 2){ const a = nights.reduce((x,n)=>x + sleepDur(n), 0) / nights.length;
+      if(a < S.sleep.target - 1) add("Tu manques de sommeil", `Environ ${a.toFixed(1).replace(".",",")} h par nuit ces derniers jours. Allège ta soirée et couche-toi plus tôt.`); }
+  }
+  if(activePen().length >= 5) add("Une chose à la fois", `${activePen().length} pénalités en attente : ne les fais pas toutes d'un coup. Commence par la plus facile.`);
+  if(since(S.journal, 7).filter(j=>j.t === "échec").length >= 3) add("Sois indulgent avec toi", "Plusieurs échecs cette semaine : ils font partie du chemin. En parler à un proche peut aider.");
+  if(mod("social") && S.social.log.length && !since(S.social.log, 14).length) add("Pense aux autres", "Aucune sortie sociale notée depuis deux semaines. Propose un café à quelqu'un.");
+  if(DAILY.length && DAILY.every(q=>S.daily.done[q.k])) add("Journée accomplie", "Toutes tes quêtes sont faites. Profite de ta soirée sans culpabiliser.");
+  if(!out.length){
+    const TIPS = [["Pause","Après une heure de concentration, lève-toi quelques minutes."],["Hydratation","Un verre d'eau maintenant : petit geste, vrai effet."],["Prendre l'air","Dix minutes dehors changent souvent l'humeur."],["Plaisir","La progression compte, le bon temps aussi. Prévois un moment juste pour toi."],["Régularité","Mieux vaut un petit pas chaque jour qu'un grand effort suivi d'un abandon."],["Les proches","Prends des nouvelles de quelqu'un que tu apprécies."]];
+    const t = TIPS[new Date().getDate() % TIPS.length]; add(t[0], t[1]);
+  }
+  return out.slice(0, 3);
+}
+function adviceWin(){
+  return win("Conseils du Système", "selon ton activité", `<div class="list">${advice().map(a=>`<div class="row"><div class="grow"><div class="lbl">${esc(a.t)}</div><div class="sub">${esc(a.m)}</div></div></div>`).join("")}</div>`, "", "c12");
+}
 const eur = n => n.toLocaleString("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0});
 
 /* ================= état de départ : vide, rempli par le questionnaire ================= */
@@ -459,7 +818,7 @@ function blankState(){
     cfg:defaultCfg(), conso:{items:{}, saved:0},
     sleep:{target:8,bedtime:"23:30",log:[]}, workouts:[], bodyweight:[],
     code:{skills:[],sessions:[]}, books:[], journal:[], savings:{goals:[],log:[]},
-    social:{log:[],weekly:""}, jarvis:[], research:[]};
+    social:{log:[],weekly:""}, jarvis:[], research:[], shop:defaultShop(), classes:{list:[]}};
 }
 
 /* ================= persistence ================= */
@@ -500,6 +859,8 @@ function migrate(){
   if(S.voice === undefined) S.voice = true;
   if(S.player && !S.player.nameSet && S.player.name === "Joueur") S.player.name = "";
   S.v = Math.max(S.v || 0, 3);
+  shop();
+  classes();
   ensureConso();
 }
 migrate();
@@ -537,20 +898,26 @@ function toast(head, body, kind){
 }
 function levelUp(){
   if(typeof wizOpen !== "undefined" && (wizOpen || pseudoOpen)) return;
-  const l = S.player.level, r = rankOf(l);
+  const l = S.player.level, r = myRank();
   $("#overlay").innerHTML = `<div class="lvlup" data-act="close-lvl"><div class="box"><h2>LEVEL UP</h2>
     <p>Niveau ${l} atteint · Rang ${r}</p><button class="btn big" data-act="close-lvl">Continuer</button></div></div>`;
   blip("lvl");
 }
 function gain(stat, xp, reason){
+  const rankBefore = myRank();
+  xp = classXp(stat, xp);
+  shop().gold += xp; // négatif si on décoche une quête : l'or peut passer sous zéro, pour éviter de le gagner deux fois
   S.stats[stat] = Math.max(0, (S.stats[stat]||0) + xp);
   S.player.xp += xp;
   let up = false;
   while(S.player.xp >= need(S.player.level)){ S.player.xp -= need(S.player.level); S.player.level++; up = true; }
   while(S.player.xp < 0 && S.player.level > 1){ S.player.level--; S.player.xp += need(S.player.level); }
   if(S.player.xp < 0) S.player.xp = 0;
-  if(xp > 0) toast(`+${xp} XP · ${STATS[stat].n}`, reason);
+  if(xp > 0) toast(`+${xp} XP · +${xp} or · ${STATS[stat].n}`, reason);
   if(up) setTimeout(levelUp, 250);
+  const rankNow = myRank();
+  if(xp > 0 && RANKS.indexOf(rankNow) > RANKS.indexOf(rankBefore)) toast("Nouveau rang", `Tu passes au rang ${rankNow}.`, "gold");
+  if(xp > 0) checkTitles();
 }
 function addTitle(t){ if(!S.titles.includes(t)){ S.titles.push(t); S.player.title = t; toast("Titre obtenu", t, "gold"); } }
 // En fin de journée, les alertes sont regroupées dans penBatch et annoncées en un seul message.
@@ -626,7 +993,7 @@ function endDay(sim){
   const lastC = lastDate(S.code.sessions);
   if(mod("apprentissage") && lastC && daysBetween(lastC, today()) >= 3) addPenalty("30 min de pratique, ou expliquer une notion par écrit dans le journal", `Aucune session « ${learnName()} » depuis 3 jours`, "INT");
   // discipline
-  if(allOk && activePen().length === 0){ S.streak.dis++; gain("DIS", 30, `Journée parfaite · streak ${S.streak.dis}`); if(S.streak.dis>=30) addTitle("Celui qui ne lâche rien"); }
+  if(allOk && activePen().length === 0){ S.streak.dis++; gain("DIS", 30, `Journée parfaite · streak ${S.streak.dis}`); checkTitles(); }
   const batch = penBatch; penBatch = null;
   announceDay(batch);
   S.daily = freshDaily();
@@ -715,15 +1082,15 @@ function renderView(){
   const sb = $("#settingsBtn"); if(sb) sb.hidden = !NATIVE;
   const pc = NATIVE && window.SystemeApp.desktop, wc = $("#winctl"); if(wc) wc.hidden = !pc; if(pc && document.body && document.body.classList) document.body.classList.add("pc-app");
   const v = $("#view");
-  v.innerHTML = ({statut:vStatut,quetes:vQuetes,corps:vCorps,vitalite:vVitalite,esprit:vEsprit,fortune:vFortune,social:vSocial,recherche:vRecherche}[tab] || vStatut)();
+  v.innerHTML = ({statut:vStatut,quetes:vQuetes,corps:vCorps,vitalite:vVitalite,esprit:vEsprit,fortune:vFortune,boutique:vBoutique,social:vSocial,recherche:vRecherche}[tab] || vStatut)();
   const jv = $("#jv"); if(jv) jv.scrollTop = jv.scrollHeight;
   $("#soundBtn").textContent = "Son : " + (S.sound?"activé":"coupé");
 }
 function renderHud(){
-  const p = S.player, n = need(p.level), r = rankOf(p.level);
+  const p = S.player, n = need(p.level), r = myRank();
   $("#hud").innerHTML = `
-    <div class="rank" title="Rang ${r}">${r}</div>
-    <div class="who"><div class="name">Joueur : <span class="pseudo">${p.name ? esc(p.name) : "_______"}</span><button class="pen" type="button" data-act="pseudo" aria-label="Modifier mon pseudo" title="Modifier mon pseudo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg></button></div><div class="title">« ${esc(p.title)} »</div>
+    <div class="rank" title="Rang ${r}" ${myClass() ? 'style="border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px rgba(255,200,97,.55)"' : ""}>${r}</div>
+    <div class="who"><div class="name">Joueur : <span class="pseudo">${p.name ? esc(p.name) : "_______"}</span><button class="pen" type="button" data-act="pseudo" aria-label="Modifier mon pseudo" title="Modifier mon pseudo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg></button></div><div class="title">« ${esc(p.title)} »${myClass() ? ` · <b style="color:var(--gold)">Classe : ${esc(myClass().n)}</b>` : ""}</div>
       <div class="xpbar"><i style="width:${(p.xp/n*100).toFixed(1)}%"></i></div>
       <div class="xptxt">XP ${p.xp} / ${n} · streak Discipline ${S.streak.dis} j${activePen().length?" (gelée)":""}</div></div>
     <div class="lvl"><span>Niveau</span><b>${p.level}</b></div>`;
@@ -731,6 +1098,7 @@ function renderHud(){
 const TAB_ICONS = {
   statut:'<path d="M12 2l8.66 5v10L12 22l-8.66-5V7z"/><path d="M12 8v8M8 12h8"/>',
   quetes:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>',
+  boutique:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
   corps:'<path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/>',
   vitalite:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
   esprit:'<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h6"/>',
@@ -782,8 +1150,11 @@ function vStatut(){
   const chat = S.jarvis.slice(-10).map(m=>`<p class="${m.me?"me":""}">${m.me?"&gt; ":""}${esc(m.t)}</p>${m.me ? "" : linkBtns(m.links)}`).join("");
   const rem = reminders().map(r=>{ const past = toMin(r.t) < nowMin(); return `<div class="row"><span class="xp" style="color:var(--ice)">${r.t}</span><div class="grow">${esc(r.label)}</div>${past?'<span class="tag bad">en retard</span>':'<span class="tag">à venir</span>'}</div>`; }).join("") || `<div class="empty">Aucun rappel aujourd'hui.</div>`;
   const doneN = DAILY.filter(q=>S.daily.done[q.k]).length;
+  const rp = rankProgress();
   return `<div class="grid">
-    ${win("Statut du joueur", `rang ${rankOf(S.player.level)}`, `<div class="stats">${stats}</div>`, "", "c7")}
+    ${win("Statut du joueur", `rang ${rp.r} · ${shop().gold} or`, `${avatarBox(avatarLook(), 160)}<div class="btns" style="justify-content:center;margin:6px 0 12px"><button class="btn ghost" type="button" data-act="tab" data-k="boutique">Personnaliser mon avatar</button></div><div class="stats">${stats}</div><div style="margin-top:12px"><div class="xpbar"><i style="width:${rp.pct.toFixed(1)}%"></i></div><div class="xptxt">${rp.text}</div></div>`, "", "c7")}
+    ${adviceWin()}
+    ${classWin()}
     ${jarvisWin(brief, chat)}
     ${win("Quêtes du jour", `${doneN}/${DAILY.length}`, `<div class="list">${dailyRows()}</div>`, "", "c6")}
     ${win("Rappels", "aujourd'hui", `<div class="list">${rem}</div>`, "", "c6")}
@@ -1310,7 +1681,8 @@ const TAB_RESET = {
   esprit:{what:"les compétences, les livres et le journal", keys:["code","books","journal"]},
   fortune:{what:"les objectifs et versements d'épargne", keys:["savings"]},
   social:{what:"l'historique des quêtes sociales", keys:["social"]},
-  recherche:{what:"l'historique des recherches", keys:["research"]}
+  recherche:{what:"l'historique des recherches", keys:["research"]},
+  boutique:{what:"ton or, les titres et éléments d'avatar achetés et l'historique des achats", keys:["shop"]}
 };
 function resetTab(t){
   const b = blankState();
@@ -1422,6 +1794,15 @@ document.addEventListener("click", e=>{
   else if(act==="applied"){
     try{ ACT.applique(b.dataset.id); }catch(err){ toast("Système", err.message, "red"); }
   }
+  else if(act==="honor-buy"){ const id = b.dataset.k; arm("hb-" + id, "Confirmer ?", ()=>{ buyHonor(id); save(); render(); }); return; }
+  else if(act==="title-wear"){ wearTitle(b.dataset.k); }
+  else if(act==="av-pick"){ const [cat, id] = String(b.dataset.k).split(":"); avPick(cat, id); return; }
+  else if(act==="av-buy"){ avBuy(); return; }
+  else if(act==="av-cancel"){ avTry = null; render(); return; }
+  else if(act==="class-awaken"){ openAwaken(b.dataset.k); return; }
+  else if(act==="class-cancel"){ $("#overlay").innerHTML = ""; return; }
+  // Seules les classes pas encore éveillées peuvent être retirées.
+  else if(act==="class-del"){ const id = b.dataset.k; arm("cd-" + id, "Confirmer ?", ()=>{ classes().list = classes().list.filter(c=>c.id !== id || c.at); save(); render(); }); return; }
   else if(act==="endday"){ arm("endBtn","Confirmer ?", ()=>{ endDay(true); save(); render(); }); return; }
   else if(act==="sound"){ S.sound = !S.sound; }
   else if(act==="reset-tab"){
@@ -1641,7 +2022,7 @@ function stateSummary(){
   const pr = prs(), ri = socialRankIdx();
   return JSON.stringify({
     profil:{suit:MODULES.filter(m=>mod(m.k)).map(m=>m.n), penalites:S.cfg.penalites !== false},
-    joueur:{pseudo:pn(), niveau:S.player.level, rang:rankOf(S.player.level), titre:S.player.title, streak_discipline_jours:S.streak.dis},
+    joueur:{pseudo:pn(), niveau:S.player.level, rang:myRank(), progression_rang:rankProgress().text, or_boutique:shop().gold, classe_speciale:myClass() ? myClass().n : "aucune", classes_en_attente:classes().list.filter(c=>!c.at).map(c=>`${c.n} (événement : ${c.event})`), conseils_du_systeme:advice().map(a=>a.m), titre:S.player.title, streak_discipline_jours:S.streak.dis},
     stats:Object.fromEntries(Object.entries(STATS).map(([k,s])=>[s.n, statVal(S.stats[k]||0)])),
     quetes_du_jour:DAILY.map(q=>({id:q.k, quete:q.label, faite:!!S.daily.done[q.k], a:S.daily.at[q.k]||null})),
     penalites_en_attente:activePen().map(p=>({texte:p.text, cause:p.src, avant_le:p.deadline})),
@@ -1680,6 +2061,7 @@ Ce que tu fais :
 - Quand il te confie une réussite, un échec ou un doute, ajoute-le au journal s'il le demande, sinon propose-le.
 - N'invente jamais une valeur. S'il manque une info indispensable (charge, séries, heure de coucher…), demande-la au lieu d'enregistrer.
 - Si un outil renvoie une erreur, explique-la simplement.
+- Veille aussi sur l'équilibre du joueur : s'il en fait beaucoup ou semble fatigué, encourage-le à se reposer et à prendre du bon temps (tu peux t'appuyer sur conseils_du_systeme).
 ${webLine()}
 ${calLine()}
 - N'écris aucun texte entre les appels d'outils : réponds une seule fois, à la fin.
@@ -1968,6 +2350,7 @@ document.addEventListener("submit", e=>{
   const f = e.target.closest("form[data-form]"); if(!f) return; e.preventDefault();
   const v = Object.fromEntries(new FormData(f).entries()), k = f.dataset.form;
   if(k==="pseudo"){ savePseudo(v.pseudo); return; }
+  if(k==="awaken"){ awaken(f.dataset.k, v); return; }
   if(k==="wizard"){ wizNext(f); return; }
   if(k==="apikey"){ saveApiKey(f.dataset.k, v.k); return; }
   if(k==="login"){ doLogin("in"); return; }
@@ -1989,6 +2372,7 @@ document.addEventListener("submit", e=>{
     else if(k==="goal") ACT.objectif(v);
     else if(k==="deposit") ACT.versement(v);
     else if(k==="social") ACT.social(v);
+    else if(k==="newclass") addClass(v);
   }catch(err){ toast("Système", err.message, "red"); }
   save(); render();
 });
