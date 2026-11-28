@@ -478,6 +478,8 @@ const TITLES = [
   {t:"Lecteur", how:"Terminer 1 livre", ok:()=>doneBooks() >= 1},
   {t:"Érudit", how:"Terminer 10 livres", ok:()=>doneBooks() >= 10},
   {t:"Phénix", how:"Rattraper 10 pénalités", ok:()=>clearedPen() >= 10},
+  {t:"Toujours prêt", how:"Accomplir 5 quêtes surprises", ok:()=>!!S.surprise && S.surprise.done >= 5},
+  {t:"Appelé par le Système", how:"Accomplir une quête rare", ok:()=>!!S.surprise && S.surprise.rare >= 1},
   {t:"Bâtisseur de trésor", how:"Atteindre un objectif d'épargne", ok:()=>false},
   {t:"Collectionneur", how:"Faire un premier achat en boutique", ok:()=>!!(S.shop && S.shop.log && S.shop.log.length)}
 ];
@@ -819,7 +821,7 @@ function blankState(){
     cfg:defaultCfg(), conso:{items:{}, saved:0},
     sleep:{target:8,bedtime:"23:30",log:[]}, workouts:[], bodyweight:[],
     code:{skills:[],sessions:[]}, books:[], journal:[], savings:{goals:[],log:[]},
-    social:{log:[],weekly:""}, jarvis:[], research:[], shop:defaultShop(), classes:{list:[]}};
+    social:{log:[],weekly:""}, jarvis:[], research:[], shop:defaultShop(), classes:{list:[]}, surprise:defaultSurprise()};
 }
 
 /* ================= persistence ================= */
@@ -862,6 +864,7 @@ function migrate(){
   S.v = Math.max(S.v || 0, 3);
   shop();
   classes();
+  surprise();
   ensureConso();
 }
 migrate();
@@ -949,6 +952,130 @@ const activePen = () => S.penalties.filter(p=>!p.done);
 const lastDate = arr => arr.length ? arr.map(x=>x.d).sort().pop() : null;
 function sportGap(){ const pw = Math.max(1, +(S.cfg && S.cfg.sport && S.cfg.sport.perWeek) || 3); return Math.ceil(7 / pw) + 1; }
 
+/* ================= quêtes surprises : le Système envoie une mission à un moment inattendu ================= */
+// [module requis (null = pour tout le monde), statistique, texte]
+const SURPRISES = [
+  [null,"VIT","Marche 15 minutes dehors, sans écran"],
+  [null,"DIS","Range un coin de chez toi pendant 10 minutes"],
+  [null,"MEN","Respire calmement pendant 5 minutes"],
+  [null,"MEN","Note trois choses qui se sont bien passées récemment"],
+  [null,"DIS","Fais maintenant la petite tâche que tu repousses depuis un moment"],
+  [null,"VIT","Bois un grand verre d'eau et étire-toi 5 minutes"],
+  [null,"CHA","Prends des nouvelles de quelqu'un que tu apprécies"],
+  ["sport","FOR","20 squats, à ton rythme"],
+  ["sport","FOR","Enchaîne 3 séries de gainage"],
+  ["sport","FOR","10 minutes de mobilité ou d'étirements"],
+  ["hygiene","VIT","Prends 10 minutes pour prendre soin de toi"],
+  ["repas","VIT","Ajoute un fruit ou un légume à ton prochain repas"],
+  ["repas","DIS","Prépare à l'avance quelque chose pour un repas de demain"],
+  ["sommeil","VIT","Ce soir, pose les écrans 30 minutes avant de dormir"],
+  ["conso","DIS","À la prochaine envie, attends 20 minutes avant de décider"],
+  ["apprentissage","INT","25 minutes concentré sur ta compétence, téléphone loin"],
+  ["apprentissage","INT","Explique à voix haute une chose apprise récemment"],
+  ["lecture","INT","Lis 10 pages maintenant"],
+  ["lecture","FORT","Note une idée d'un livre et comment l'appliquer"],
+  ["epargne","FORT","Repère une dépense inutile que tu peux éviter cette semaine"],
+  ["social","CHA","Fais un compliment sincère à quelqu'un"],
+  ["social","CHA","Propose un moment à une personne que tu n'as pas vue depuis longtemps"],
+  ["journal","MEN","Écris dans ton journal ce que tu as appris cette semaine"]
+];
+const RARE_SURPRISES = [
+  [null,"DIS","Mission rare : passe 2 heures sans réseaux sociaux ni vidéos"],
+  [null,"MEN","Mission rare : fais une chose que tu n'as encore jamais faite"],
+  [null,"CHA","Mission rare : rends un vrai service à quelqu'un sans rien attendre"],
+  ["sport","FOR","Mission rare : une séance complète, échauffement et étirements compris"],
+  ["apprentissage","INT","Mission rare : termine un petit projet que tu pourras montrer"]
+];
+const REST_TIPS = ["Il est tard","Repos mérité","Tu as beaucoup travaillé","Tu manques de sommeil"];
+// Déclaration « function » : elle doit exister dès le chargement, pour créer l'état d'un nouveau joueur.
+function defaultSurprise(){ return {on:true, next:0, current:null, done:0, rare:0, last:""}; }
+function surprise(){ if(!S.surprise || typeof S.surprise !== "object") S.surprise = defaultSurprise(); return S.surprise; }
+// Heures où une mission peut arriver : de 10 h à 20 h, et jamais dans l'heure et demie avant le coucher.
+function surpriseHours(){
+  const bed = toMin((S.sleep && S.sleep.bedtime) || "23:30");
+  const end = bed >= 12 * 60 ? Math.min(20 * 60, bed - 90) : 20 * 60;
+  return [10 * 60, Math.max(11 * 60, end)];
+}
+// Prochaine mission : un jour et une heure au hasard, entre minDays et maxDays plus tard.
+function planSurprise(minDays, maxDays){
+  const [a, b] = surpriseHours(), days = minDays + Math.floor(Math.random() * (maxDays - minDays + 1));
+  const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() + days);
+  let t = d.getTime() + (a + Math.floor(Math.random() * (b - a))) * 60000;
+  if(t <= Date.now()) t += 864e5;
+  surprise().next = t;
+}
+function pickSurprise(){
+  const fit = q => !q[0] || mod(q[0]);
+  const rare = Math.random() < 0.12;
+  const pool = (rare ? RARE_SURPRISES : SURPRISES).filter(q=>fit(q) && q[2] !== surprise().last);
+  const q = pool[Math.floor(Math.random() * pool.length)];
+  const xp = rare ? 120 : 20 + 5 * Math.floor(Math.random() * 5);
+  return {id:uid(), q:q[2], stat:q[1], xp, rare, until:Date.now() + (rare ? 48 : 24) * 3600000, accepted:false};
+}
+function checkSurprise(){
+  const sp = surprise();
+  if(!(S.cfg && S.cfg.done) || syncPending) return false;
+  if(sp.current){
+    if(Date.now() <= sp.current.until) return false;
+    if(sp.current.accepted) toast("Quête surprise", "Le temps est écoulé. Aucune pénalité : une autre occasion viendra.");
+    sp.current = null; return true;
+  }
+  if(!sp.on) return false;
+  if(!sp.next){ planSurprise(0, 1); return true; }
+  if(Date.now() < sp.next) return false;
+  const [a, b] = surpriseHours(), n = nowMin();
+  if(n < a - 60 || n > b + 60) return false; // on attend une heure convenable
+  if(advice().some(x=>REST_TIPS.includes(x.t))){ planSurprise(1, 2); return true; } // jour de repos : on ne dérange pas
+  sp.current = pickSurprise(); sp.last = sp.current.q;
+  planSurprise(3, 5); // environ une à deux par semaine
+  blip("lvl"); deskNotify(`[NOUVELLE QUÊTE] ${sp.current.q}`);
+  showSurprise();
+  return true;
+}
+const timeLeft = until => { const m = Math.max(0, Math.round((until - Date.now()) / 60000)); return m >= 60 ? `${Math.floor(m/60)} h restantes` : `${m} min restantes`; };
+const surpriseReward = c => { const xp = classXp(c.stat, c.xp); return `+${xp} XP et or · ${STATS[c.stat].n}`; };
+// Grande fenêtre « Nouvelle quête », seulement si aucune autre fenêtre n'est ouverte.
+function showSurprise(){
+  const c = surprise().current, o = $("#overlay");
+  if(!c || !o || o.innerHTML.trim()) return;
+  o.innerHTML = `<div class="lvlup" role="dialog" aria-modal="true" aria-labelledby="spT"><div class="box pbox"${c.rare ? ' style="border-color:var(--gold)"' : ""}>
+    <span class="label" style="color:var(--${c.rare ? "gold" : "glow"})">[ Système ] · ${c.rare ? "Quête rare" : "Nouvelle quête"}</span><h2 id="spT">${esc(c.q)}</h2>
+    <p>${esc(surpriseReward(c))} · ${timeLeft(c.until)}. Tu peux refuser : aucune pénalité.</p>
+    <div class="btns"><button class="btn" type="button" data-act="sp-accept">Accepter</button><button class="btn ghost" type="button" data-act="sp-refuse">Refuser</button><button class="btn ghost" type="button" data-act="sp-later">Plus tard</button></div></div></div>`;
+}
+function acceptSurprise(){ const c = surprise().current; if(c && !c.accepted){ c.accepted = true; toast("Quête acceptée", "Valide-la dans l'onglet Quêtes quand elle est faite."); } }
+function refuseSurprise(){ if(surprise().current){ surprise().current = null; toast("Système", "Quête refusée, sans pénalité."); } }
+function doneSurprise(){
+  const sp = surprise(), c = sp.current;
+  if(!c || !c.accepted || Date.now() > c.until) return;
+  sp.current = null; sp.done++; if(c.rare) sp.rare++;
+  gain(c.stat, c.xp, c.rare ? "Quête rare accomplie" : "Quête surprise accomplie");
+  checkTitles();
+}
+function surpriseCard(){
+  const c = surprise().current; if(!c) return "";
+  return `<div class="row" style="flex-wrap:wrap;border-color:var(--${c.rare ? "gold" : "glow"})"><div class="grow" style="min-width:60%"><div class="lbl">${esc(c.q)}</div><div class="sub">${esc(surpriseReward(c))} · ${timeLeft(c.until)}</div></div>
+    ${c.accepted ? `<button class="btn" type="button" data-act="sp-done">C'est fait</button><button class="btn ghost" type="button" data-act="sp-refuse">Abandonner</button>` : `<button class="btn" type="button" data-act="sp-accept">Accepter</button><button class="btn ghost" type="button" data-act="sp-refuse">Refuser</button>`}</div>`;
+}
+const surpriseWin = () => surprise().current ? win(surprise().current.rare ? "Quête rare" : "Quête surprise", "sans pénalité", `<div class="list">${surpriseCard()}</div>`, "", "c12") : "";
+function surpriseSettingsWin(){
+  const sp = surprise();
+  return win("Quêtes surprises", `${sp.done} accomplie${sp.done > 1 ? "s" : ""}`, `${sp.current ? "" : `<div class="empty">${sp.on ? "Aucune mission en cours. Le Système t'en enverra une quand tu ne t'y attends pas." : "Les quêtes surprises sont désactivées."}</div>`}
+    <div class="btns" style="margin-top:8px"><button class="btn ghost" type="button" data-act="sp-toggle">Quêtes surprises : ${sp.on ? "activées" : "désactivées"}</button></div>`, "", "c12");
+}
+// La « quête de la semaine » (social) change chaque lundi.
+function rotateWeekly(){
+  if(!mod("social") || !(S.cfg && S.cfg.done) || syncPending) return false;
+  const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  const monday = dstr(d);
+  if(S.social.weekKey === monday) return false;
+  const first = !S.social.weekKey; S.social.weekKey = monday;
+  if(first && SOCIAL.some(q=>q.q === S.social.weekly)) return true;
+  const open = SOCIAL.filter(q=>RANKS.indexOf(q.r) <= socialRankIdx() && q.q !== S.social.weekly);
+  if(open.length) S.social.weekly = open[Math.floor(Math.random() * open.length)].q;
+  return true;
+}
+
 /* ================= day logic ================= */
 function endDay(sim){
   const done = S.daily.done;
@@ -1025,6 +1152,8 @@ function checkReminders(){
   if(due.length){ const m = due.map(r=>`${r.label} · ${r.t}`).join(", "); toast("Rappel", m); deskNotify(`[RAPPEL] ${m}`); }
   if(again.length){ const m = `Toujours pas de « ${again.map(r=>r.label).join(" », « ")} » validé. Je te relance.`; toast("Orion", m, "red"); deskNotify(`Orion : ${m}`); }
   if(S.daily.date !== today() && !syncPending){ endDay(false); changed = true; }
+  if(rotateWeekly()) changed = true;
+  if(checkSurprise()) changed = true;
   if(changed){ save(); render(); }
 }
 
@@ -1155,6 +1284,7 @@ function vStatut(){
   const rp = rankProgress();
   return `<div class="grid">
     ${win("Statut du joueur", `rang ${rp.r} · ${shop().gold} or`, `${avatarBox(avatarLook(), 160)}<div class="btns" style="justify-content:center;margin:6px 0 12px"><button class="btn ghost" type="button" data-act="tab" data-k="boutique">Personnaliser mon avatar</button></div><div class="stats">${stats}</div><div style="margin-top:12px"><div class="xpbar"><i style="width:${rp.pct.toFixed(1)}%"></i></div><div class="xptxt">${rp.text}</div></div>`, "", "c7")}
+    ${surpriseWin()}
     ${adviceWin()}
     ${classWin()}
     ${jarvisWin(brief, chat)}
@@ -1176,9 +1306,12 @@ function vQuetes(){
   if(mod("social") && wk) rows.push(wrow(`Quête sociale de la semaine : ${esc(wk)}`, wkSocial, "à noter dans l'onglet Social"));
   consoKeys().forEach(k=>{ const it = consoItem(k), q = quotaOf(k); if(!it) return; rows.push(wrow(`Rester sous le quota « ${esc(CONSO[k].label)} »`, q==null || it.today<=q, q==null?`semaine de mesure · jour ${it.measure+1}/7`:`${it.today}/${q} ${CONSO[k].unit} aujourd'hui`)); });
   return `<div class="grid">
+    ${surpriseWin()}
     ${win("Quêtes quotidiennes", "remises à zéro chaque jour", `<div class="list">${dailyRows()}</div>`, "", "c6")}
     ${win("Zone de pénalité", S.cfg && S.cfg.penalites === false ? "désactivée dans ton profil" : "pas de perte d'XP, on se rattrape", `<div class="list">${penRows()}</div>`, activePen().length?"alert":"", "c6")}
     ${rows.length ? win("Quêtes de régularité", "surveillées par le Système", `<div class="list">${rows.join("")}</div>`, "", "c12") : ""}
+  
+    ${surpriseSettingsWin()}
   </div>`;
 }
 
@@ -1638,6 +1771,10 @@ function nativeReminders(){
     const t0 = at(r.t, 0);
     if(t0 > now) list.push({id:"r-" + r.k, at:t0, title:"Le Système · Rappel", body:`${r.label} (${r.t}).`, repeat:false});
   });
+  const sp = surprise();
+  // Pas d'annonce un jour de repos : la mission serait repoussée à l'ouverture de l'app.
+  const repos = advice().some(x=>x.t !== "Il est tard" && REST_TIPS.includes(x.t));
+  if(sp.on && !sp.current && sp.next > now && !repos) list.push({id:"r-surprise", at:sp.next, title:"Le Système · Nouvelle quête", body:"Une mission surprise t'attend. Ouvre l'application pour la découvrir.", repeat:false});
   window.SystemeApp.reminders(list);
 }
 
@@ -1677,7 +1814,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape" && pseudoOpen &&
 /* ================= réinitialisation par onglet ================= */
 const TAB_RESET = {
   statut:{what:"niveau, XP, stats, titres et discussion avec Orion", keys:["player","titles","stats","streak","jarvis"]},
-  quetes:{what:"les quêtes du jour et les pénalités", keys:["daily","penalties"]},
+  quetes:{what:"les quêtes du jour, les pénalités et les quêtes surprises", keys:["daily","penalties","surprise"]},
   corps:{what:"toutes les séances et pesées", keys:["workouts","bodyweight"]},
   vitalite:{what:"les consommations et les nuits notées", keys:["conso","sleepLog"]},
   esprit:{what:"les compétences, les livres et le journal", keys:["code","books","journal"]},
@@ -1810,6 +1947,11 @@ document.addEventListener("click", e=>{
   else if(act==="av-pick"){ const [cat, id] = String(b.dataset.k).split(":"); avPick(cat, id); return; }
   else if(act==="av-buy"){ avBuy(); return; }
   else if(act==="av-cancel"){ avTry = null; render(); return; }
+  else if(act==="sp-accept"){ acceptSurprise(); $("#overlay").innerHTML = ""; }
+  else if(act==="sp-refuse"){ refuseSurprise(); $("#overlay").innerHTML = ""; }
+  else if(act==="sp-later"){ $("#overlay").innerHTML = ""; return; }
+  else if(act==="sp-done"){ doneSurprise(); }
+  else if(act==="sp-toggle"){ surprise().on = !surprise().on; if(!surprise().on) surprise().current = null; else surprise().next = 0; }
   else if(act==="class-awaken"){ openAwaken(b.dataset.k); return; }
   else if(act==="class-cancel"){ $("#overlay").innerHTML = ""; return; }
   // Seules les classes pas encore éveillées peuvent être retirées.
@@ -2045,7 +2187,7 @@ function stateSummary(){
   const pr = prs(), ri = socialRankIdx();
   return JSON.stringify({
     profil:{suit:MODULES.filter(m=>mod(m.k)).map(m=>m.n), penalites:S.cfg.penalites !== false},
-    joueur:{pseudo:pn(), niveau:S.player.level, rang:myRank(), progression_rang:rankProgress().text, or_boutique:shop().gold, classe_speciale:myClass() ? myClass().n : "aucune", classes_en_attente:classes().list.filter(c=>!c.at).map(c=>`${c.n} (événement : ${c.event})`), conseils_du_systeme:advice().map(a=>a.m), titre:S.player.title, streak_discipline_jours:S.streak.dis},
+    joueur:{pseudo:pn(), niveau:S.player.level, rang:myRank(), progression_rang:rankProgress().text, or_boutique:shop().gold, classe_speciale:myClass() ? myClass().n : "aucune", classes_en_attente:classes().list.filter(c=>!c.at).map(c=>`${c.n} (événement : ${c.event})`), conseils_du_systeme:advice().map(a=>a.m), quete_surprise_en_cours:surprise().current ? surprise().current.q : "aucune", titre:S.player.title, streak_discipline_jours:S.streak.dis},
     stats:Object.fromEntries(Object.entries(STATS).map(([k,s])=>[s.n, statVal(S.stats[k]||0)])),
     quetes_du_jour:DAILY.map(q=>({id:q.k, quete:q.label, faite:!!S.daily.done[q.k], a:S.daily.at[q.k]||null})),
     penalites_en_attente:activePen().map(p=>({texte:p.text, cause:p.src, avant_le:p.deadline})),
