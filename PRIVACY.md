@@ -3,7 +3,7 @@
 Dernière mise à jour : 28 novembre 2026
 
 Orion AI est une application de progression personnelle (quêtes, statistiques, assistant « Orion »).
-Projet non officiel et gratuit, sans lien avec Anthropic, Google, OpenRouter ni Supabase.
+Projet non officiel et gratuit, sans lien avec Anthropic, Google, OpenRouter, Groq, Mistral, Cohere, NVIDIA ni Supabase.
 
 ## En bref
 - Pas de publicité, pas de mesure d'audience, pas de revente de données.
@@ -17,12 +17,16 @@ avatar, conversations avec Orion et recherches. Tes clés API sont chiffrées su
 
 ## Services facultatifs (seulement si tu les utilises)
 **Assistant IA.** Si tu ajoutes ta propre clé API, chaque demande est envoyée au fournisseur que tu as choisi
-(Anthropic, Google ou OpenRouter et l'hébergeur du modèle). Elle contient ton message, les derniers messages
+(Anthropic, Google, OpenRouter et l'hébergeur du modèle, Groq, Mistral, Cohere ou NVIDIA). Elle contient ton message, les derniers messages
 de la conversation et un résumé de tes données pour que l'assistant puisse t'aider. Ce résumé peut inclure :
 pseudo, statistiques, quêtes, pénalités, consommations suivies, sommeil, sport et poids, apprentissage, lectures,
 extraits récents du journal, épargne, quêtes sociales et classes. Si tu demandes à l'assistant de consulter
 ton agenda, les rendez-vous lus lui sont aussi envoyés. La politique du fournisseur choisi s'applique ; avec
-les modèles gratuits, les messages peuvent être conservés ou réutilisés par l'hébergeur.
+les offres gratuites, les messages peuvent être conservés, lus ou réutilisés par le fournisseur, par exemple
+pour améliorer ses modèles.
+La connexion guidée à OpenRouter ouvre son site dans ton navigateur ; la réponse revient directement à
+l'application sur ton appareil. « Coller et vérifier » ne lit le presse-papiers que lorsque tu appuies sur le bouton,
+et la vérification envoie la clé uniquement à son fournisseur.
 
 **Recherche web.** Tes recherches sont traitées par le fournisseur d'IA ou ouvertes sur le site choisi
 (Google, YouTube, Wikipédia, Reddit, actualités).

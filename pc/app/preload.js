@@ -7,6 +7,8 @@ contextBridge.exposeInMainWorld("SystemeNative", {
   hasKey: p => ipcRenderer.sendSync("hasKey", String(p)),
   setKey: (p, k) => ipcRenderer.sendSync("setKey", String(p), String(k || "")),
   clearKey: p => ipcRenderer.sendSync("setKey", String(p), ""),
+  collerCle: p => ipcRenderer.sendSync("pasteKey", String(p)),
+  openRouterAsync: p => ipcRenderer.invoke("orConnect", String(p)),
   httpAsync: (method, url, headers, body, keyProvider) => ipcRenderer.invoke("http", {
     method: String(method || "GET"), url: String(url), headers: headers || {},
     body: body == null ? "" : String(body), keyProvider: String(keyProvider || "")

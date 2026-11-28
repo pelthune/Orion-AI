@@ -38,8 +38,8 @@ if (-not $bt -or -not $plat -or [int]($plat.Name -replace '\D', '') -lt 36) { th
 $jar = Join-Path $plat.FullName "android.jar"
 "Outils : JDK $jdk · build-tools $(Split-Path $bt -Leaf) · $($plat.Name)"
 $out   = Join-Path $root "build"
-$versionCode = "4"
-$versionName = "2.2"
+$versionCode = "5"
+$versionName = "2.3"
 $env:JAVA_HOME = $jdk
 $env:Path = "$jdk\bin;$env:Path"
 $utf8 = New-Object System.Text.UTF8Encoding $false

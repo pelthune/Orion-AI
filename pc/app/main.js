@@ -2,9 +2,11 @@
 // La fenêtre affiche la même page que l'app Android. Ce fichier fait le travail « système » :
 // clés API chiffrées par Windows, appels réseau, rappels en notification, liens externes.
 "use strict";
-const { app, BrowserWindow, ipcMain, shell, safeStorage, Notification, net, Menu, session } = require("electron");
+const { app, BrowserWindow, ipcMain, shell, safeStorage, Notification, net, Menu, session, clipboard } = require("electron");
 const path = require("path");
 const fs = require("fs");
+const localHttp = require("http");
+const crypto = require("crypto");
 
 app.setAppUserModelId("app.lesysteme.pc");
 // L'application a changé de nom : les données restent dans leur dossier d'origine pour ne rien perdre.
@@ -18,23 +20,34 @@ const PAGE = path.join(__dirname, "index.html");
 const PROVIDERS = {
   anthropic: { host: "api.anthropic.com", header: "x-api-key" },
   gemini: { host: "generativelanguage.googleapis.com", header: "x-goog-api-key" },
-  openrouter: { host: "openrouter.ai", header: "Authorization", prefix: "Bearer " }
+  openrouter: { host: "openrouter.ai", header: "Authorization", prefix: "Bearer " },
+  // Offres gratuites au format compatible OpenAI. « geminilibre » réutilise la clé Google (store).
+  geminilibre: { host: "generativelanguage.googleapis.com", header: "Authorization", prefix: "Bearer ", store: "gemini" },
+  groq: { host: "api.groq.com", header: "Authorization", prefix: "Bearer " },
+  mistral: { host: "api.mistral.ai", header: "Authorization", prefix: "Bearer " },
+  cohere: { host: "api.cohere.ai", header: "Authorization", prefix: "Bearer " },
+  nvidia: { host: "integrate.api.nvidia.com", header: "Authorization", prefix: "Bearer " }
 };
 // Seuls serveurs que le logiciel a le droit de contacter : les fournisseurs d'IA et les projets Supabase (synchro).
-const hostAllowed = h => ["api.anthropic.com", "generativelanguage.googleapis.com", "openrouter.ai"].includes(h) || /^[a-z0-9-]{1,63}\.supabase\.co$/.test(h);
+const hostAllowed = h => Object.values(PROVIDERS).some(p => p.host === h) || /^[a-z0-9-]{1,63}\.supabase\.co$/.test(h);
 let win = null;
 
 /* ---------------- clés API : chiffrées avec le compte Windows (DPAPI) ---------------- */
 const keysFile = () => path.join(app.getPath("userData"), "cles.json");
 function readKeys() { try { return JSON.parse(fs.readFileSync(keysFile(), "utf8")); } catch (e) { return {}; } }
+// Nom sous lequel la clé est rangée (deux accès peuvent partager la même clé).
+function storeName(p) {
+  const pr = providerOf(p);
+  return pr && pr.store ? pr.store + String(p).slice(String(p).split(":")[0].length) : String(p);
+}
 function getKey(p) {
-  const enc = readKeys()[p];
+  const enc = readKeys()[storeName(p)];
   if (!enc) return "";
   try { return safeStorage.decryptString(Buffer.from(enc, "base64")); } catch (e) { return ""; }
 }
 /* « anthropic:ab12cd » = clé Anthropic du profil ab12cd : chaque profil a ses propres clés. */
 function providerOf(p) {
-  const m = /^(anthropic|gemini|openrouter)(?::([A-Za-z0-9]{1,24}))?$/.exec(String(p || ""));
+  const m = /^(anthropic|gemini|openrouter|geminilibre|groq|mistral|cohere|nvidia)(?::([A-Za-z0-9]{1,24}))?$/.exec(String(p || ""));
   return m ? PROVIDERS[m[1]] : null;
 }
 function setKey(p, value) {
@@ -42,8 +55,8 @@ function setKey(p, value) {
   const all = readKeys();
   if (value) {
     if (!safeStorage.isEncryptionAvailable()) throw new Error("Chiffrement Windows indisponible");
-    all[p] = safeStorage.encryptString(value).toString("base64");
-  } else delete all[p];
+    all[storeName(p)] = safeStorage.encryptString(value).toString("base64");
+  } else delete all[storeName(p)];
   fs.mkdirSync(path.dirname(keysFile()), { recursive: true });
   fs.writeFileSync(keysFile(), JSON.stringify(all));
 }
@@ -105,6 +118,66 @@ ipcMain.on("setReminders", (e, json) => {
 ipcMain.on("minimize", e => { if (fromOurPage(e) && win) win.minimize(); });
 ipcMain.on("quit", e => { if (fromOurPage(e)) app.quit(); });
 
+/* ---------------- connexion guidée à une IA ---------------- */
+// Refuse un mauvais copier-coller, et surtout la clé d'un AUTRE fournisseur (elle partirait au mauvais serveur).
+function keyLooksRight(base, k) {
+  if (base === "anthropic") return /^sk-ant-[A-Za-z0-9_\-]{20,300}$/.test(k);
+  if (base === "openrouter") return /^sk-or-[A-Za-z0-9_\-]{20,300}$/.test(k);
+  if (base === "groq") return /^gsk_[A-Za-z0-9]{20,300}$/.test(k);
+  if (base === "nvidia") return /^nvapi-[A-Za-z0-9_\-]{20,300}$/.test(k);
+  if (/^(sk-ant-|sk-or-|gsk_|nvapi-)/.test(k)) return false;
+  if (base.startsWith("gemini")) return /^[A-Za-z0-9_.\-]{30,300}$/.test(k);
+  return !k.startsWith("AIza") && /^[A-Za-z0-9_.\-]{20,300}$/.test(k);
+}
+ipcMain.on("pasteKey", (e, p) => {
+  e.returnValue = "format";
+  if (!fromOurPage(e) || !providerOf(p)) return;
+  const k = String(clipboard.readText() || "").trim();
+  if (!k) { e.returnValue = "vide"; return; }
+  if (!keyLooksRight(String(p).split(":")[0], k)) return;
+  try { setKey(String(p), k); e.returnValue = "ok"; } catch (err) { /* chiffrement indisponible */ }
+});
+
+// OpenRouter sans copier-coller : le navigateur revient sur une adresse locale du PC, ouverte quelques minutes (preuve PKCE).
+let authServer = null, authDone = null;
+ipcMain.handle("orConnect", (e, p) => new Promise(resolve => {
+  const FAIL = "La connexion n'a pas abouti : recommence.";
+  if (!fromOurPage(e) || !providerOf(p) || String(p).split(":")[0] !== "openrouter") return resolve(FAIL);
+  if (authDone) authDone(FAIL);
+  const secret = crypto.randomBytes(32).toString("base64url"), state = crypto.randomBytes(32).toString("base64url");
+  const challenge = crypto.createHash("sha256").update(secret).digest("base64url");
+  let timer = null, used = false;
+  const server = localHttp.createServer(async (req, res) => {
+    const u = new URL(req.url, "http://localhost");
+    const page = (code, msg) => { res.writeHead(code, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", connection: "close" }); res.end('<!doctype html><meta charset=utf-8><title>Orion AI</title><body style="font-family:sans-serif;background:#04060c;color:#dcefff;text-align:center;padding:60px 20px"><h2>' + msg + "</h2>"); };
+    if (u.pathname !== "/orion" || u.searchParams.get("state") !== state || used) return page(404, "Page inconnue.");
+    used = true;
+    const code = u.searchParams.get("code");
+    if (!code) { page(200, "Connexion annulée."); return finish("Connexion refusée sur OpenRouter."); }
+    try {
+      const r = await net.fetch("https://openrouter.ai/api/v1/auth/keys", { method: "POST", headers: { "content-type": "application/json" }, redirect: "error", body: JSON.stringify({ code, code_verifier: secret, code_challenge_method: "S256" }) });
+      const j = r.status === 200 ? await r.json() : null;
+      if (!j || typeof j.key !== "string") throw new Error("refus");
+      setKey(String(p), j.key);
+      page(200, "C'est connecté ! Retourne dans Orion AI.");
+      finish("");
+      if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
+    } catch (err) { page(200, "La connexion n'a pas abouti."); finish(FAIL); }
+  });
+  function finish(msg) {
+    clearTimeout(timer);
+    if (authServer === server) { authServer = null; authDone = null; }
+    setTimeout(() => server.close(), 1000);
+    resolve(msg);
+  }
+  authServer = server; authDone = finish;
+  server.on("error", () => finish(FAIL));
+  server.listen(0, "127.0.0.1", () => {
+    timer = setTimeout(() => finish(FAIL), 600000);
+    shell.openExternal("https://openrouter.ai/auth?" + new URLSearchParams({ callback_url: "http://localhost:" + server.address().port + "/orion", code_challenge: challenge, code_challenge_method: "S256", state, key_label: "Orion AI" }));
+  });
+}));
+
 ipcMain.on("openUrl", (e, url) => {
   if (fromOurPage(e) && /^https:\/\//.test(String(url))) shell.openExternal(String(url));
 });
@@ -126,6 +199,9 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: "deny" }; });
   win.webContents.on("will-navigate", (e, url) => {
     // La fenêtre n'affiche que la page d'Orion AI : tout autre lien part dans le navigateur.
+    // Seule exception : recharger cette même page (après un changement de réglage).
+    const page = s => String(s || "").split("#")[0];
+    if (/^file:/.test(url) && page(url) === page(win.webContents.getURL())) return;
     e.preventDefault();
     if (/^https:\/\//.test(url)) shell.openExternal(url);
   });

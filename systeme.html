@@ -1691,24 +1691,39 @@ function openSettings(msg){
   if(!NATIVE) return;
   setOpen = true;
   const A = window.SystemeApp, sy = A.sync, email = sy.email(), cur = A.model();
-  const NOTES = {sonnet:"Rapide et économique. Recommandé.", opus:"Le plus réfléchi, environ 2 fois plus cher que Sonnet.", gemini:"Modèle de Google. Pas d'offre gratuite ; prix doublés à partir du 1er décembre 2026.", openrouter:"Modèles open source gratuits, avec une limite de messages par jour. Moins doués, sans recherche web."};
-  const keyBlock = (p, name, ph, url) => { const has = A.hasKey(p); return `<div class="row" style="flex-direction:column;align-items:stretch;gap:8px">
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>Clé ${name}</b><span class="tag ${has ? "ok" : "bad"}">${has ? "✓ enregistrée" : "✗ absente"}</span><div class="grow"></div>${has ? `<button class="btn ghost" type="button" data-act="key-clear" data-k="${p}">Supprimer</button>` : ""}</div>
-      <form class="f" data-form="apikey" data-k="${p}" novalidate><div class="fld w2"><label for="k-${p}">${has ? "Remplacer la clé" : "Colle ta clé"}</label><input id="k-${p}" name="k" type="password" autocomplete="off" spellcheck="false" placeholder="${ph}"></div><button class="btn">Enregistrer</button></form>
-      <div class="btns"><button class="btn ghost" type="button" data-act="key-help" data-k="${url}">Créer une clé sur ${url.replace(/^https:\/\//, "").split("/")[0]}</button></div></div>`; };
+  const NOTES = {sonnet:"Rapide et économique. Recommandé.", opus:"Le plus réfléchi, environ 2 fois plus cher que Sonnet.", gemini:"Modèle de Google. Pas d'offre gratuite ; prix doublés à partir du 1er décembre 2026.", openrouter:"Modèles open source gratuits, avec une limite de messages par jour. Moins doués, sans recherche web.", geminilibre:"Modèles Flash de Google. Gratuit avec des limites, si la facturation n'est pas activée sur ton projet Google.", groq:"Réponses très rapides. Offre gratuite limitée, surtout en longueur des demandes.", mistral:"Entreprise française. L'accès gratuit dépend de ton compte : vérifie sur leur site avant.", cohere:"Clé d'essai gratuite, environ 1 000 appels par mois, pour un usage non commercial.", nvidia:"Catalogue de modèles, réservé aux essais personnels, avec des limites."};
+  // Une seule case de clé affichée : celle du fournisseur choisi.
+  const KEYS = {anthropic:["anthropic","Anthropic (Sonnet, Opus)","sk-ant-…","https://platform.claude.com/settings/keys"], gemini:["gemini","Google (Gemini)","AIza…","https://aistudio.google.com/apikey"], geminilibre:["geminilibre","Google (Gemini)","AIza…","https://aistudio.google.com/apikey"], openrouter:["openrouter","OpenRouter","sk-or-…","https://openrouter.ai/settings/keys"], groq:["groq","Groq","gsk_…","https://console.groq.com/keys"], mistral:["mistral","Mistral","ta clé Mistral","https://console.mistral.ai/api-keys"], cohere:["cohere","Cohere","ta clé d'essai","https://dashboard.cohere.com/api-keys"], nvidia:["nvidia","NVIDIA","nvapi-…","https://build.nvidia.com/settings/api-keys"]};
+  const curP = (A.models().find(m => m.key === cur) || {}).provider || "anthropic", isFree = /^(openrouter|geminilibre|groq|mistral|cohere|nvidia)$/.test(curP);
+  // Connexion guidée : un seul bouton pour OpenRouter, trois étapes pour les autres.
+  const STEP2 = {anthropic:"Crée une clé (« Create key »), puis copie-la. L'API Claude est payante et demande du crédit.", gemini:"Clique sur « Créer une clé API », puis copie-la.", geminilibre:"Clique sur « Créer une clé API », puis copie-la. Pour rester gratuit, n'active pas la facturation.", groq:"Clique sur « Create API Key », puis copie-la.", mistral:"Crée une clé API, puis copie-la. Vérifie que ton offre est bien gratuite.", cohere:"Copie ta clé d'essai (« Trial key »), ou crées-en une.", nvidia:"Crée une clé API, puis copie-la."};
+  const guide = () => {
+    const [p, name, ph, url] = KEYS[curP], has = A.hasKey(p);
+    const head = `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>Connexion à ${esc(name)}</b><span class="tag ${has ? "ok" : "bad"}">${has ? "✓ clé enregistrée" : "✗ pas encore connecté"}</span><div class="grow"></div>${has ? `<button class="btn ghost" type="button" data-act="key-clear" data-k="${p}">Déconnecter</button>` : ""}</div>`;
+    const manual = `<details class="vset"><summary>Coller la clé à la main</summary><form class="f" data-form="apikey" data-k="${p}" novalidate><div class="fld w2"><label for="k-${p}">Ta clé</label><input id="k-${p}" name="k" type="password" autocomplete="off" spellcheck="false" placeholder="${ph}"></div><button class="btn">Enregistrer</button></form></details>`;
+    if(p === "openrouter") return `<div class="row" style="flex-direction:column;align-items:stretch;gap:8px">${head}
+      <p style="margin:0">Aucune clé à copier : une page s'ouvre, tu te connectes (ou tu crées ton compte), tu cliques sur « Authorize », puis tu reviens ici.</p>
+      <div class="btns"><button class="btn" type="button" data-act="or-connect">${has ? "Reconnecter" : "Se connecter à OpenRouter"}</button></div>${manual}</div>`;
+    return `<div class="row" style="flex-direction:column;align-items:stretch;gap:8px">${head}
+      <p style="margin:0"><b>1.</b> Ouvre la page des clés, et connecte-toi ou crée ton compte.</p>
+      <div class="btns"><button class="btn ghost" type="button" data-act="key-help" data-k="${url}">1 · Ouvrir ${url.replace(/^https:\/\//, "").split("/")[0]}</button></div>
+      <p style="margin:0"><b>2.</b> ${STEP2[curP]}</p>
+      <p style="margin:0"><b>3.</b> Reviens ici et appuie sur le bouton : la clé est collée et vérifiée.</p>
+      <div class="btns"><button class="btn" type="button" data-act="key-paste" data-k="${p}">3 · Coller et vérifier</button></div>${manual}</div>`;
+  };
+  const shortcut = !A.hasKey("openrouter") && curP !== "openrouter" && !A.hasKey(curP) ? `<div class="btns"><button class="btn" type="button" data-act="or-connect">⚡ Le plus simple : OpenRouter gratuit, sans clé à copier</button></div>` : "";
   $("#overlay").innerHTML = `<div class="lvlup" role="dialog" aria-modal="true" aria-labelledby="setT"><div class="box pbox wbox">
     <div class="wzhead"><span class="label" style="color:var(--glow)">[ Orion AI ] · Réglages</span><button class="btn ghost" type="button" data-act="settings-close">Fermer</button></div>
     ${profilesSection()}
     <h2 style="margin-top:8px!important">Orion</h2>
-    <p>Choisis le modèle d'IA qui fait réfléchir Orion. Chaque fournisseur demande sa propre clé API : elle reste enregistrée dans l'app, sur ${DEVICE}, et n'est envoyée qu'à ce fournisseur. Chaque message est facturé sur ton compte, quelques centimes au plus.</p>
+    <p>Choisis le modèle d'IA qui fait réfléchir Orion. Chaque fournisseur demande sa propre clé API : elle reste enregistrée dans l'app, sur ${DEVICE}, et n'est envoyée qu'à ce fournisseur. Sonnet, Opus et Gemini 4 Argon sont payants (facturés sur ton compte) ; les autres ont une offre gratuite limitée, qui peut changer. Si la facturation est activée sur ton compte, ils peuvent devenir payants.</p>
+    ${shortcut}
     <div class="opts">${A.models().map(m => `<label class="opt" data-act="model-pick" data-k="${m.key}"><input type="radio" name="model" value="${m.key}" ${m.key === cur ? "checked" : ""}><span><b>${esc(m.label)}</b><small>${esc(NOTES[m.key] || "")}${A.hasKey(m.provider) ? "" : " · clé manquante"}</small></span></label>`).join("")}</div>
-    ${keyBlock("anthropic", "Anthropic (Sonnet, Opus)", "sk-ant-…", "https://platform.claude.com/settings/keys")}
-    ${keyBlock("gemini", "Google (Gemini)", "AIza…", "https://aistudio.google.com/apikey")}
-    ${keyBlock("openrouter", "OpenRouter (gratuit)", "sk-or-…", "https://openrouter.ai/settings/keys")}
-    ${cur === "openrouter" ? `<div class="row" style="flex-direction:column;align-items:stretch;gap:8px"><b>Modèle gratuit utilisé</b>
-      <div class="fld w2"><label for="orSel">« Gratuit (automatique) » prend un modèle libre à chaque message. ⚙ = sait utiliser l'agenda et tes stats.</label><select id="orSel"><option value="${esc(A.orModel())}">${esc(A.orModel())} (chargement de la liste…)</option></select></div>
+    ${guide()}
+    ${isFree ? `<div class="row" style="flex-direction:column;align-items:stretch;gap:8px"><b>Modèle utilisé</b>
+      <div class="fld w2"><label for="orSel">${curP === "openrouter" ? "« Gratuit (automatique) » prend un modèle libre à chaque message. ⚙ = sait utiliser l'agenda et tes stats." : "La liste vient du fournisseur (une fois ta clé enregistrée). Certains modèles ne savent pas utiliser l'agenda ni tes stats, ou ne sont pas gratuits."}</label><select id="orSel"><option value="${esc(A.orModel())}">${esc(A.orModel())} (chargement de la liste…)</option></select></div>
       <div class="btns"><button class="btn ghost" type="button" data-act="or-pick">Utiliser ce modèle</button></div>
-      <p style="margin:0;font-size:12px;color:var(--mute)">Avec les modèles gratuits, l'hébergeur peut garder tes messages : évite les infos très personnelles.</p></div>` : ""}
+      <p style="margin:0;font-size:12px;color:var(--mute)">Avec les offres gratuites, le fournisseur peut garder tes messages et s'en servir pour améliorer ses modèles : évite les infos très personnelles.</p></div>` : ""}
     <h2 style="margin-top:8px!important">Synchro</h2>
     ${!sy.configured ? `<p>Aucun serveur de synchro n'est réglé : tes données restent sur ${DEVICE}. Tu peux en ajouter un ci-dessous.</p>`
       : email ? `<p>Connecté avec <b>${esc(email)}</b>. Tes données se retrouvent sur tous les appareils où tu te connectes avec ce compte.</p><div class="btns"><button class="btn ghost" type="button" data-act="sync-out">Se déconnecter</button><button class="btn ghost" type="button" data-act="sync-delete" id="delAccount">Supprimer mon compte</button></div><p style="margin:6px 0 0;font-size:12px;color:var(--mute)">« Supprimer mon compte » efface définitivement le compte et ses données sur le serveur de synchro. Les données restent sur ${DEVICE}.</p>`
@@ -1725,12 +1740,12 @@ function openSettings(msg){
     </details>
     <div class="perr" id="setErr" aria-live="polite">${msg ? esc(msg) : ""}</div>
   </div></div>`;
-  // Liste des modèles gratuits d'OpenRouter, chargée en direct.
-  if(cur === "openrouter" && A.orFreeModels) A.orFreeModels().then(list => {
+  // Liste des modèles du fournisseur gratuit, chargée en direct.
+  if(isFree && A.orFreeModels) A.orFreeModels().then(list => {
     const sel = $("#orSel"); if(!sel) return;
     const now = A.orModel();
     const opts = list.map(m => `<option value="${esc(m.id)}" ${m.id === now ? "selected" : ""}>${m.id === "openrouter/free" ? "Gratuit (automatique)" : esc(m.name)}${m.tools ? " ⚙" : ""}</option>`);
-    if(!list.some(m => m.id === now)) opts.unshift(`<option value="${esc(now)}" selected>${esc(now)} (plus dans la liste gratuite)</option>`);
+    if(!list.some(m => m.id === now)) opts.unshift(`<option value="${esc(now)}" selected>${esc(now)} (absent de la liste)</option>`);
     sel.innerHTML = opts.join("");
   }, e => { const sel = $("#orSel"); if(sel && sel.options[0]) sel.options[0].textContent = A.orModel() + " (liste indisponible : " + ((e && e.message) || "erreur") + ")"; });
 }
@@ -1751,11 +1766,33 @@ async function doLogin(mode){
     save(); location.reload();
   }catch(e){ if(er) er.textContent = (e && e.message) || String(e); }
 }
+/* Connexion guidée : après l'enregistrement, la page est relancée et affiche le résultat. */
+function keyDone(msg){ try{ sessionStorage.setItem("orion-ia", msg); }catch(e){} save(); location.reload(); }
+async function pasteApiKey(p){
+  const A = window.SystemeApp, say = t => { const er = $("#setErr"); if(er){ er.textContent = t; er.scrollIntoView({block:"nearest"}); } };
+  const had = A.hasKey(p), r = A.pasteKey(p);
+  if(r === "vide"){ say("Rien à coller : copie d'abord ta clé sur le site, puis reviens ici."); return; }
+  if(r !== "ok"){ say("Ce qui est copié ne ressemble pas à une clé de ce fournisseur : copie-la à nouveau, en entier."); return; }
+  say("Vérification de la clé…");
+  let t = "inconnu"; try{ t = await A.testKey(p); }catch(e){}
+  if(t === "refusee"){ A.clearKey(p); keyDone(`Clé refusée par le fournisseur : elle n'a pas été gardée.${had ? " L'ancienne clé a été remplacée : recopie une clé valide." : " Recopie-la et recommence."}`); return; }
+  keyDone(t === "ok" ? "Connecté ! Ta clé est acceptée." : t === "reseau" ? "Clé enregistrée, mais pas vérifiée : pas de connexion internet." : "Clé enregistrée. Elle sera vérifiée à ton premier message.");
+}
+async function connectOR(){
+  const A = window.SystemeApp, say = t => { const er = $("#setErr"); if(er) er.textContent = t; };
+  A.setModel("openrouter"); save(); openSettings("Termine la connexion dans le navigateur, puis reviens ici.");
+  let err = ""; try{ err = await A.connectOpenRouter(); }catch(e){ err = "La connexion n'a pas abouti : recommence."; }
+  if(err){ say(err); return; }
+  keyDone("Connecté à OpenRouter ! Orion est prêt.");
+}
 function saveApiKey(p, k){
   k = String(k || "").trim();
   const er = $("#setErr");
   if(p === "anthropic" && !/^sk-ant-[A-Za-z0-9_\-]{20,}$/.test(k)){ if(er) er.textContent = "Ça ne ressemble pas à une clé API Anthropic (elle commence par sk-ant-)."; return; }
-  if(p === "gemini" && !/^[A-Za-z0-9_\-]{30,}$/.test(k)){ if(er) er.textContent = "Ça ne ressemble pas à une clé API Google (elle commence en général par AIza)."; return; }
+  if(/^(groq|mistral|cohere|nvidia)$/.test(p) && !/^[A-Za-z0-9_.\-]{20,300}$/.test(k)){ if(er) er.textContent = "Ça ne ressemble pas à une clé API : copie-la en entier, sans espace."; return; }
+  if(p === "groq" && !/^gsk_/.test(k)){ if(er) er.textContent = "Ça ne ressemble pas à une clé Groq (elle commence par gsk_)."; return; }
+  if(p === "nvidia" && !/^nvapi-/.test(k)){ if(er) er.textContent = "Ça ne ressemble pas à une clé NVIDIA (elle commence par nvapi-)."; return; }
+  if(/^gemini(libre)?$/.test(p) && !/^[A-Za-z0-9_.\-]{30,}$/.test(k)){ if(er) er.textContent = "Ça ne ressemble pas à une clé API Google (elle commence en général par AIza)."; return; }
   if(p === "openrouter" && !/^sk-or-[A-Za-z0-9_\-]{20,}$/.test(k)){ if(er) er.textContent = "Ça ne ressemble pas à une clé OpenRouter (elle commence par sk-or-)."; return; }
   window.SystemeApp.setKey(p, k);
   save(); location.reload();
@@ -1870,6 +1907,8 @@ document.addEventListener("click", e=>{
   if(act==="settings-close"){ closeSettings(); return; }
   if(act==="key-clear"){ window.SystemeApp.clearKey(b.dataset.k); save(); location.reload(); return; }
   if(act==="key-help"){ window.SystemeApp.openUrl(b.dataset.k); return; }
+  if(act==="key-paste"){ pasteApiKey(b.dataset.k); return; }
+  if(act==="or-connect"){ connectOR(); return; }
   if(act==="model-pick"){ if(window.SystemeApp.model() !== b.dataset.k){ window.SystemeApp.setModel(b.dataset.k); save(); location.reload(); } return; }
   if(act==="sync-up"){ doLogin("up"); return; }
   if(act==="vpreset"){
@@ -1878,7 +1917,7 @@ document.addEventListener("click", e=>{
     return;
   }
   if(act==="tts-settings"){ if(window.SystemeApp.ttsSettings) window.SystemeApp.ttsSettings(); return; }
-  if(act==="or-pick"){ const sel = $("#orSel"); if(sel && sel.value){ window.SystemeApp.setOrModel(sel.value); save(); openSettings("Modèle gratuit choisi : " + (sel.options[sel.selectedIndex] || {}).textContent + "."); } return; }
+  if(act==="or-pick"){ const sel = $("#orSel"); if(sel && sel.value){ window.SystemeApp.setOrModel(sel.value); save(); openSettings("Modèle choisi : " + (sel.options[sel.selectedIndex] || {}).textContent + "."); } return; }
   if(act==="sync-google"){
     const er = $("#setErr"); if(er) er.textContent = "Ouverture de Google…";
     save();
@@ -2942,6 +2981,7 @@ function renderSync(){
 
 /* ================= boot ================= */
 render();
+setTimeout(()=>{ let m = null; try{ m = sessionStorage.getItem("orion-ia"); sessionStorage.removeItem("orion-ia"); }catch(e){} if(m) openSettings(m); }, 700);
 setTimeout(()=>toast("Orion AI", `Bon retour${S.player.name ? ", " + S.player.name : ""}. ${activePen().length?activePen().length+" pénalité(s) t'attendent.":"Tes quêtes du jour sont prêtes."}`), 400);
 setInterval(checkReminders, 30000);
 checkReminders();

@@ -12,6 +12,7 @@ app-android/supabase/supabase.json
 app-android/build/
 pc/Le Systeme/
 pc/Orion AI/
+pc/public/
 pc/runtime/
 pc/node_modules/
 pc/package-lock.json

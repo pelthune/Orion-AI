@@ -4,11 +4,12 @@
 #   2. la variable d'environnement SYSTEME_ELECTRON
 #   3. pc\runtime\              (copie locale, non publiée)
 #   4. pc\node_modules\electron\dist   (après « npm install » dans le dossier pc)
-param([string]$runtime = "")
+# -public : version à partager, SANS le serveur de supabase.json (résultat : pc\public\OrionAI-Windows.zip)
+param([string]$runtime = "", [switch]$public)
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 $proj = Split-Path $root
-$out  = Join-Path $root "Orion AI"
+$out  = if ($public) { Join-Path $root "public\Orion AI" } else { Join-Path $root "Orion AI" }
 $appDir = Join-Path $out "resources\app"
 $utf8 = New-Object System.Text.UTF8Encoding $false
 
@@ -32,7 +33,7 @@ Copy-Item (Join-Path $root "app\main.js"), (Join-Path $root "app\preload.js"), (
 Copy-Item (Join-Path $proj "app-android\icone-512.png") (Join-Path $appDir "icon.png")
 Copy-Item (Join-Path $proj "app-android\web\native.js") (Join-Path $appDir "native.js")
 $cfgFile = Join-Path $proj "app-android\supabase\supabase.json"
-if (Test-Path $cfgFile) {
+if ((Test-Path $cfgFile) -and -not $public) {
   $cfg = Get-Content $cfgFile -Raw | ConvertFrom-Json
   $cfgJs = "window.SYSTEME_CONFIG = " + (@{ supabaseUrl = $cfg.supabaseUrl; supabaseKey = $cfg.supabaseKey } | ConvertTo-Json -Compress) + ";"
   "   synchro : $($cfg.supabaseUrl)"
@@ -107,3 +108,11 @@ $lnk.Save()
 
 "5/5 Terminé"
 "Logiciel prêt : $out ({0:N0} Mo)" -f ((Get-ChildItem $out -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)
+if ($public) {
+  # Un seul fichier à mettre sur GitHub. Le raccourci .lnk contient un chemin de ce PC : il n'est pas inclus.
+  Remove-Item (Join-Path $out "Orion AI.lnk") -Force
+  $zip = Join-Path $root "public\OrionAI-Windows.zip"
+  if (Test-Path $zip) { Remove-Item $zip -Force }
+  Compress-Archive -Path $out -DestinationPath $zip -CompressionLevel Optimal
+  "À publier : $zip ({0:N0} Mo)" -f ((Get-Item $zip).Length / 1MB)
+}

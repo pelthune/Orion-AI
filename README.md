@@ -13,18 +13,24 @@ Installer
   4. Par sécurité, après l'installation : désactive cette autorisation (même chemin)
      et supprime orionai.apk des téléchargements.
   (Les noms des menus peuvent varier selon la marque du téléphone.)
-- PC (Windows) : ouvre le dossier « Orion AI » et lance « LANCER ORION AI.exe ».
+- PC (Windows) : télécharge OrionAI-Windows.zip (même page que l'APK), fais clic droit › Extraire tout,
+  puis lance « LANCER ORION AI.exe » dans le dossier « Orion AI ». Le logiciel n'est pas signé : si Windows
+  affiche « Windows a protégé votre ordinateur », clique sur « Informations complémentaires » › « Exécuter quand même »
+  seulement si le fichier vient bien de cette page.
 - Au premier lancement : ton pseudo, puis le questionnaire (ce que tu veux suivre).
-- Assistant : dans Réglages & profils, choisis le modèle (Sonnet 5.5, Opus 5.5, Gemini 4 Argon
-  ou OpenRouter gratuit) et colle ta propre clé API (platform.claude.com, aistudio.google.com ou openrouter.ai).
-  Elle reste sur l'appareil ; quelques centimes par message au plus, payés via ton compte API.
-  OpenRouter : modèles open source gratuits, avec une limite de messages par jour et sans recherche web.
-- IA gratuite sur Android (OpenRouter) :
-  1. Crée un compte gratuit sur openrouter.ai, puis Keys › Create Key.
-  2. Copie la clé (elle commence par sk-or-v1-…) : elle ne s'affiche qu'une seule fois.
-  3. Pour l'avoir sur le téléphone, envoie-la-toi par mail et/ou colle-la dans Mes notes.
-  4. Dans l'app : Réglages & profils › choisis « OpenRouter (gratuit) » › colle la clé dans « Clé OpenRouter ».
-  5. Par sécurité, supprime ensuite le mail ou la note : la clé reste enregistrée (chiffrée) dans l'app.
+- Assistant : dans Réglages & profils, choisis une IA puis suis le guide de connexion.
+  La clé reste sur l'appareil, chiffrée.
+  Payantes : Sonnet 5.5, Opus 5.5, Gemini 4 Argon.
+  Avec une offre gratuite limitée (sans recherche web) : OpenRouter, Google Gemini (modèles Flash), Groq,
+  Mistral, Cohere (clé d'essai, usage non commercial) et NVIDIA (essais seulement).
+  Les offres et leurs limites changent : vérifie sur le site du fournisseur. Si la facturation est activée
+  sur ton compte, l'usage peut devenir payant. Évite les infos très personnelles avec les offres gratuites.
+- Le plus simple (OpenRouter, sans clé à copier) :
+  Réglages & profils › « Se connecter à OpenRouter » › connecte-toi ou crée ton compte › « Authorize »
+  › reviens dans l'app. La connexion expire au bout de 10 minutes : recommence si besoin.
+- Les autres IA (3 étapes guidées) : 1. « Ouvrir » la page des clés et connecte-toi ; 2. crée une clé et
+  copie-la ; 3. reviens dans l'app et appuie sur « Coller et vérifier ».
+  Ne t'envoie pas tes clés par mail ou message.
 
 Profils
 - Plusieurs personnes peuvent utiliser le même appareil : Réglages & profils › Nouveau profil.
@@ -50,6 +56,7 @@ Fichiers du projet
   Prérequis : Node.js, puis « npm install » dans le dossier pc (télécharge Electron 44.5.1).
   Commande : powershell -ExecutionPolicy Bypass -File pc\build-pc.ps1
   Résultat : pc/Orion AI/, avec « LANCER ORION AI.exe ».
+  Version à partager (sans ton serveur) : ajoute -public (résultat : pc/public/OrionAI-Windows.zip).
 - Serveur de synchro par défaut (facultatif) : copie app-android/supabase/supabase.exemple.json
   en supabase.json et remplis-le avant de compiler. Sans lui, chacun règle son serveur dans l'app.
   (À publier : systeme.html, app-android/ et pc/ sans les fichiers ci-dessous, LICENSE, README.

@@ -40,11 +40,38 @@ const MODELS = {
   sonnet:{id:"claude-sonnet-5-5", label:"Sonnet 5.5", provider:"anthropic"},
   opus:{id:"claude-opus-5-5", label:"Opus 5.5", provider:"anthropic"},
   gemini:{id:"gemini-4-argon", label:"Gemini 4 Argon", provider:"gemini"},
-  openrouter:{id:"openrouter/free", label:"OpenRouter (gratuit)", provider:"openrouter"}
+  openrouter:{id:"openrouter/free", label:"OpenRouter (gratuit)", provider:"openrouter"},
+  geminilibre:{label:"Google Gemini (gratuit)", provider:"geminilibre"},
+  groq:{label:"Groq (gratuit)", provider:"groq"},
+  mistral:{label:"Mistral (offre gratuite)", provider:"mistral"},
+  cohere:{label:"Cohere (clé d'essai gratuite)", provider:"cohere"},
+  nvidia:{label:"NVIDIA (essai gratuit)", provider:"nvidia"}
 };
+/* Fournisseurs gratuits au format « chat completions » (compatible OpenAI).
+   base : adresse officielle · prefer : modèles choisis en priorité dans la liste du fournisseur · fallback : modèle par défaut
+   si la liste ne se charge pas · keep : modèles à proposer (offre gratuite) · maxTokens : longueur maximale d'une réponse. */
+const COMPAT = {
+  openrouter:{name:"OpenRouter", base:"https://openrouter.ai/api/v1", fallback:"openrouter/free", maxTokens:4000, console:"openrouter.ai/settings/credits"},
+  geminilibre:{name:"Google Gemini", base:"https://generativelanguage.googleapis.com/v1beta/openai", fallback:"gemini-flash-latest", maxTokens:4000, console:"aistudio.google.com",
+    keep:/^(gemini-.*flash|gemma-)/i, prefer:[/^gemini-flash-latest$/, /^gemini-[\d.]+-flash$/, /^gemini-[\d.]+-flash-lite$/, /flash/]},
+  groq:{name:"Groq", base:"https://api.groq.com/openai/v1", fallback:"openai/gpt-oss-120b", maxTokens:1500, console:"console.groq.com",
+    prefer:[/^openai\/gpt-oss-120b$/, /gpt-oss/, /llama.*70b/, /qwen/, /llama/]},
+  mistral:{name:"Mistral", base:"https://api.mistral.ai/v1", fallback:"mistral-small-latest", maxTokens:3000, console:"console.mistral.ai",
+    prefer:[/^mistral-small-latest$/, /^mistral-medium-latest$/, /^mistral-.*latest$/]},
+  cohere:{name:"Cohere", base:"https://api.cohere.ai/compatibility/v1", fallback:"command-a-plus-05-2026", maxTokens:3000, console:"dashboard.cohere.com",
+    prefer:[/^command-a-plus/, /^command-a-\d/, /^command-a/, /^command-r/]},
+  nvidia:{name:"NVIDIA", base:"https://integrate.api.nvidia.com/v1", fallback:"nvidia/nemotron-3-ultra-550b-a55b", maxTokens:3000, console:"build.nvidia.com",
+    prefer:[/nemotron.*ultra/, /mistral-large/, /gpt-oss/, /llama.*instruct/]}
+};
+// Modèles qui ne servent pas à discuter (images, son, recherche, modération…).
+const NOT_CHAT = /embed|whisper|tts|speech|audio|transcri|guard|safety|rerank|image|vision-only|ocr|moderation|translate|reward|parse|detector|clip|imagen|veo|lyria|aqa|live|robotics|computer-use/i;
 // OpenRouter : modèle open source gratuit choisi dans Réglages (par défaut, le routeur qui prend un modèle gratuit disponible).
 const OR_ID = /^[a-z0-9._\/:-]{1,100}$/i;
-function orModel(){ let m = null; try{ m = localStorage.getItem(OR_KEY); }catch(e){} return m && OR_ID.test(m) ? m : "openrouter/free"; }
+function currentCompat(){ const m = MODELS[modelChoice()]; return COMPAT[m.provider] ? m.provider : "openrouter"; }
+// Modèle retenu chez un fournisseur gratuit (« chosen » : choisi par l'utilisateur ou trouvé dans sa liste).
+const slot = p => p === "openrouter" ? OR_KEY : "systeme-ia-" + p + (PID ? "-" + PID : "");
+function chosen(p){ let m = null; try{ m = localStorage.getItem(slot(p)); }catch(e){} return m && OR_ID.test(m) ? m : ""; }
+function orModel(p){ p = p || currentCompat(); return chosen(p) || COMPAT[p].fallback; }
 // Profil actif : chaque profil a ses propres clés API et son propre modèle. Le premier profil (« principal ») garde les réglages d'origine.
 function profileId(){ try{ const p = JSON.parse(localStorage.getItem("systeme-profils") || "null"); return p && p.current && p.current !== "principal" && /^[A-Za-z0-9]{1,24}$/.test(p.current) ? p.current : ""; }catch(e){ return ""; } }
 const PID = profileId();
@@ -52,7 +79,7 @@ const kp = p => PID ? p + ":" + PID : p;
 const MODEL_KEY = "systeme-modele" + (PID ? "-" + PID : "");
 const OR_KEY = "systeme-or-modele" + (PID ? "-" + PID : "");
 function modelChoice(){ let m = null; try{ m = localStorage.getItem(MODEL_KEY); }catch(e){} return MODELS[m] ? m : "sonnet"; }
-const PROVIDER_NAME = {anthropic:"Anthropic", gemini:"Google", openrouter:"OpenRouter"};
+const PROVIDER_NAME = {anthropic:"Anthropic", gemini:"Google", openrouter:"OpenRouter", geminilibre:"Google", groq:"Groq", mistral:"Mistral", cohere:"Cohere", nvidia:"NVIDIA"};
 function toTurns(input){
   const turns = typeof input === "string" ? [{role:"user", content:input}] : input;
   const out = [];
@@ -66,7 +93,11 @@ function toTurns(input){
 function apiError(provider, status, body){
   const j = parse(body), msg = (j && j.error && (j.error.message || j.error.status)) || String(body || "");
   const who = PROVIDER_NAME[provider];
-  const console_ = provider === "gemini" ? "aistudio.google.com" : provider === "openrouter" ? "openrouter.ai/settings/credits" : "platform.claude.com/settings/billing";
+  const console_ = provider === "gemini" ? "aistudio.google.com" : COMPAT[provider] ? COMPAT[provider].console : "platform.claude.com/settings/billing";
+  const free = COMPAT[provider] && provider !== "openrouter";
+  if(free && (status === 413 || /request too large|context.{0,20}length|too many tokens|reduce (your|the) (message|prompt)/i.test(msg))) return {code:"too_big", message:msg, text:`Ta demande est trop grosse pour l'offre gratuite de ${who} : choisis un autre modèle ou un autre fournisseur dans Réglages.\n(Message de ${who} : ${msg.slice(0, 300)})`};
+  if(free && status === 404) return {code:"upstream_error", message:msg, text:`Ce modèle n'existe pas ou n'est plus proposé par ${who} : choisis-en un autre dans Réglages.\n(Message de ${who} : ${msg.slice(0, 300)})`};
+  if(free && status === 402) return {code:"no_credit", message:msg, text:`${who} demande un paiement : l'offre gratuite n'est pas (ou plus) disponible pour ce compte ou ce modèle. Choisis un autre fournisseur dans Réglages.\n(Message de ${who} : ${msg.slice(0, 300)})`};
   if(status === 429){
     // La vraie raison du blocage : message du fournisseur (OpenRouter met parfois le détail dans metadata.raw).
     const meta = j && j.error && j.error.metadata;
@@ -192,11 +223,15 @@ async function sampleGemini(model, input, opts){
   return {text, truncated, modelTierApplied:"default"};
 }
 
-// OpenRouter : format « chat completions » (compatible OpenAI), modèles open source gratuits, sans recherche web.
-const OR_API = "https://openrouter.ai/api/v1/chat/completions";
-const OR_HEADERS = {"content-type":"application/json", "X-Title":"Orion AI"};
-async function sampleOpenRouter(model, input, opts){
+// Fournisseurs gratuits (OpenRouter, Gemini, Groq, Mistral, Cohere, NVIDIA) : format « chat completions », sans recherche web.
+async function sampleCompat(model, input, opts){
   const signal = opts.signal;
+  const p = model.provider, C = COMPAT[p];
+  const headers = {"content-type":"application/json"};
+  if(p === "openrouter") headers["X-Title"] = "Orion AI";
+  // Premier message avec ce fournisseur : on choisit un modèle dans sa liste actuelle.
+  if(p !== "openrouter" && !chosen(p)){ try{ await raceAbort(freeModels(p), signal, ""); }catch(e){ if(e && e.code === "cancelled") throw e; } }
+  const modelId = orModel(p);
   const client = opts.tools || [];
   const byName = {}; client.forEach(t => { byName[t.name] = t; });
   let tools = client.map(t => ({type:"function", function:{name:t.name, description:t.description, parameters:t.inputSchema || {type:"object", properties:{}}}}));
@@ -213,15 +248,15 @@ async function sampleOpenRouter(model, input, opts){
   if(last && last.role === "user") last.content += "\n\n(Réponds en français.)";
   let text = "", truncated = false, noTools = false;
   for(let round = 0; round < 10; round++){
-    const body = {model:orModel(), messages, max_tokens:4000};
+    const body = {model:modelId, messages, max_tokens:C.maxTokens};
     if(tools.length) body.tools = tools;
-    const r = await raceAbort(http("POST", OR_API, OR_HEADERS, body, kp("openrouter")), signal, text);
+    const r = await raceAbort(http("POST", C.base + "/chat/completions", headers, body, kp(p)), signal, text);
     const res = parse(r.body);
     // Modèle sans outils (agenda, stats…) : on réessaie sans, et on le signale.
-    if(tools.length && (r.status === 404 || r.status === 400) && /tool/i.test(String(r.body))){ tools = []; noTools = true; round--; continue; }
+    if(tools.length && (r.status === 404 || r.status === 400 || r.status === 422) && /tool|function/i.test(String(r.body))){ tools = []; noTools = true; round--; continue; }
     if(r.status !== 200 || !res || res.error){
       const st = r.status !== 200 ? r.status : (res && res.error && Number(res.error.code)) || 500;
-      const e = apiError("openrouter", st, res && res.error ? JSON.stringify({error:res.error}) : r.body);
+      const e = apiError(p, st, res && res.error ? JSON.stringify({error:res.error}) : r.body);
       if(text) e.text = text + (e.text ? "\n" + e.text : ""); throw e;
     }
     const ch = (res.choices || [])[0] || {};
@@ -248,22 +283,55 @@ async function sampleOpenRouter(model, input, opts){
   if(noTools) text += "\n\n(Ce modèle gratuit ne sait pas utiliser l'agenda ni tes stats : choisis-en un autre dans Réglages pour ça.)";
   return {text, truncated, modelTierApplied:"default"};
 }
-// Liste des modèles gratuits (publique, sans clé) : ceux qui savent utiliser des outils d'abord.
-async function orFreeModels(){
-  const r = await http("GET", "https://openrouter.ai/api/v1/models", {});
+// Liste des modèles proposés par un fournisseur (ceux d'OpenRouter : gratuits uniquement, ceux qui savent utiliser des outils d'abord).
+async function freeModels(p){
+  p = p || currentCompat();
+  const C = COMPAT[p];
+  const r = await http("GET", C.base + "/models", {}, null, p === "openrouter" ? "" : kp(p));
   const j = parse(r.body);
-  if(r.status !== 200 || !j || !Array.isArray(j.data)) throw new Error(r.status === -1 ? "Pas de connexion internet." : "Liste des modèles indisponible.");
-  return j.data
+  const data = Array.isArray(j) ? j : j && (Array.isArray(j.data) ? j.data : Array.isArray(j.models) ? j.models : null);
+  if(r.status !== 200 || !data) throw new Error(r.status === -1 ? "Pas de connexion internet." : r.status === -2 ? "Ajoute d'abord la clé." : r.status === 401 || r.status === 403 ? "Clé refusée." : "Liste des modèles indisponible.");
+  if(p === "openrouter") return data
     .filter(m => m && OR_ID.test(String(m.id)) && m.pricing && Number(m.pricing.prompt) === 0 && Number(m.pricing.completion) === 0)
     .map(m => ({id:m.id, name:String(m.name || m.id).slice(0, 80), tools:Array.isArray(m.supported_parameters) && m.supported_parameters.includes("tools")}))
     .sort((a, b) => (a.id === "openrouter/free" ? -1 : b.id === "openrouter/free" ? 1 : 0) || (b.tools - a.tools) || a.name.localeCompare(b.name));
+  const ids = [...new Set(data.map(m => String((m && (m.id || m.name)) || "").replace(/^models\//, "")))]
+    .filter(id => OR_ID.test(id) && !NOT_CHAT.test(id) && (!C.keep || C.keep.test(id)));
+  // Les modèles conseillés d'abord (dans l'ordre de préférence, version la plus récente en tête).
+  const rank = id => { const i = C.prefer.findIndex(x => x.test(id)); return i < 0 ? 99 : i; };
+  ids.sort((a, b) => rank(a) - rank(b) || b.localeCompare(a, "en", {numeric:true}));
+  if(!ids.length) throw new Error("Aucun modèle de discussion dans la liste.");
+  if(!chosen(p) && rank(ids[0]) < 99){ try{ localStorage.setItem(slot(p), ids[0]); }catch(e){} }
+  return ids.map(id => ({id, name:id}));
+}
+
+// Vérifie qu'une clé est acceptée par son fournisseur : "ok", "refusee", "reseau" ou "inconnu" (pas vérifiable à l'avance).
+async function testKey(p){
+  if(p === "nvidia") return "inconnu"; // sa liste de modèles est publique
+  let url, headers = {}, key = p;
+  if(p === "anthropic"){ url = "https://api.anthropic.com/v1/models"; headers = {"anthropic-version":CLAUDE_HEADERS["anthropic-version"]}; }
+  else if(p === "gemini" || p === "geminilibre"){ url = "https://generativelanguage.googleapis.com/v1beta/models"; key = "gemini"; }
+  else if(p === "openrouter") url = COMPAT.openrouter.base + "/key";
+  else if(COMPAT[p]) url = COMPAT[p].base + "/models";
+  else return "inconnu";
+  const r = await http("GET", url, headers, null, kp(key));
+  if(r.status === 200) return "ok";
+  if(r.status === -1) return "reseau";
+  return r.status === 401 || r.status === 403 || (r.status === 400 && /api.?key/i.test(String(r.body))) ? "refusee" : "inconnu";
+}
+// Connexion OpenRouter en un bouton : renvoie un message d'erreur, ou "" si la clé est enregistrée.
+let orWait = null;
+window.__nativeOrAuth = err => { const w = orWait; orWait = null; if(w) w(String(err || "")); };
+function connectOpenRouter(){
+  if(N.openRouterAsync) return N.openRouterAsync(kp("openrouter"));
+  return new Promise(res => { orWait = res; N.connecterOpenRouter(kp("openrouter")); });
 }
 
 async function sample(input, opts){
   opts = opts || {};
   if(opts.signal && opts.signal.aborted) throw {code:"cancelled", message:"annulé"};
   const m = MODELS[modelChoice()];
-  if(m.provider === "openrouter") return sampleOpenRouter(m, input, opts);
+  if(COMPAT[m.provider]) return sampleCompat(m, input, opts);
   return m.provider === "gemini" ? sampleGemini(m, input, opts) : sampleClaude(m, input, opts);
 }
 sample.limits = async () => ({maxPromptBytes:262144, tools:{maxCount:40}, modelTiers:["default","quick","complex"]});
@@ -532,16 +600,19 @@ window.SystemeApp = {
   hasKey:p => N.hasKey(kp(p || MODELS[modelChoice()].provider)),
   setKey:(p, k) => N.setKey(kp(p), String(k || "").trim()),
   clearKey:p => N.clearKey(kp(p)),
-  clearKeysOf:id => { if(/^[A-Za-z0-9]{1,24}$/.test(String(id)) && id !== "principal"){ ["anthropic","gemini","openrouter"].forEach(p => N.clearKey(p + ":" + id)); try{ localStorage.removeItem("systeme-modele-" + id); localStorage.removeItem("systeme-or-modele-" + id); }catch(e){} } },
+  clearKeysOf:id => { if(/^[A-Za-z0-9]{1,24}$/.test(String(id)) && id !== "principal"){ ["anthropic","gemini",...Object.keys(COMPAT)].forEach(p => N.clearKey(p + ":" + id)); try{ Object.keys(COMPAT).forEach(p => localStorage.removeItem("systeme-ia-" + p + "-" + id)); localStorage.removeItem("systeme-modele-" + id); localStorage.removeItem("systeme-or-modele-" + id); }catch(e){} } },
   models:() => Object.entries(MODELS).map(([k, m]) => ({key:k, label:m.label, provider:m.provider})),
   model:() => modelChoice(),
-  modelLabel:() => modelChoice() === "openrouter" ? "un modèle open source gratuit (" + orModel() + ")" : MODELS[modelChoice()].label,
+  modelLabel:() => { const m = MODELS[modelChoice()]; return COMPAT[m.provider] ? "un modèle gratuit via " + COMPAT[m.provider].name + " (" + orModel(m.provider) + ")" : m.label; },
   setModel:k => { if(MODELS[k]) localStorage.setItem(MODEL_KEY, k); },
-  webSearch:() => MODELS[modelChoice()].provider !== "openrouter",
+  webSearch:() => !COMPAT[MODELS[modelChoice()].provider],
   orModel:() => orModel(),
-  setOrModel:id => { if(OR_ID.test(String(id))) localStorage.setItem(OR_KEY, id); },
-  orFreeModels:() => orFreeModels(),
+  setOrModel:id => { if(OR_ID.test(String(id))) localStorage.setItem(slot(currentCompat()), id); },
+  orFreeModels:() => freeModels(),
   openUrl:u => N.openUrl(u),
+  connectOpenRouter:() => connectOpenRouter(),
+  pasteKey:p => String(N.collerCle(kp(p))),
+  testKey:p => testKey(p),
   ttsSettings:N.ttsSettings ? () => N.ttsSettings() : null,
   reminders:list => { try{ N.setReminders(JSON.stringify(list || [])); }catch(e){} },
   sync:{

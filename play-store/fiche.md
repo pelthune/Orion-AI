@@ -17,7 +17,7 @@ Orion AI transforme ta progression personnelle en jeu de rôle.
 • Reçois des rappels et des conseils pour garder l'équilibre.
 • Assistant « Orion » (facultatif) : il répond à l'écrit ou à la voix et remplit l'application pour toi.
 
-L'assistant demande ta propre clé API (Anthropic, Google ou OpenRouter). Certaines offres sont gratuites mais limitées,
+L'assistant demande ta propre clé API (Anthropic, Google, OpenRouter, Groq, Mistral, Cohere ou NVIDIA). Certaines offres sont gratuites mais limitées,
 d'autres payantes selon l'usage. La synchronisation, facultative, utilise ton propre projet Supabase.
 Aucune publicité, aucune mesure d'audience. L'application ne remplace pas un avis médical.
 

@@ -24,6 +24,8 @@ import android.webkit.JavascriptInterface;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
 import android.util.Base64;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 
 import java.security.KeyStore;
 import javax.crypto.Cipher;
@@ -34,7 +36,14 @@ import javax.crypto.spec.GCMParameterSpec;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
+import java.io.InputStreamReader;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -68,6 +77,12 @@ public class Bridge {
         if ("anthropic".equals(base)) return new String[]{"anthropic_api_key" + suffixe, "api.anthropic.com", "x-api-key"};
         if ("gemini".equals(base)) return new String[]{"gemini_api_key" + suffixe, "generativelanguage.googleapis.com", "x-goog-api-key"};
         if ("openrouter".equals(base)) return new String[]{"openrouter_api_key" + suffixe, "openrouter.ai", "Authorization", "Bearer "};
+        // Offres gratuites au format compatible OpenAI. « geminilibre » réutilise la clé Google déjà enregistrée.
+        if ("geminilibre".equals(base)) return new String[]{"gemini_api_key" + suffixe, "generativelanguage.googleapis.com", "Authorization", "Bearer "};
+        if ("groq".equals(base)) return new String[]{"groq_api_key" + suffixe, "api.groq.com", "Authorization", "Bearer "};
+        if ("mistral".equals(base)) return new String[]{"mistral_api_key" + suffixe, "api.mistral.ai", "Authorization", "Bearer "};
+        if ("cohere".equals(base)) return new String[]{"cohere_api_key" + suffixe, "api.cohere.ai", "Authorization", "Bearer "};
+        if ("nvidia".equals(base)) return new String[]{"nvidia_api_key" + suffixe, "integrate.api.nvidia.com", "Authorization", "Bearer "};
         return null;
     }
 
@@ -76,6 +91,7 @@ public class Bridge {
         if (h == null) return false;
         h = h.toLowerCase(Locale.ROOT);
         return h.equals("api.anthropic.com") || h.equals("generativelanguage.googleapis.com") || h.equals("openrouter.ai")
+                || h.equals("api.groq.com") || h.equals("api.mistral.ai") || h.equals("api.cohere.ai") || h.equals("integrate.api.nvidia.com")
                 || h.matches("[a-z0-9-]{1,63}\\.supabase\\.co");
     }
 
@@ -224,6 +240,125 @@ public class Bridge {
         while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
         in.close();
         return out.toString("UTF-8");
+    }
+
+    // ---------------------------------------------------------------- connexion guidée à une IA
+    /** Refuse un mauvais copier-coller, et surtout la clé d'un AUTRE fournisseur (elle partirait au mauvais serveur). */
+    private static boolean cleValide(String base, String k) {
+        if ("anthropic".equals(base)) return k.matches("sk-ant-[A-Za-z0-9_\\-]{20,300}");
+        if ("openrouter".equals(base)) return k.matches("sk-or-[A-Za-z0-9_\\-]{20,300}");
+        if ("groq".equals(base)) return k.matches("gsk_[A-Za-z0-9]{20,300}");
+        if ("nvidia".equals(base)) return k.matches("nvapi-[A-Za-z0-9_\\-]{20,300}");
+        if (k.startsWith("sk-ant-") || k.startsWith("sk-or-") || k.startsWith("gsk_") || k.startsWith("nvapi-")) return false;
+        if (base.startsWith("gemini")) return k.matches("[A-Za-z0-9_.\\-]{30,300}");
+        return !k.startsWith("AIza") && k.matches("[A-Za-z0-9_.\\-]{20,300}");
+    }
+
+    /** « Coller ma clé » : la clé passe du presse-papiers au coffre sans jamais être montrée à la page. */
+    @JavascriptInterface
+    public String collerCle(String p) {
+        String[] f = fournisseur(p);
+        if (f == null) return "format";
+        try {
+            ClipboardManager cm = (ClipboardManager) act.getSystemService(Context.CLIPBOARD_SERVICE);
+            ClipData d = cm == null ? null : cm.getPrimaryClip();
+            CharSequence t = d == null || d.getItemCount() == 0 ? null : d.getItemAt(0).getText();
+            String k = t == null ? "" : t.toString().trim();
+            if (k.isEmpty()) return "vide";
+            if (!cleValide(p.split(":")[0], k)) return "format";
+            ecrireCle(f[0], k);
+            return "ok";
+        } catch (Exception e) { return "vide"; }
+    }
+
+    private volatile ServerSocket serveurIa;
+
+    private static String b64url(byte[] b) { return Base64.encodeToString(b, Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING); }
+    private static String aleatoire() { byte[] b = new byte[32]; new SecureRandom().nextBytes(b); return b64url(b); }
+
+    private static void repondre(Socket c, String statut, String message) throws java.io.IOException {
+        byte[] page = ("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
+                + "<title>Orion AI</title><body style='font-family:sans-serif;background:#04060c;color:#dcefff;text-align:center;padding:40px 20px'>"
+                + "<h2>" + message + "</h2><p><a style='color:#58b8ff;font-size:20px' href='app.lesysteme://ia'>Revenir dans Orion AI</a></p>")
+                .getBytes(StandardCharsets.UTF_8);
+        OutputStream os = c.getOutputStream();
+        os.write(("HTTP/1.1 " + statut + "\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nContent-Length: "
+                + page.length + "\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
+        os.write(page);
+        os.flush();
+    }
+
+    /** Échange le code reçu contre une clé OpenRouter (preuve PKCE : seul ce téléphone connaît le secret). */
+    private static String echanger(String code, String secret) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL("https://openrouter.ai/api/v1/auth/keys").openConnection();
+        try {
+            c.setRequestMethod("POST");
+            c.setConnectTimeout(20000);
+            c.setReadTimeout(30000);
+            c.setInstanceFollowRedirects(false);
+            c.setRequestProperty("Content-Type", "application/json");
+            c.setDoOutput(true);
+            JSONObject corps = new JSONObject().put("code", code).put("code_verifier", secret).put("code_challenge_method", "S256");
+            try (OutputStream os = c.getOutputStream()) { os.write(corps.toString().getBytes(StandardCharsets.UTF_8)); }
+            if (c.getResponseCode() != 200) throw new java.io.IOException("echange refuse");
+            return new JSONObject(lire(c.getInputStream())).getString("key");
+        } finally { c.disconnect(); }
+    }
+
+    /** Connexion à OpenRouter sans copier-coller : le navigateur revient sur une adresse locale du téléphone, ouverte quelques minutes. */
+    @JavascriptInterface
+    public void connecterOpenRouter(String p) {
+        String[] f = fournisseur(p);
+        if (f == null || !"openrouter".equals(p.split(":")[0])) return;
+        ServerSocket ancien = serveurIa;
+        if (ancien != null) try { ancien.close(); } catch (Exception ignored) { }
+        new Thread(() -> {
+            String erreur = "La connexion n'a pas abouti : recommence.";
+            ServerSocket s = null;
+            try {
+                s = new ServerSocket(0, 8, InetAddress.getByName("127.0.0.1")); // accessible seulement depuis ce téléphone
+                serveurIa = s;
+                String secret = aleatoire(), etat = aleatoire();
+                String defi = b64url(MessageDigest.getInstance("SHA-256").digest(secret.getBytes(StandardCharsets.US_ASCII)));
+                openUrl("https://openrouter.ai/auth?callback_url=" + Uri.encode("http://localhost:" + s.getLocalPort() + "/orion")
+                        + "&code_challenge=" + defi + "&code_challenge_method=S256&state=" + etat + "&key_label=" + Uri.encode("Orion AI"));
+                long fin = System.currentTimeMillis() + 600000;
+                while (System.currentTimeMillis() < fin) {
+                    s.setSoTimeout((int) Math.max(1000, fin - System.currentTimeMillis()));
+                    try (Socket c = s.accept()) {
+                        c.setSoTimeout(3000);
+                        String ligne = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.US_ASCII)).readLine();
+                        String[] mots = ligne == null ? new String[0] : ligne.split(" ");
+                        Uri u = mots.length > 1 ? Uri.parse("http://localhost" + mots[1]) : null;
+                        if (u == null || !"/orion".equals(u.getPath()) || !etat.equals(u.getQueryParameter("state"))) {
+                            repondre(c, "404 Not Found", "Page inconnue.");
+                            continue;
+                        }
+                        String code = u.getQueryParameter("code");
+                        if (code == null) {
+                            erreur = "Connexion refusée sur OpenRouter.";
+                            repondre(c, "200 OK", "Connexion annulée.");
+                            break;
+                        }
+                        try {
+                            ecrireCle(f[0], echanger(code, secret));
+                            erreur = "";
+                            repondre(c, "200 OK", "C'est connecté !");
+                        } catch (Exception e) {
+                            repondre(c, "200 OK", "La connexion n'a pas abouti.");
+                        }
+                        break;
+                    } catch (java.net.SocketTimeoutException attente) {
+                        // connexion ouverte par le navigateur sans rien envoyer : on continue d'attendre
+                    }
+                }
+            } catch (Exception ignored) {
+            } finally {
+                if (s != null) try { s.close(); } catch (Exception ignored) { }
+            }
+            if (s != null && serveurIa != s) return; // remplacée par une nouvelle tentative
+            act.appelerJs("window.__nativeOrAuth && window.__nativeOrAuth(" + JSONObject.quote(erreur) + ")");
+        }).start();
     }
 
     // ---------------------------------------------------------------- clé API (gardée dans l'app, jamais renvoyée à la page)
