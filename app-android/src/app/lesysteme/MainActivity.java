@@ -9,6 +9,9 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
+import android.view.WindowInsets;
+import android.widget.FrameLayout;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -71,13 +74,32 @@ public class MainActivity extends Activity {
 
         bridge = new Bridge(this);
         web.addJavascriptInterface(bridge, "SystemeNative");
-        setContentView(web);
+        setContentView(encadrer(web));
 
         if (state != null) web.restoreState(state);
         else web.loadUrl("file:///android_asset/index.html");
 
         noterRetourAuth(getIntent());
         demanderNotifications();
+    }
+
+    /**
+     * Depuis Android 15/16, l'app occupe tout l'écran, barres système comprises. La page est placée dans un cadre
+     * qui laisse la place des barres, de l'encoche et du clavier, pour que rien ne soit caché.
+     */
+    private View encadrer(View page) {
+        FrameLayout cadre = new FrameLayout(this);
+        cadre.setBackgroundColor(FOND);
+        cadre.addView(page);
+        if (Build.VERSION.SDK_INT >= 35) {
+            cadre.setOnApplyWindowInsetsListener((v, insets) -> {
+                android.graphics.Insets i = insets.getInsets(
+                        WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                v.setPadding(i.left, i.top, i.right, i.bottom);
+                return WindowInsets.CONSUMED;
+            });
+        }
+        return cadre;
     }
 
     // ---------------------------------------------------------------- connexion Google

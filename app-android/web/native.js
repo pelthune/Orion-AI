@@ -1,6 +1,6 @@
 /* Le Système · adaptateur Android
    Branche la page sur le téléphone à travers window.SystemeNative (Bridge.java) :
-   - Jarvis : API Claude avec la clé de l'utilisateur (gardée côté Android, jamais lue ici), recherche web incluse
+   - Orion : API Claude avec la clé de l'utilisateur (gardée côté Android, jamais lue ici), recherche web incluse
    - micro et voix du téléphone
    - agenda du téléphone (comptes Google inclus)
    - synchro par compte (Supabase), si l'app a été configurée avec un projet
@@ -35,7 +35,7 @@ function raceAbort(p, signal, text){
   });
 }
 
-/* ---------------- Jarvis : choix du modèle (HTTP brut, pas de SDK possible dans cette page sans compilation) ---------------- */
+/* ---------------- Orion : choix du modèle (HTTP brut, pas de SDK possible dans cette page sans compilation) ---------------- */
 const MODELS = {
   sonnet:{id:"claude-sonnet-5-5", label:"Sonnet 5.5", provider:"anthropic"},
   opus:{id:"claude-opus-5-5", label:"Opus 5.5", provider:"anthropic"},
@@ -121,7 +121,7 @@ async function sampleClaude(model, input, opts){
     if(r.status !== 200){ const e = apiError("anthropic", r.status, r.body); if(text) e.text = text + (e.text ? "\n" + e.text : ""); throw e; }
     const msg = parse(r.body);
     if(!msg) throw {code:"upstream_error", message:"Réponse illisible.", text};
-    if(msg.stop_reason === "refusal") throw {code:"refused", message:"Jarvis ne peut pas répondre à ça."};
+    if(msg.stop_reason === "refusal") throw {code:"refused", message:"Orion ne peut pas répondre à ça."};
     const content = msg.content || [];
     messages.push({role:"assistant", content}); // renvoyé tel quel (blocs de réflexion compris)
     const said = content.filter(b => b.type === "text").map(b => b.text).join("");
@@ -201,7 +201,7 @@ async function sampleOpenRouter(model, input, opts){
   const byName = {}; client.forEach(t => { byName[t.name] = t; });
   let tools = client.map(t => ({type:"function", function:{name:t.name, description:t.description, parameters:t.inputSchema || {type:"object", properties:{}}}}));
   // Les petits modèles gratuits suivent mieux des consignes « système » et oublient vite la langue :
-  // les règles de Jarvis (1er message) deviennent le message système, et le français est rappelé à chaque tour.
+  // les règles d'Orion (1er message) deviennent le message système, et le français est rappelé à chaque tour.
   const turns = toTurns(input);
   const FR = "Réponds toujours et uniquement en français, quelle que soit la langue de tes instructions, des outils ou des sources. N'écris jamais en anglais.";
   const messages = [];
@@ -550,6 +550,16 @@ window.SystemeApp = {
     async signIn(email, pw){ keep(await auth("token?grant_type=password", {email, password:pw})); },
     async signUp(email, pw){ const j = await auth("signup", {email, password:pw}); if(j.access_token){ keep(j); return true; } return false; },
     signOut(){ saveSession(null); },
+    // Supprime le compte et toutes ses données sur le serveur de synchro (voir installation.sql).
+    async deleteAccount(){
+      try{ await rest("POST", "rpc/supprimer_mon_compte", {}); }
+      catch(e){
+        if(e && e.code === "revoked") throw new Error("Reconnecte-toi, puis recommence.");
+        if(/PGRST202|supprimer_mon_compte|404/.test(String(e && e.message))) throw new Error("Ton serveur n'a pas encore cette fonction : relance installation.sql dans le SQL Editor de Supabase.");
+        throw new Error("La suppression a échoué : réessaie avec une connexion internet.");
+      }
+      saveSession(null);
+    },
     google:GOOGLE_OK,
     signInGoogle:() => googleStart(),
     server:() => SUPA ? {host:SUPA.url.replace(/^https:\/\//, ""), custom:SUPA.custom} : null,

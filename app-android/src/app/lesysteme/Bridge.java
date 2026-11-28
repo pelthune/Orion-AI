@@ -339,7 +339,7 @@ public class Bridge {
             Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "fr-FR");
-            i.putExtra(RecognizerIntent.EXTRA_PROMPT, "Parle à Jarvis");
+            i.putExtra(RecognizerIntent.EXTRA_PROMPT, "Parle à Orion");
             try {
                 act.startActivityForResult(i, MainActivity.REQ_DICTEE);
                 js("__nativeDict", "ready", "");

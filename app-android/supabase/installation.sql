@@ -60,3 +60,21 @@ grant execute on function public.ecrire_etat(text, jsonb, boolean) to authentica
 revoke delete, truncate on public.etats from anon, authenticated;
 -- Les visiteurs non connectés n'ont aucun droit sur la table (Supabase leur en donne par défaut).
 revoke all on public.etats from anon;
+
+-- « Supprimer mon compte » dans l'app : un joueur connecté supprime uniquement SON compte.
+-- Ses données partent avec (on delete cascade).
+create or replace function public.supprimer_mon_compte()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'non connecté';
+  end if;
+  delete from auth.users where id = auth.uid();
+end;
+$$;
+revoke execute on function public.supprimer_mon_compte() from public, anon;
+grant execute on function public.supprimer_mon_compte() to authenticated;

@@ -1,14 +1,17 @@
-﻿# Compile et signe LeSysteme.apk, sans Gradle : page web -> aapt2 -> javac -> d8 -> zipalign -> apksigner.
+﻿# Compile et signe LeSysteme.apk (et, avec -play, le fichier .aab pour Google Play), sans Gradle : page web -> aapt2 -> javac -> d8 -> zipalign -> apksigner.
 # La page de l'app est ..\systeme.html, complétée par web\native.js (pont avec le téléphone)
 # et par la configuration de synchro de supabase\supabase.json si ce fichier existe.
 #
 # Outils trouvés automatiquement (ou indiqués en paramètre) :
 #   -jdk  : un JDK 17+ (sinon JAVA_HOME, sinon les dossiers d'installation habituels)
 #   -sdk  : le SDK Android (sinon ANDROID_HOME / ANDROID_SDK_ROOT, sinon %LOCALAPPDATA%\Android\Sdk)
-#           avec build-tools 35+ et platforms;android-35+
+#           avec build-tools 35+ et platforms;android-36+
 #   -public : APK à partager publiquement, SANS le serveur de supabase.json (résultat : public\LeSysteme.apk)
-param([string]$jdk = "", [string]$sdk = "", [switch]$public)
+#   -play   : fichier pour Google Play, toujours sans serveur (résultat : play\LeSysteme.aab)
+#             demande bundletool dans outils\bundletool\ (github.com/google/bundletool/releases)
+param([string]$jdk = "", [string]$sdk = "", [switch]$public, [switch]$play)
 $ErrorActionPreference = "Stop"
+if ($play) { $public = [switch]$true }
 $root  = $PSScriptRoot
 
 function Trouver-Jdk {
@@ -20,21 +23,23 @@ function Trouver-Jdk {
   throw "JDK introuvable : installe un JDK 17 ou plus récent, ou indique-le avec -jdk ""C:\chemin\vers\jdk""."
 }
 function Trouver-Sdk {
-  foreach ($c in @($sdk, $env:ANDROID_HOME, $env:ANDROID_SDK_ROOT, "$env:LOCALAPPDATA\Android\Sdk")) {
-    if ($c -and (Test-Path (Join-Path $c "build-tools"))) { return $c }
-  }
+  $liste = @($sdk, $env:ANDROID_HOME, $env:ANDROID_SDK_ROOT, "$env:LOCALAPPDATA\Android\Sdk", "${env:ProgramFiles(x86)}\Android\android-sdk") |
+    Where-Object { $_ -and (Test-Path (Join-Path $_ "build-tools")) }
+  # De préférence un SDK qui contient Android 16 (API 36), demandé par Google Play.
+  foreach ($c in $liste) { if (Test-Path (Join-Path $c "platforms\android-36\android.jar")) { return $c } }
+  foreach ($c in $liste) { return $c }
   throw "SDK Android introuvable : installe-le (build-tools et platforms;android-35), ou indique-le avec -sdk ""C:\chemin\vers\Sdk""."
 }
 $jdk = Trouver-Jdk
 $sdk = Trouver-Sdk
 $bt = (Get-ChildItem "$sdk\build-tools" -Directory | Where-Object { Test-Path "$($_.FullName)\aapt2.exe" } | Sort-Object { [version]($_.Name -replace '[^0-9.].*$', '') } -Descending | Select-Object -First 1).FullName
 $plat = Get-ChildItem "$sdk\platforms" -Directory -Filter "android-*" | Where-Object { Test-Path "$($_.FullName)\android.jar" } | Sort-Object { [int]($_.Name -replace '\D', '') } -Descending | Select-Object -First 1
-if (-not $bt -or -not $plat) { throw "Il manque build-tools ou platforms;android-35 dans le SDK : $sdk" }
+if (-not $bt -or -not $plat -or [int]($plat.Name -replace '\D', '') -lt 36) { throw "Il manque build-tools ou platforms;android-36 dans le SDK : $sdk" }
 $jar = Join-Path $plat.FullName "android.jar"
 "Outils : JDK $jdk · build-tools $(Split-Path $bt -Leaf) · $($plat.Name)"
 $out   = Join-Path $root "build"
-$versionCode = "2"
-$versionName = "2.0"
+$versionCode = "3"
+$versionName = "2.1"
 $env:JAVA_HOME = $jdk
 $env:Path = "$jdk\bin;$env:Path"
 $utf8 = New-Object System.Text.UTF8Encoding $false
@@ -67,7 +72,7 @@ $head = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-e
 "2/7 Ressources"
 Run "$bt\aapt2.exe" @("compile", "--dir", "$root\res", "-o", "$out\res.zip")
 Run "$bt\aapt2.exe" @("link", "-o", "$out\base.apk", "-I", $jar, "--manifest", "$root\AndroidManifest.xml",
-  "-A", "$out\assets", "--java", "$out\gen", "--min-sdk-version", "26", "--target-sdk-version", "35",
+  "-A", "$out\assets", "--java", "$out\gen", "--min-sdk-version", "26", "--target-sdk-version", "36",
   "--version-code", $versionCode, "--version-name", $versionName, "$out\res.zip")
 
 "3/7 Java"
@@ -104,3 +109,27 @@ if ($public) { New-Item -ItemType Directory -Force (Join-Path $root "public") | 
 Run "$bt\apksigner.bat" @("sign", "--ks", $ks, "--ks-key-alias", "systeme", "--ks-pass", "pass:$pw", "--key-pass", "pass:$pw", "--out", $apk, "$out\aligned.apk")
 Run "$bt\apksigner.bat" @("verify", "--print-certs", $apk) | Select-Object -First 1
 "APK prêt : $apk ($([math]::Round((Get-Item $apk).Length / 1KB)) Ko) · version $versionName"
+
+if ($play) {
+  "Google Play : fichier .aab"
+  $bundletool = Get-ChildItem (Join-Path $root "outils\bundletool") -Filter "bundletool-all-*.jar" -ErrorAction SilentlyContinue | Select-Object -First 1
+  if (-not $bundletool) { throw "bundletool introuvable : télécharge bundletool-all-*.jar dans app-android\outils\bundletool\" }
+  Run "$bt\aapt2.exe" @("link", "--proto-format", "-o", "$out\proto.apk", "-I", $jar, "--manifest", "$root\AndroidManifest.xml",
+    "-A", "$out\assets", "--min-sdk-version", "26", "--target-sdk-version", "36",
+    "--version-code", $versionCode, "--version-name", $versionName, "$out\res.zip")
+  # Module « base » au format attendu par bundletool (chemins avec des barres obliques).
+  $lu = [System.IO.Compression.ZipFile]::OpenRead("$out\proto.apk")
+  $mod = [System.IO.Compression.ZipFile]::Open("$out\base.zip", "Create")
+  foreach ($e in $lu.Entries) {
+    $nom = if ($e.FullName -eq "AndroidManifest.xml") { "manifest/AndroidManifest.xml" } else { $e.FullName.Replace("\", "/") }
+    $de = $e.Open(); $vers = $mod.CreateEntry($nom).Open(); $de.CopyTo($vers); $vers.Dispose(); $de.Dispose()
+  }
+  [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($mod, "$out\dex\classes.dex", "dex/classes.dex")
+  $mod.Dispose(); $lu.Dispose()
+  New-Item -ItemType Directory -Force (Join-Path $root "play") | Out-Null
+  $aab = Join-Path $root "play\LeSysteme.aab"
+  Run "$jdk\bin\java.exe" @("-jar", $bundletool.FullName, "build-bundle", "--modules=$out\base.zip", "--output=$out\unsigned.aab")
+  Run "$jdk\bin\jarsigner.exe" @("-keystore", $ks, "-storepass", $pw, "-keypass", $pw, "-sigalg", "SHA256withRSA", "-digestalg", "SHA-256", "-signedjar", $aab, "$out\unsigned.aab", "systeme")
+  Run "$jdk\bin\java.exe" @("-jar", $bundletool.FullName, "validate", "--bundle=$aab") | Out-Null
+  "AAB prêt : $aab ($([math]::Round((Get-Item $aab).Length / 1KB)) Ko) · version $versionName (code $versionCode)"
+}
