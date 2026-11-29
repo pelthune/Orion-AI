@@ -45,7 +45,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--glow);outline-offset:2px}
 
 /* ---------- header ---------- */
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:linear-gradient(var(--void) 70%, transparent);padding-block:14px 6px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--void);padding-block:14px 6px;box-shadow:0 8px 12px -6px var(--void)}
 .hud{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center}
 .rank{width:62px;height:62px;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:34px;color:var(--ice);
   border:1px solid var(--glow);background:radial-gradient(circle, rgba(88,184,255,.25), transparent 70%);
@@ -55,9 +55,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .who .name{font-family:var(--f-display);font-size:20px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .who .name{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .who .pseudo{color:var(--glow);text-shadow:0 0 10px rgba(88,184,255,.5)}
-.pen{width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--line-soft);background:transparent;color:var(--mute);cursor:pointer;padding:0}
-.pen:hover{color:var(--ice);border-color:var(--glow)}
-.pen svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.pencil{width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--line-soft);background:transparent;color:var(--mute);cursor:pointer;padding:0}
+.pencil:hover{color:var(--ice);border-color:var(--glow)}
+.pencil svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .pbox{text-align:left;max-width:440px;width:100%;display:flex;flex-direction:column;gap:12px}
 .pbox h2{font-size:clamp(22px,6vw,28px)!important;letter-spacing:.06em!important;margin:0!important}
 .pbox p{margin:0!important;font-family:var(--f-body)!important;color:var(--mute)}
@@ -1227,7 +1227,7 @@ function renderHud(){
   const p = S.player, n = need(p.level), r = myRank();
   $("#hud").innerHTML = `
     <div class="rank" title="Rang ${r}" ${myClass() ? 'style="border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px rgba(255,200,97,.55)"' : ""}>${r}</div>
-    <div class="who"><div class="name">Joueur : <span class="pseudo">${p.name ? esc(p.name) : "_______"}</span><button class="pen" type="button" data-act="pseudo" aria-label="Modifier mon pseudo" title="Modifier mon pseudo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg></button></div><div class="title">« ${esc(p.title)} »${myClass() ? ` · <b style="color:var(--gold)">Classe : ${esc(myClass().n)}</b>` : ""}</div>
+    <div class="who"><div class="name">Joueur : <span class="pseudo">${p.name ? esc(p.name) : "_______"}</span><button class="pencil" type="button" data-act="pseudo" aria-label="Modifier mon pseudo" title="Modifier mon pseudo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg></button></div><div class="title">« ${esc(p.title)} »${myClass() ? ` · <b style="color:var(--gold)">Classe : ${esc(myClass().n)}</b>` : ""}</div>
       <div class="xpbar"><i style="width:${(p.xp/n*100).toFixed(1)}%"></i></div>
       <div class="xptxt">XP ${p.xp} / ${n} · streak Discipline ${S.streak.dis} j${activePen().length?" (gelée)":""}</div></div>
     <div class="lvl"><span>Niveau</span><b>${p.level}</b></div>`;
