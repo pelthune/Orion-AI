@@ -106,7 +106,7 @@ function apiError(provider, status, body){
     if(provider === "openrouter"){
       if(/per-day|daily/i.test(detail)) why = "Tu as atteint la limite de messages gratuits du jour sur OpenRouter. Elle se remet à zéro le lendemain.";
       else if(/per-min/i.test(detail)) why = "Trop de messages en une minute sur OpenRouter : attends une minute, puis réessaie.";
-      else if(/upstream|provider returned/i.test(detail)) why = "Ce modèle gratuit est saturé en ce moment (trop de monde). Choisis-en un autre dans Réglages, ou réessaie plus tard.";
+      else if(/upstream|provider returned/i.test(detail)) why = "Les modèles gratuits essayés sont saturés en ce moment (trop de monde). Réessaie dans quelques minutes, ou ajoute la clé d'une autre IA gratuite (Groq par exemple) dans Réglages pour que le relais prenne le relais.";
       else why = "Limite gratuite d'OpenRouter atteinte (ou modèle saturé) : réessaie un peu plus tard, ou choisis un autre modèle gratuit dans Réglages.";
     } else if(/credit|balance|billing/i.test(detail)) why = `Ton compte ${who} n'a pas assez de crédit ou la facturation n'est pas activée : vérifie sur ${console_}.`;
     return {code:"rate_limited", message:msg, text: why + (detail ? `\n(Détail ${who} : ${detail})` : "")};
@@ -231,14 +231,11 @@ async function sampleCompat(model, input, opts){
   if(p === "openrouter") headers["X-Title"] = "Orion AI";
   // Premier message avec ce fournisseur : on choisit un modèle dans sa liste actuelle.
   if(p !== "openrouter" && !chosen(p)){ try{ await raceAbort(freeModels(p), signal, ""); }catch(e){ if(e && e.code === "cancelled") throw e; } }
-  let modelId = orModel(p);
+  let modelId = opts.forceModel || orModel(p);
   // « Gratuit (automatique) » peut tomber sur un modèle qui ne sait pas utiliser l'agenda ni les stats :
-  // quand Orion a des outils, on prend nous-mêmes le premier modèle gratuit qui les gère (⚙).
-  if(p === "openrouter" && modelId === "openrouter/free" && (opts.tools || []).length){
-    try{ const list = await raceAbort(freeModelsCached(), signal, ""); const ok = list.filter(m => m.tools && m.id !== "openrouter/free");
-      // Les modèles gratuits les plus solides avec les outils d'abord, sinon le premier qui les gère.
-      const best = [/gpt-oss-120b/i, /qwen.*(235b|480b|coder)/i, /llama-3\.3-70b/i, /deepseek/i, /gpt-oss/i, /qwen/i, /llama/i];
-      const t = best.map(re => ok.find(m => re.test(m.id))).find(Boolean) || ok[0]; if(t) modelId = t.id; }
+  // quand Orion a des outils, on prend nous-mêmes le meilleur modèle gratuit qui les gère (⚙), hors modèles saturés.
+  if(p === "openrouter" && !opts.forceModel && modelId === "openrouter/free" && (opts.tools || []).length){
+    try{ const c = await raceAbort(orCandidates(true), signal, ""); if(c[0]) modelId = c[0]; }
     catch(e){ if(e && e.code === "cancelled") throw e; }
   }
   const client = opts.tools || [];
@@ -271,7 +268,7 @@ async function sampleCompat(model, input, opts){
     if(r.status !== 200 || !res || res.error){
       const st = r.status !== 200 ? r.status : (res && res.error && Number(res.error.code)) || 500;
       const e = apiError(p, st, res && res.error ? JSON.stringify({error:res.error}) : r.body);
-      e.ran = ran;
+      e.ran = ran; e.model = modelId;
       if(text) e.text = text + (e.text ? "\n" + e.text : ""); throw e;
     }
     const ch = (res.choices || [])[0] || {};
@@ -360,6 +357,36 @@ function pause(p, e){
   const o = paused(); o[p] = until; try{ localStorage.setItem(PAUSE_KEY, JSON.stringify(o)); }catch(err){}
 }
 function relayOn(){ try{ return localStorage.getItem("systeme-relais") !== "0"; }catch(e){ return true; } }
+/* Modèles gratuits d'OpenRouter saturés chez leur hébergeur : évités pendant 10 minutes. */
+const SAT_KEY = "systeme-or-sature";
+function saturated(){ try{ const o = JSON.parse(localStorage.getItem(SAT_KEY) || "{}"); return Object.fromEntries(Object.entries(o).filter(([, t]) => t > Date.now())); }catch(e){ return {}; } }
+function saturate(id){ if(!id) return; const o = saturated(); o[id] = Date.now() + 10 * 60000; try{ localStorage.setItem(SAT_KEY, JSON.stringify(o)); }catch(e){} }
+const isSaturation = e => e && e.code === "rate_limited" && /upstream|provider returned|temporar|saturé/i.test(String(e.text || e.message || ""));
+// Modèles gratuits proposés, les plus solides d'abord (ceux qui gèrent les outils si besoin), hors modèles saturés.
+async function orCandidates(needTools){
+  const sat = saturated();
+  const list = (await freeModelsCached()).filter(m => m.id !== "openrouter/free" && !sat[m.id] && (!needTools || m.tools));
+  const best = [/gpt-oss-120b/i, /qwen.*(235b|480b|coder)/i, /llama-3\.3-70b/i, /deepseek/i, /gemini|gemma/i, /mistral|nemotron|glm|kimi/i, /gpt-oss/i, /qwen/i, /llama/i];
+  const rank = id => { const i = best.findIndex(re => re.test(id)); return i < 0 ? 99 : i; };
+  return list.map(m => m.id).sort((a, b) => rank(a) - rank(b));
+}
+// OpenRouter : si le modèle est saturé chez son hébergeur, on essaie jusqu'à 2 autres modèles gratuits.
+async function sampleOpenRouter(m, input, opts){
+  let e0 = null, tried = 0, force = null;
+  while(true){
+    try{
+      const r = await sampleCompat(m, input, Object.assign({}, opts, force ? {forceModel:force} : {}));
+      if(force) r.text += `\n\n(Le modèle gratuit habituel était saturé : réponse via ${force}.)`;
+      return r;
+    }catch(e){
+      if(!isSaturation(e) || e.ran || tried >= 2) throw (e0 && isSaturation(e) ? e0 : e);
+      e0 = e0 || e; saturate(e.model); tried++;
+      let next = null; try{ next = (await orCandidates((opts.tools || []).length > 0))[0]; }catch(err){}
+      if(!next) throw e0;
+      force = next;
+    }
+  }
+}
 async function sampleFree(m, input, opts){
   const off = paused();
   const others = relayOn() ? RELAY.filter(p => p !== m.provider && !off[p] && N.hasKey(kp(p))) : [];
@@ -368,7 +395,8 @@ async function sampleFree(m, input, opts){
   for(const p of order){
     if(p === m.provider && off[p] && others.length) continue; // l'IA choisie est déjà à sa limite : on passe directement au relais
     try{
-      const r = await sampleCompat(Object.assign({}, m, {provider:p}), input, opts);
+      const mp = Object.assign({}, m, {provider:p});
+      const r = p === "openrouter" ? await sampleOpenRouter(mp, input, opts) : await sampleCompat(mp, input, opts);
       if(p !== m.provider) r.text += `\n\n(${COMPAT[m.provider].name} a atteint sa limite gratuite : réponse via ${COMPAT[p].name}.)`;
       return r;
     }catch(e){
