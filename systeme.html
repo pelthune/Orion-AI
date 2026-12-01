@@ -904,7 +904,18 @@ function blip(kind){
 // Jamais plus de 3 bulles à l'écran, et un seul bip pour une rafale : sinon elles cachent tout sur téléphone.
 const MAX_TOASTS = 3;
 var lastBlip = 0;
+/* Alerte en notification du téléphone (ou du PC) quand l'app n'est pas à l'écran ; pas deux fois la même en 1 min. */
+var lastAlert = {t:"", at:0};
+function deviceAlert(title, body){
+  const A = window.SystemeApp;
+  if(!NATIVE || !A || !A.notify || !document.hidden) return;
+  const key = title + "|" + body;
+  if(key === lastAlert.t && Date.now() - lastAlert.at < 60000) return;
+  lastAlert = {t:key, at:Date.now()};
+  A.notify(title, body);
+}
 function toast(head, body, kind){
+  if(kind === "red" || kind === "gold") deviceAlert("Orion AI · " + head, body);
   const el = document.createElement("div");
   el.className = "toast " + (kind||"");
   el.innerHTML = `<b>[ ${esc(head)} ]</b>${esc(body)}`;
@@ -1732,6 +1743,7 @@ function openSettings(msg){
       <div class="fld w2"><label for="orSel">${curP === "openrouter" ? "« Gratuit (automatique) » prend un modèle libre à chaque message. ⚙ = sait utiliser l'agenda et tes stats." : "La liste vient du fournisseur (une fois ta clé enregistrée). Certains modèles ne savent pas utiliser l'agenda ni tes stats, ou ne sont pas gratuits."}</label><select id="orSel"><option value="${esc(A.orModel())}">${esc(A.orModel())} (chargement de la liste…)</option></select></div>
       <div class="btns"><button class="btn ghost" type="button" data-act="or-pick">Utiliser ce modèle</button></div>
       <p style="margin:0;font-size:12px;color:var(--mute)">Avec les offres gratuites, le fournisseur peut garder tes messages et s'en servir pour améliorer ses modèles : évite les infos très personnelles.</p></div>` : ""}
+    ${notifSection()}
     <h2 style="margin-top:8px!important">Synchro</h2>
     ${!sy.configured ? `<p>Aucun serveur de synchro n'est réglé : tes données restent sur ${DEVICE}. Tu peux en ajouter un ci-dessous.</p>`
       : email ? `<p>Connecté avec <b>${esc(email)}</b>. Tes données se retrouvent sur tous les appareils où tu te connectes avec ce compte.</p><div class="btns"><button class="btn ghost" type="button" data-act="sync-out">Se déconnecter</button><button class="btn ghost" type="button" data-act="sync-delete" id="delAccount">Supprimer mon compte</button></div><p style="margin:6px 0 0;font-size:12px;color:var(--mute)">« Supprimer mon compte » efface définitivement le compte et ses données sur le serveur de synchro. Les données restent sur ${DEVICE}.</p>`
@@ -1759,6 +1771,19 @@ function openSettings(msg){
 }
 // Retour de la connexion Google (app mobile) : session prête, ou message d'erreur.
 window.__systemeAuthDone = err => { if(err){ openSettings(err); return; } save(); location.reload(); };
+function notifSection(){
+  const A = window.SystemeApp;
+  if(!A.notify) return "";
+  const st = (A.notifStatus && A.notifStatus()) || {notif:true, exact:true};
+  const btn = (k, label) => A.notifSettings ? `<button class="btn ghost" type="button" data-act="notif-set" data-k="${k}">${label}</button>` : "";
+  return `<h2 style="margin-top:8px!important">Notifications</h2>
+    <p>Rappels, quêtes restantes le soir, pénalités le matin, quêtes surprises, et les alertes ou réponses d'Orion arrivées pendant que l'app est fermée.</p>
+    <div class="row" style="flex-direction:column;align-items:stretch;gap:8px">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>Notifications</b><span class="tag ${st.notif ? "ok" : "bad"}">${st.notif ? "✓ autorisées" : "✗ bloquées"}</span>${st.notif ? "" : btn("notif", "Autoriser")}</div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>Rappels à l'heure pile</b><span class="tag ${st.exact ? "ok" : "warn"}">${st.exact ? "✓ oui" : "quelques minutes de décalage possibles"}</span>${st.exact ? "" : btn("exact", "Autoriser")}</div>
+      <div class="btns"><button class="btn ghost" type="button" data-act="notif-test">Tester une notification</button>${btn("batterie", "Batterie de l'app")}</div>
+      <p style="margin:0;font-size:12px;color:var(--mute)">Si rien n'arrive quand l'app est fermée (souvent sur Samsung) : « Batterie de l'app » › Batterie › Non restreinte.</p></div>`;
+}
 function closeSettings(){ setOpen = false; $("#overlay").innerHTML = ""; if(!S.player.name) openPseudo(true); }
 async function doLogin(mode){
   const f = document.querySelector('form[data-form="login"]'); if(!f) return;
@@ -1826,6 +1851,21 @@ function nativeReminders(){
   const sp = surprise();
   // Pas d'annonce un jour de repos : la mission serait repoussée à l'ouverture de l'app.
   const repos = advice().some(x=>x.t !== "Il est tard" && REST_TIPS.includes(x.t));
+  // Le soir (1 h 30 avant le coucher, sinon 21 h) : les quêtes du jour pas encore validées.
+  const left = DAILY.filter(q=>!S.daily.done[q.k]);
+  if(left.length && S.daily.date === today()){
+    const t0 = at(mod("sommeil") ? fromMin(toMin(S.sleep.bedtime) - 90) : "21:00", 0);
+    const names = left.slice(0, 3).map(q=>q.label).join(", ") + (left.length > 3 ? ` et ${left.length - 3} autre${left.length > 4 ? "s" : ""}` : "");
+    const why = S.cfg.penalites === false ? "pour garder ta série" : "pour éviter une pénalité demain";
+    if(t0 > now) list.push({id:"r-fin-journee", at:t0, title:"Orion AI · Quêtes du jour", body:`Il te reste ${left.length} quête${left.length > 1 ? "s" : ""} : ${names}. Valide-les avant minuit ${why}.`, repeat:false});
+  }
+  // Le matin à 9 h : les pénalités en attente (à rattraper).
+  const pen = activePen();
+  if(pen.length && S.cfg.penalites !== false){
+    const t9 = at("09:00", 0) > now ? at("09:00", 0) : at("09:00", 1);
+    const first = pen.slice().sort((a,b)=>a.deadline<b.deadline?-1:1)[0];
+    list.push({id:"r-penalites", at:t9, title:"Orion AI · Zone de pénalité", body:`${pen.length} pénalité${pen.length > 1 ? "s" : ""} en attente, dont « ${first.text} » à rattraper avant le ${fmtDate(first.deadline).replace(/\.$/, "")}`, repeat:false});
+  }
   if(sp.on && !sp.current && sp.next > now && !repos) list.push({id:"r-surprise", at:sp.next, title:"Orion AI · Nouvelle quête", body:"Une mission surprise t'attend. Ouvre l'application pour la découvrir.", repeat:false});
   window.SystemeApp.reminders(list);
 }
@@ -2003,6 +2043,8 @@ document.addEventListener("click", e=>{
   if(act==="key-clear"){ window.SystemeApp.clearKey(b.dataset.k); save(); location.reload(); return; }
   if(act==="key-help"){ window.SystemeApp.openUrl(b.dataset.k); return; }
   if(act==="key-paste"){ pasteApiKey(b.dataset.k); return; }
+  if(act==="notif-set"){ if(window.SystemeApp.notifSettings) window.SystemeApp.notifSettings(b.dataset.k); return; }
+  if(act==="notif-test"){ window.SystemeApp.notify("Orion AI · Test", "Les notifications fonctionnent. Tes rappels et alertes arriveront ici."); const er = $("#setErr"); if(er) er.textContent = "Notification envoyée : regarde la barre de notifications."; return; }
   if(act==="or-connect"){ connectOR(); return; }
   if(act==="model-pick"){ if(window.SystemeApp.model() !== b.dataset.k){ window.SystemeApp.setModel(b.dataset.k); save(); location.reload(); } return; }
   if(act==="sync-up"){ doLogin("up"); return; }
@@ -2462,6 +2504,8 @@ async function sendJarvis(raw){
     else S.jarvis.push({t:(part ? part + "\n" : "") + "Connexion interrompue. Renvoie ton message pour réessayer."});
   }finally{
     jBusy = false; jLive = ""; aiStatus = ""; jCtl = null; S.jarvis = S.jarvis.slice(-30); save(); render();
+    const lastMsg = S.jarvis[S.jarvis.length - 1];
+    if(lastMsg && !lastMsg.me) deviceAlert("Orion a répondu", String(lastMsg.t).slice(0, 300));
   }
 }
 /* --- dictée Windows (Win+H) pour l'app bureau, où la dictée de Claude n'existe pas --- */

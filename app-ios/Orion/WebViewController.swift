@@ -33,6 +33,9 @@ final class WebViewController: UIViewController, WKUIDelegate, WKNavigationDeleg
         calUpdate: function(id, e, j){ post("calUpdate", [id, e, j]); },
         calDelete: function(id, e){ post("calDelete", [id, e]); },
         connecterOpenRouter: function(p){ post("orConnect", [p]); },
+        notifier: function(t, b){ post("notifier", [t, b]); },
+        etatNotifs: function(){ return sync("etatNotifs", []); },
+        reglagesNotifs: function(k){ post("reglagesNotifs", [k]); },
         minimize: function(){}, quit: function(){}
       };
     })();

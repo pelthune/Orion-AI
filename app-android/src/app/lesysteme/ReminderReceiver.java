@@ -25,6 +25,23 @@ public class ReminderReceiver extends BroadcastReceiver {
         boolean repeat = intent.getBooleanExtra("repeat", false);
         long at = intent.getLongExtra("at", 0);
 
+        afficher(ctx, id, titre, texte);
+
+        // Les rappels réguliers (repas, coucher) se reprogramment tout seuls pour le lendemain.
+        if (repeat && at > 0) {
+            try {
+                JSONObject o = new JSONObject();
+                o.put("id", id); o.put("title", titre); o.put("body", texte); o.put("repeat", true);
+                long next = at;
+                while (next <= System.currentTimeMillis()) next += JOUR;
+                o.put("at", next);
+                programmer(ctx, o);
+            } catch (Exception ignored) { }
+        }
+    }
+
+    /** Affiche tout de suite une notification d'Orion AI (rappel ou alerte). */
+    static void afficher(Context ctx, String id, String titre, String texte) {
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         nm.createNotificationChannel(new NotificationChannel(CANAL, "Rappels d'Orion AI", NotificationManager.IMPORTANCE_HIGH));
         Intent ouvrir = new Intent(ctx, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -39,18 +56,6 @@ public class ReminderReceiver extends BroadcastReceiver {
                 .setContentIntent(pi)
                 .build();
         nm.notify(id == null ? 1 : id.hashCode(), n);
-
-        // Les rappels réguliers (repas, coucher) se reprogramment tout seuls pour le lendemain.
-        if (repeat && at > 0) {
-            try {
-                JSONObject o = new JSONObject();
-                o.put("id", id); o.put("title", titre); o.put("body", texte); o.put("repeat", true);
-                long next = at;
-                while (next <= System.currentTimeMillis()) next += JOUR;
-                o.put("at", next);
-                programmer(ctx, o);
-            } catch (Exception ignored) { }
-        }
     }
 
     static PendingIntent intention(Context ctx, JSONObject r, int flags) {
@@ -67,6 +72,9 @@ public class ReminderReceiver extends BroadcastReceiver {
         long at = (long) r.optDouble("at", 0);
         if (at <= System.currentTimeMillis()) return;
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
-        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intention(ctx, r, PendingIntent.FLAG_UPDATE_CURRENT));
+        PendingIntent pi = intention(ctx, r, PendingIntent.FLAG_UPDATE_CURRENT);
+        // À l'heure pile si l'utilisateur l'a autorisé (Android 12+), sinon Android peut décaler de quelques minutes.
+        if (android.os.Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
     }
 }

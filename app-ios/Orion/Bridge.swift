@@ -115,6 +115,9 @@ final class Bridge: NSObject, URLSessionTaskDelegate {
             return "ok"
         case "voices":
             return voix.listeJSON()
+        case "etatNotifs":
+            rappels.actualiserEtat()
+            return "{\"notif\":\(rappels.autorisees ? "true" : "false"),\"exact\":true}"
         default:
             return ""
         }
@@ -129,6 +132,9 @@ final class Bridge: NSObject, URLSessionTaskDelegate {
         case "openUrl":
             if let u = URL(string: s(0)), u.scheme == "https" { DispatchQueue.main.async { UIApplication.shared.open(u) } }
         case "setReminders": rappels.programmer(s(0))
+        case "notifier": rappels.maintenant(titre: s(0), texte: s(1))
+        case "reglagesNotifs":
+            if let u = URL(string: UIApplication.openSettingsURLString) { DispatchQueue.main.async { UIApplication.shared.open(u) } }
         case "speak": voix.parler(id: s(0), texte: s(1), nom: s(2), vitesse: d(3), hauteur: d(4))
         case "stopSpeak": voix.taire()
         case "startListening": voix.ecouter()

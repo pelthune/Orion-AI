@@ -5,6 +5,29 @@ import UserNotifications
 /// json = [{id, at (ms), title, body, repeat}] ; « repeat » = tous les jours à la même heure.
 final class Rappels {
     private let cle = "orion-rappels"
+    /// Dernier état connu de l'autorisation (lu à l'avance : la page le demande sans pouvoir attendre).
+    private(set) var autorisees = true
+
+    init() { actualiserEtat() }
+
+    func actualiserEtat() {
+        UNUserNotificationCenter.current().getNotificationSettings { [weak self] s in
+            self?.autorisees = s.authorizationStatus != .denied
+        }
+    }
+
+    /// Alerte immédiate (l'app est en arrière-plan).
+    func maintenant(titre: String, texte: String) {
+        let c = UNMutableNotificationContent()
+        c.title = titre.isEmpty ? "Orion AI" : titre
+        c.body = texte
+        c.sound = .default
+        let centre = UNUserNotificationCenter.current()
+        centre.requestAuthorization(options: [.alert, .sound, .badge]) { ok, _ in
+            guard ok else { return }
+            centre.add(UNNotificationRequest(identifier: "alerte-" + UUID().uuidString, content: c, trigger: nil))
+        }
+    }
 
     func programmer(_ json: String) {
         guard let liste = (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [[String: Any]] else { return }

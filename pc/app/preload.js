@@ -14,6 +14,7 @@ contextBridge.exposeInMainWorld("SystemeNative", {
     body: body == null ? "" : String(body), keyProvider: String(keyProvider || "")
   }),
   setReminders: json => ipcRenderer.send("setReminders", String(json)),
+  notifier: (t, b) => ipcRenderer.send("notifyNow", String(t || ""), String(b || "")),
   openUrl: url => ipcRenderer.send("openUrl", String(url)),
   minimize: () => ipcRenderer.send("minimize"),
   quit: () => ipcRenderer.send("quit")

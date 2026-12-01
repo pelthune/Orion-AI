@@ -690,6 +690,33 @@ public class Bridge {
         } catch (Exception ignored) { }
     }
 
+    /** Alerte immédiate dans la barre de notifications (l'app est en arrière-plan). */
+    @JavascriptInterface
+    public void notifier(String titre, String texte) {
+        ReminderReceiver.afficher(act, "alerte-" + System.currentTimeMillis(), titre, texte);
+    }
+
+    /** {"notif": notifications autorisées, "exact": rappels à l'heure pile autorisés} */
+    @JavascriptInterface
+    public String etatNotifs() {
+        boolean notif = ((android.app.NotificationManager) act.getSystemService(Context.NOTIFICATION_SERVICE)).areNotificationsEnabled();
+        boolean exact = android.os.Build.VERSION.SDK_INT < 31 || ((AlarmManager) act.getSystemService(Context.ALARM_SERVICE)).canScheduleExactAlarms();
+        return "{\"notif\":" + notif + ",\"exact\":" + exact + "}";
+    }
+
+    /** Ouvre le bon écran des réglages du téléphone : notifications, rappels exacts ou page de l'app (batterie). */
+    @JavascriptInterface
+    public void reglagesNotifs(String quoi) {
+        try {
+            Intent i;
+            Uri pkg = Uri.parse("package:" + act.getPackageName());
+            if ("exact".equals(quoi) && android.os.Build.VERSION.SDK_INT >= 31) i = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkg);
+            else if ("batterie".equals(quoi)) i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg);
+            else { i = new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS); i.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, act.getPackageName()); }
+            act.startActivity(i);
+        } catch (Exception ignored) { }
+    }
+
     @JavascriptInterface
     public void openUrl(String url) {
         if (url == null || !url.startsWith("https://")) return;

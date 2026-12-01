@@ -178,6 +178,12 @@ ipcMain.handle("orConnect", (e, p) => new Promise(resolve => {
   });
 }));
 
+// Alerte immédiate (la fenêtre est réduite ou cachée).
+ipcMain.on("notifyNow", (e, t, b) => {
+  if (!fromOurPage(e) || !Notification.isSupported()) return;
+  new Notification({ title: String(t || "Orion AI").slice(0, 80), body: String(b || "").slice(0, 400), icon: ICON }).show();
+});
+
 ipcMain.on("openUrl", (e, url) => {
   if (fromOurPage(e) && /^https:\/\//.test(String(url))) shell.openExternal(String(url));
 });

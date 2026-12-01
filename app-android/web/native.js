@@ -630,6 +630,9 @@ window.SystemeApp = {
   testKey:p => testKey(p),
   ttsSettings:N.ttsSettings ? () => N.ttsSettings() : null,
   reminders:list => { try{ N.setReminders(JSON.stringify(list || [])); }catch(e){} },
+  notify:N.notifier ? (t, b) => { try{ N.notifier(String(t || "Orion AI").slice(0, 80), String(b || "").slice(0, 400)); }catch(e){} } : null,
+  notifStatus:N.etatNotifs ? () => parse(N.etatNotifs()) : null,
+  notifSettings:N.reglagesNotifs ? k => N.reglagesNotifs(String(k || "")) : null,
   sync:{
     configured:!!SUPA,
     email:() => session ? session.email : null,
