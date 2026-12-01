@@ -231,7 +231,16 @@ async function sampleCompat(model, input, opts){
   if(p === "openrouter") headers["X-Title"] = "Orion AI";
   // Premier message avec ce fournisseur : on choisit un modèle dans sa liste actuelle.
   if(p !== "openrouter" && !chosen(p)){ try{ await raceAbort(freeModels(p), signal, ""); }catch(e){ if(e && e.code === "cancelled") throw e; } }
-  const modelId = orModel(p);
+  let modelId = orModel(p);
+  // « Gratuit (automatique) » peut tomber sur un modèle qui ne sait pas utiliser l'agenda ni les stats :
+  // quand Orion a des outils, on prend nous-mêmes le premier modèle gratuit qui les gère (⚙).
+  if(p === "openrouter" && modelId === "openrouter/free" && (opts.tools || []).length){
+    try{ const list = await raceAbort(freeModelsCached(), signal, ""); const ok = list.filter(m => m.tools && m.id !== "openrouter/free");
+      // Les modèles gratuits les plus solides avec les outils d'abord, sinon le premier qui les gère.
+      const best = [/gpt-oss-120b/i, /qwen.*(235b|480b|coder)/i, /llama-3\.3-70b/i, /deepseek/i, /gpt-oss/i, /qwen/i, /llama/i];
+      const t = best.map(re => ok.find(m => re.test(m.id))).find(Boolean) || ok[0]; if(t) modelId = t.id; }
+    catch(e){ if(e && e.code === "cancelled") throw e; }
+  }
   const client = opts.tools || [];
   const byName = {}; client.forEach(t => { byName[t.name] = t; });
   let tools = client.map(t => ({type:"function", function:{name:t.name, description:t.description, parameters:t.inputSchema || {type:"object", properties:{}}}}));
@@ -246,12 +255,17 @@ async function sampleCompat(model, input, opts){
   messages.push(...turns);
   const last = messages[messages.length - 1];
   if(last && last.role === "user") last.content += "\n\n(Réponds en français.)";
-  let text = "", truncated = false, noTools = false;
+  let text = "", truncated = false, noTools = false, needParams = p === "openrouter";
   for(let round = 0; round < 10; round++){
     const body = {model:modelId, messages, max_tokens:C.maxTokens};
+    if(needParams && tools.length) body.provider = {require_parameters:true}; // seulement des hébergeurs qui gèrent les outils
     if(tools.length) body.tools = tools;
-    const r = await raceAbort(http("POST", C.base + "/chat/completions", headers, body, kp(p)), signal, text);
+    // Un modèle gratuit peut rester bloqué très longtemps : au-delà de 90 s, on abandonne avec un message clair.
+    const r = await raceAbort(Promise.race([http("POST", C.base + "/chat/completions", headers, body, kp(p)),
+      new Promise((res, rej) => setTimeout(() => rej({code:"upstream_error", message:"trop lent", text:(text ? text + "\n" : "") + `Le modèle gratuit (${modelId}) met trop de temps à répondre. Réessaie, ou choisis un autre modèle marqué ⚙ dans Réglages.`}), 90000))]), signal, text);
     const res = parse(r.body);
+    // Aucun hébergeur ne gère tous les paramètres : on réessaie une fois sans cette exigence.
+    if(body.provider && r.status === 404){ needParams = false; round--; continue; }
     // Modèle sans outils (agenda, stats…) : on réessaie sans, et on le signale.
     if(tools.length && (r.status === 404 || r.status === 400 || r.status === 422) && /tool|function/i.test(String(r.body))){ tools = []; noTools = true; round--; continue; }
     if(r.status !== 200 || !res || res.error){
@@ -284,6 +298,12 @@ async function sampleCompat(model, input, opts){
   return {text, truncated, modelTierApplied:"default"};
 }
 // Liste des modèles proposés par un fournisseur (ceux d'OpenRouter : gratuits uniquement, ceux qui savent utiliser des outils d'abord).
+// Liste des modèles gratuits d'OpenRouter, gardée 30 minutes.
+let freeCache = null;
+function freeModelsCached(){
+  if(freeCache && Date.now() - freeCache.at < 1800000) return Promise.resolve(freeCache.list);
+  return freeModels("openrouter").then(list => { freeCache = {at:Date.now(), list}; return list; });
+}
 async function freeModels(p){
   p = p || currentCompat();
   const C = COMPAT[p];
