@@ -255,7 +255,7 @@ async function sampleCompat(model, input, opts){
   messages.push(...turns);
   const last = messages[messages.length - 1];
   if(last && last.role === "user") last.content += "\n\n(Réponds en français.)";
-  let text = "", truncated = false, noTools = false, needParams = p === "openrouter";
+  let text = "", truncated = false, noTools = false, needParams = p === "openrouter", ran = false;
   for(let round = 0; round < 10; round++){
     const body = {model:modelId, messages, max_tokens:C.maxTokens};
     if(needParams && tools.length) body.provider = {require_parameters:true}; // seulement des hébergeurs qui gèrent les outils
@@ -271,6 +271,7 @@ async function sampleCompat(model, input, opts){
     if(r.status !== 200 || !res || res.error){
       const st = r.status !== 200 ? r.status : (res && res.error && Number(res.error.code)) || 500;
       const e = apiError(p, st, res && res.error ? JSON.stringify({error:res.error}) : r.body);
+      e.ran = ran;
       if(text) e.text = text + (e.text ? "\n" + e.text : ""); throw e;
     }
     const ch = (res.choices || [])[0] || {};
@@ -280,6 +281,7 @@ async function sampleCompat(model, input, opts){
     const calls = Array.isArray(msg.tool_calls) ? msg.tool_calls : [];
     if(calls.length){
       messages.push({role:"assistant", content:said || "", tool_calls:calls});
+      ran = true;
       const results = await Promise.all(calls.map(async c => {
         const f = c.function || {};
         const args = typeof f.arguments === "string" ? (parse(f.arguments || "{}") || {}) : (f.arguments || {});
@@ -347,11 +349,43 @@ function connectOpenRouter(){
   return new Promise(res => { orWait = res; N.connecterOpenRouter(kp("openrouter")); });
 }
 
+/* Relais : quand une IA gratuite atteint sa limite, Orion passe à une autre IA gratuite dont le joueur a la clé.
+   Une IA bloquée est mise de côté jusqu'à minuit (limite du jour) ou quelques minutes (limite par minute). */
+const RELAY = ["groq", "geminilibre", "openrouter", "cohere", "mistral", "nvidia"];
+const PAUSE_KEY = "systeme-ia-pause" + (PID ? "-" + PID : "");
+function paused(){ try{ const o = JSON.parse(localStorage.getItem(PAUSE_KEY) || "{}"); return Object.fromEntries(Object.entries(o).filter(([, t]) => t > Date.now())); }catch(e){ return {}; } }
+function pause(p, e){
+  const day = /per-day|daily|per day|quota|limite.{0,25}jour/i.test(String((e && (e.text || e.message)) || "")) || (e && e.code === "no_credit");
+  const until = day ? new Date(new Date().setHours(24, 0, 0, 0)).getTime() : Date.now() + 2 * 60000;
+  const o = paused(); o[p] = until; try{ localStorage.setItem(PAUSE_KEY, JSON.stringify(o)); }catch(err){}
+}
+function relayOn(){ try{ return localStorage.getItem("systeme-relais") !== "0"; }catch(e){ return true; } }
+async function sampleFree(m, input, opts){
+  const off = paused();
+  const others = relayOn() ? RELAY.filter(p => p !== m.provider && !off[p] && N.hasKey(kp(p))) : [];
+  const order = [m.provider, ...others];
+  let first = null;
+  for(const p of order){
+    if(p === m.provider && off[p] && others.length) continue; // l'IA choisie est déjà à sa limite : on passe directement au relais
+    try{
+      const r = await sampleCompat(Object.assign({}, m, {provider:p}), input, opts);
+      if(p !== m.provider) r.text += `\n\n(${COMPAT[m.provider].name} a atteint sa limite gratuite : réponse via ${COMPAT[p].name}.)`;
+      return r;
+    }catch(e){
+      first = first || e;
+      // On ne relaie pas si des actions ont déjà été faites (elles seraient refaites) ou si c'est une autre erreur.
+      if(e && !e.ran && (e.code === "rate_limited" || e.code === "no_credit")){ pause(p, e); continue; }
+      throw e;
+    }
+  }
+  throw first || {code:"rate_limited", message:"Limites atteintes", text:"Toutes tes IA gratuites ont atteint leur limite pour le moment. Réessaie plus tard, ou ajoute la clé d'une autre IA gratuite dans Réglages."};
+}
+
 async function sample(input, opts){
   opts = opts || {};
   if(opts.signal && opts.signal.aborted) throw {code:"cancelled", message:"annulé"};
   const m = MODELS[modelChoice()];
-  if(COMPAT[m.provider]) return sampleCompat(m, input, opts);
+  if(COMPAT[m.provider]) return sampleFree(m, input, opts);
   return m.provider === "gemini" ? sampleGemini(m, input, opts) : sampleClaude(m, input, opts);
 }
 sample.limits = async () => ({maxPromptBytes:262144, tools:{maxCount:40}, modelTiers:["default","quick","complex"]});
@@ -642,6 +676,8 @@ window.SystemeApp = {
   setModel:k => { if(MODELS[k]) localStorage.setItem(MODEL_KEY, k); },
   webSearch:() => !COMPAT[MODELS[modelChoice()].provider],
   orModel:() => orModel(),
+  relay:() => relayOn(),
+  setRelay:on => { try{ localStorage.setItem("systeme-relais", on ? "1" : "0"); }catch(e){} },
   setOrModel:id => { if(OR_ID.test(String(id))) localStorage.setItem(slot(currentCompat()), id); },
   orFreeModels:() => freeModels(),
   openUrl:u => N.openUrl(u),
