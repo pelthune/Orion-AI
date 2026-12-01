@@ -420,9 +420,9 @@ const MCP = {
       const start = input.startTime ? localMs(input.startTime) : Date.now();
       const end = input.endTime ? localMs(input.endTime) : start + 7 * 864e5;
       const rows = await cal("calList", start, end) || [];
-      const events = rows.map(x => x.journee
+      const events = rows.map(x => Object.assign({id:x.id, editable:x.modifiable, recurring:x.repetitif}, x.journee
         ? {summary:x.titre, start:{date:isoLocalDate(x.debut)}, end:{date:isoLocalDate(x.fin)}, location:x.lieu}
-        : {summary:x.titre, start:{dateTime:new Date(x.debut).toISOString()}, end:{dateTime:new Date(x.fin).toISOString()}, location:x.lieu});
+        : {summary:x.titre, start:{dateTime:new Date(x.debut).toISOString()}, end:{dateTime:new Date(x.fin).toISOString()}, location:x.lieu}));
       return {content:[], payload:{events}};
     }
     if(tool === "create_event"){
@@ -432,6 +432,21 @@ const MCP = {
       if(!isFinite(debut)) throw {code:"tool_error", message:"Date de début illisible."};
       if(!isFinite(fin) || fin <= debut) fin = debut + (allDay ? 864e5 : 36e5);
       await cal("calInsert", JSON.stringify({titre:input.summary || "Rendez-vous", debut, fin, journee:allDay, lieu:input.location || "", notes:input.description || ""}));
+      return {content:[], payload:{ok:true}};
+    }
+    if(tool === "update_event" || tool === "delete_event"){
+      const evId = String(input.eventId || "");
+      if(!/^[A-Za-z0-9:._\/-]{1,200}$/.test(evId)) throw {code:"tool_error", message:"Identifiant de rendez-vous invalide : relis l'agenda d'abord."};
+      if(tool === "delete_event"){ await cal("calDelete", evId); return {content:[], payload:{ok:true}}; }
+      const ch = {};
+      if(input.summary != null) ch.titre = String(input.summary);
+      if(input.location != null) ch.lieu = String(input.location);
+      if(input.description != null) ch.notes = String(input.description);
+      if(input.allDay != null) ch.journee = !!input.allDay;
+      const allDay = !!input.allDay;
+      if(input.startTime){ ch.debut = allDay ? utcDay(input.startTime) : localMs(input.startTime); if(!isFinite(ch.debut)) throw {code:"tool_error", message:"Date de début illisible."}; }
+      if(input.endTime){ ch.fin = allDay ? utcDay(input.endTime) : localMs(input.endTime); if(!isFinite(ch.fin)) delete ch.fin; }
+      await cal("calUpdate", evId, JSON.stringify(ch));
       return {content:[], payload:{ok:true}};
     }
     throw {code:"bad_request", message:"Outil inconnu."};
@@ -448,7 +463,7 @@ const MCP = {
     return () => { stop = true; clearInterval(iv); const i = watches.indexOf(run); if(i >= 0) watches.splice(i, 1); };
   },
   async invalidate(){ watches.forEach(f => f()); },
-  async listTools(){ return {servers:[{server:"Google Calendar", authStatus:"connected", tools:[{name:"list_events"},{name:"create_event"}]}]}; },
+  async listTools(){ return {servers:[{server:"Google Calendar", authStatus:"connected", tools:[{name:"list_events"},{name:"create_event"},{name:"update_event"},{name:"delete_event"}]}]}; },
   async describeTool(){ throw {code:"bad_request", message:"Pas de schéma."}; }
 };
 window.__nativePerm = (perm, ok) => { if(ok && /CALENDAR/.test(perm)) watches.forEach(f => f()); };

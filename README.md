@@ -46,7 +46,8 @@ Synchro avec ton propre serveur (gratuit)
   puis ajoute app.lesysteme://auth dans Authentication › URL Configuration › Redirect URLs.
 
 Fichiers du projet
-- Interface (commune aux deux versions) : systeme.html.
+- Interface (commune à toutes les versions) : systeme.html.
+- Version iPhone : dossier app-ios/ (se compile sur un Mac avec Xcode) : voir app-ios/LISEZMOI-IPHONE.md.
 - Version Android : dossier app-android/.
   Prérequis (Windows) : JDK 17+ et SDK Android (build-tools 35+, platforms;android-35), trouvés automatiquement.
   Commande : powershell -ExecutionPolicy Bypass -File app-android\build.ps1

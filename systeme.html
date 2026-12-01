@@ -187,6 +187,9 @@ textarea{resize:vertical;min-height:64px}
 .btn.red{border-color:var(--red);background:var(--red-soft)}
 .btn.big{font-size:15px;padding:10px 18px}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
+.ed{flex:none;min-width:34px;height:34px;padding:0 8px;border:1px solid var(--line-soft);background:transparent;color:var(--mute);cursor:pointer;font-size:15px;line-height:1}
+.ed:hover{color:var(--ice);border-color:var(--glow)}
+.eline{display:flex;gap:8px;align-items:center;justify-content:space-between}
 
 /* counters */
 .counter{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
@@ -488,6 +491,10 @@ const OLD_TITLES = {["Apprenti du " + "Système"]:"Apprenti d'Orion AI", ["Appel
 function renameTitles(){
   if(Array.isArray(S.titles)) S.titles = [...new Set(S.titles.map(t=>OLD_TITLES[t] || t))];
   if(S.player && OLD_TITLES[S.player.title]) S.player.title = OLD_TITLES[S.player.title];
+}
+function ensureIds(){
+  const lists = [S.workouts, S.bodyweight, S.sleep && S.sleep.log, S.code && S.code.sessions, S.code && S.code.skills, S.savings && S.savings.log, S.savings && S.savings.goals, S.journal, S.books, S.social && S.social.log];
+  lists.forEach(l => { if(Array.isArray(l)) l.forEach(x => { if(x && typeof x === "object" && !x.id) x.id = uid(); }); });
 }
 function checkTitles(){ renameTitles(); TITLES.forEach(x=>{ if(x.ok()) addTitle(x.t); }); }
 /* ---------- classes spéciales : un événement de la vraie vie transforme le personnage, sans retour possible ---------- */
@@ -1206,7 +1213,7 @@ const skillLvl = m => Math.min(5, Math.floor(m/120));
 
 /* ================= rendering ================= */
 function render(){
-  renameTitles();
+  renameTitles(); ensureIds();
   const keepFocus = (document.activeElement && document.activeElement.id === "jq") || (typeof winDict !== "undefined" && winDict);
   renderView();
   if(keepFocus){ const i = $("#jq"); if(i){ i.focus(); const n = i.value.length; try{ i.setSelectionRange(n, n); }catch(e){} } }
@@ -1349,7 +1356,7 @@ function vCorps(){
   const unit = chartEx && S.workouts.find(w=>w.ex===chartEx && w.kg>0) ? "kg" : "reps";
   const byDay = {}; S.workouts.forEach(w=>{ (byDay[w.d] = byDay[w.d]||[]).push(w); });
   const days = Object.keys(byDay).sort().reverse().slice(0,6);
-  const hist = days.map(d=>`<div class="row"><div class="grow"><div class="lbl">${fmtDate(d)}</div><div class="sub">${byDay[d].map(w=>`${esc(w.ex)} ${w.s}×${w.r}${w.kg?` @ ${w.kg} kg`:""}`).join(" · ")}</div></div></div>`).join("") || `<div class="empty">Aucune séance. Note ta première ci-dessus.</div>`;
+  const hist = days.map(d=>`<div class="row"><div class="grow"><div class="lbl">${fmtDate(d)}</div>${byDay[d].map(w=>`<div class="sub eline"><span>${esc(w.ex)} ${w.s}×${w.r}${w.kg?` @ ${w.kg} kg`:""}</span><button class="ed" type="button" data-act="edit" data-kind="workout" data-id="${w.id}" aria-label="Modifier">✎</button></div>`).join("")}</div></div>`).join("") || `<div class="empty">Aucune séance. Note ta première ci-dessus.</div>`;
   const prl = Object.entries(pr).map(([e,w])=>`<div class="row"><div class="grow"><div class="lbl">${esc(e)}</div><div class="sub">${fmtDate(w.d)}</div></div><span class="tag ok">${w.kg>0?w.kg+" kg":w.r+" reps"}</span></div>`).join("") || `<div class="empty">Tes records apparaîtront ici.</div>`;
   const bw = S.bodyweight.slice(-1)[0];
   return `<div class="grid">
@@ -1361,7 +1368,7 @@ function vCorps(){
       <button class="btn">Valider</button></form>
       <p style="margin:0;font-size:12px;color:var(--mute)">Charge à 0 = poids du corps ou cardio : le record se compte alors en répétitions ou en minutes.</p>`, "", "c7")}
     ${win("Poids de corps", bw?`${bw.kg} kg`:"", `<form class="f" data-form="bw"><div class="fld"><label for="bwk">Pesée du jour (kg)</label><input id="bwk" name="kg" type="number" step="0.1" min="30" required></div><button class="btn">Noter</button></form>
-      ${S.bodyweight.length?`<div class="sub" style="font-size:13px;color:var(--mute)">${S.bodyweight.slice(-4).map(b=>`${fmtDate(b.d)} : ${b.kg} kg`).join(" · ")}</div>`:""}`, "", "c5")}
+      ${S.bodyweight.length?`<div class="list">${S.bodyweight.slice(-4).reverse().map(b=>`<div class="sub eline"><span>${fmtDate(b.d)} : ${b.kg} kg</span><button class="ed" type="button" data-act="edit" data-kind="bw" data-id="${b.id}" aria-label="Modifier">✎</button></div>`).join("")}</div>`:""}`, "", "c5")}
     ${win("Progression", chartEx?esc(chartEx):"", `${exs.length?`<div class="fld" style="max-width:260px"><label for="chex">Exercice</label><select id="chex" data-act="chex">${exs.map(e=>`<option ${e===chartEx?"selected":""}>${esc(e)}</option>`).join("")}</select></div>`:""}${spark(pts,520,150,unit)}`, "", "c7")}
     ${win("Records personnels", `${Object.keys(pr).length}`, `<div class="list">${prl}</div>`, "", "c5")}
     ${win("Historique", "6 dernières séances", `<div class="list">${hist}</div>`, "", "c12")}
@@ -1408,6 +1415,7 @@ function vVitalite(){
         <div class="fld"><label for="sq">Qualité</label><select id="sq" name="q"><option value="1">1 · horrible</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5 · parfaite</option></select></div>
         <button class="btn">Noter la nuit</button></form>
       ${sleepChart()}
+      ${S.sleep.log.length ? `<details class="vset"><summary>Corriger une nuit</summary><div class="list">${S.sleep.log.slice(-7).reverse().map(x=>`<div class="sub eline"><span>${fmtDate(x.d)} : ${esc(x.c)} → ${esc(x.l)} · qualité ${x.q}/5</span><button class="ed" type="button" data-act="edit" data-kind="sleep" data-id="${x.id}" aria-label="Modifier">✎</button></div>`).join("")}</div></details>` : ""}
       <form class="f" data-form="sleepcfg"><div class="fld"><label for="stg">Objectif (h)</label><input id="stg" name="t" type="number" step="0.25" min="5" max="10" value="${S.sleep.target}"></div>
         <div class="fld"><label for="sbt">Coucher cible</label><input id="sbt" name="b" type="time" value="${S.sleep.bedtime}"></div><button class="btn ghost">Régler</button></form>`, "", keys.length ? "c6" : "c12") : ""}
     ${DAILY.length ? win(mod("repas") && mod("hygiene") ? "Hygiène & repas" : mod("repas") ? "Repas" : "Hygiène", meals ? "rappels " + meals : "", `<div class="list">${dailyRows()}</div>`, "", "c12") : ""}
@@ -1415,16 +1423,16 @@ function vVitalite(){
 }
 
 function vEsprit(){
-  const sk = S.code.skills.map(s=>{ const lv = skillLvl(s.m); return `<div class="row"><div class="grow"><div class="lbl">${esc(s.n)}</div><div class="sub">${Math.round(s.m/60*10)/10} h pratiquées${lv<5?` · ${120-(s.m%120)} min avant le niveau ${lv+1}`:" · maîtrisé"}</div></div><div class="pips">${[0,1,2,3,4].map(i=>`<i class="${i<lv?"on":""}"></i>`).join("")}</div></div>`; }).join("") || `<div class="empty">Ajoute ta première compétence ci-dessous.</div>`;
-  const ses = S.code.sessions.slice(0,4).map(s=>`<div class="row"><div class="grow"><div class="lbl">${esc(s.s)} · ${s.min} min</div><div class="sub">${fmtDate(s.d)}${s.note?" · "+esc(s.note):""}</div></div></div>`).join("") || `<div class="empty">Aucune session notée.</div>`;
+  const sk = S.code.skills.map(s=>{ const lv = skillLvl(s.m); return `<div class="row"><div class="grow"><div class="lbl">${esc(s.n)}</div><div class="sub">${Math.round(s.m/60*10)/10} h pratiquées${lv<5?` · ${120-(s.m%120)} min avant le niveau ${lv+1}`:" · maîtrisé"}</div></div><div class="pips">${[0,1,2,3,4].map(i=>`<i class="${i<lv?"on":""}"></i>`).join("")}</div><button class="ed" type="button" data-act="edit" data-kind="skill" data-id="${s.id}" aria-label="Modifier">✎</button></div>`; }).join("") || `<div class="empty">Ajoute ta première compétence ci-dessous.</div>`;
+  const ses = S.code.sessions.slice(0,4).map(s=>`<div class="row"><div class="grow"><div class="lbl">${esc(s.s)} · ${s.min} min</div><div class="sub">${fmtDate(s.d)}${s.note?" · "+esc(s.note):""}</div></div><button class="ed" type="button" data-act="edit" data-kind="session" data-id="${s.id}" aria-label="Modifier">✎</button></div>`).join("") || `<div class="empty">Aucune session notée.</div>`;
   const bk = S.books.map(b=>{ const pct = b.p?Math.round(b.cur/b.p*100):0; const tagc = b.st==="fini"?"ok":b.st==="en cours"?"warn":"";
-    return `<div class="row" style="flex-direction:column;align-items:stretch"><div style="display:flex;gap:10px;align-items:center"><div class="grow"><div class="lbl">${esc(b.t)}</div><div class="sub">${esc(b.a)} · ${b.cur}/${b.p} p.${b.applied?` · ${b.applied} idée${b.applied>1?"s":""} appliquée${b.applied>1?"s":""}`:""}</div></div><span class="tag ${tagc}">${b.st}</span></div>
+    return `<div class="row" style="flex-direction:column;align-items:stretch"><div style="display:flex;gap:10px;align-items:center"><div class="grow"><div class="lbl">${esc(b.t)}</div><div class="sub">${esc(b.a)} · ${b.cur}/${b.p} p.${b.applied?` · ${b.applied} idée${b.applied>1?"s":""} appliquée${b.applied>1?"s":""}`:""}</div></div><span class="tag ${tagc}">${b.st}</span><button class="ed" type="button" data-act="edit" data-kind="book" data-id="${b.id}" aria-label="Modifier">✎</button></div>
       <div class="bar gold"><i style="width:${pct}%"></i></div>
       ${b.ideas.length?`<div class="sub" style="font-size:13px">💡 ${b.ideas.map(esc).join(" · ")}</div>`:""}
       <form class="f" data-form="book" data-id="${b.id}"><div class="fld"><label for="bp-${b.id}">Page</label><input id="bp-${b.id}" name="cur" type="number" min="0" max="${b.p}" value="${b.cur}"></div>
         <div class="fld w2"><label for="bi-${b.id}">Idée clé (optionnel)</label><input id="bi-${b.id}" name="idea" placeholder="ce que tu retiens"></div><button class="btn ghost">Mettre à jour</button>
         <button class="btn" type="button" data-act="applied" data-id="${b.id}" title="Tu as mis une idée en pratique">J'ai appliqué</button></form></div>`; }).join("") || `<div class="empty">Ajoute ton premier livre.</div>`;
-  const jr = S.journal.slice(0,6).map(j=>`<div class="row"><span class="tag ${j.t==="réussite"?"ok":j.t==="échec"?"bad":"warn"}">${j.t}</span><div class="grow"><div class="lbl" style="font-size:14px">${esc(j.x)}</div><div class="sub">${fmtDate(j.d)} · ${esc(j.dom)}</div></div></div>`).join("") || `<div class="empty">Ton journal est vide.</div>`;
+  const jr = S.journal.slice(0,6).map(j=>`<div class="row"><span class="tag ${j.t==="réussite"?"ok":j.t==="échec"?"bad":"warn"}">${j.t}</span><div class="grow"><div class="lbl" style="font-size:14px">${esc(j.x)}</div><div class="sub">${fmtDate(j.d)} · ${esc(j.dom)}</div></div><button class="ed" type="button" data-act="edit" data-kind="journal" data-id="${j.id}" aria-label="Modifier">✎</button></div>`).join("") || `<div class="empty">Ton journal est vide.</div>`;
   const cnt = t => S.journal.filter(j=>j.t===t).length;
   return `<div class="grid">
     ${mod("apprentissage") ? win(`Arbre de compétences · ${esc(learnName())}`, "1 niveau = 2 h de pratique", `<div class="list">${sk}</div>
@@ -1447,8 +1455,8 @@ function vEsprit(){
 function vFortune(){
   const gl = S.savings.goals.map(g=>{ const pct = Math.min(100, g.cur/g.target*100); const paliers=[25,50,75,100].map(p=>`<span class="tag ${pct>=p?"ok":""}">${p}%</span>`).join(" ");
     return `<div class="row" style="flex-direction:column;align-items:stretch;gap:8px"><div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><div class="grow"><div class="lbl">${esc(g.n)}</div><div class="sub">${g.auto?"alimenté automatiquement par la baisse de tes consommations":g.by?"objectif le "+fmtDate(g.by):""}</div></div>
-      <div class="num" style="font-size:24px">${eur(g.cur)}<small> / ${eur(g.target)}</small></div></div><div class="bar gold"><i style="width:${pct}%"></i></div><div class="btns">${paliers}</div></div>`; }).join("") || `<div class="empty">Crée ton premier objectif ci-dessous.</div>`;
-  const lg = S.savings.log.slice().reverse().slice(0,6).map(l=>`<div class="row"><div class="grow"><div class="lbl">${esc(l.g)}</div><div class="sub">${fmtDate(l.d)}</div></div><span class="tag ok">+${eur(l.a)}</span></div>`).join("") || `<div class="empty">Aucun versement noté.</div>`;
+      <div class="num" style="font-size:24px">${eur(g.cur)}<small> / ${eur(g.target)}</small></div><button class="ed" type="button" data-act="edit" data-kind="goal" data-id="${g.id}" aria-label="Modifier">✎</button></div><div class="bar gold"><i style="width:${pct}%"></i></div><div class="btns">${paliers}</div></div>`; }).join("") || `<div class="empty">Crée ton premier objectif ci-dessous.</div>`;
+  const lg = S.savings.log.slice().reverse().slice(0,6).map(l=>`<div class="row"><div class="grow"><div class="lbl">${esc(l.g)}</div><div class="sub">${fmtDate(l.d)}</div></div><span class="tag ok">+${eur(l.a)}</span><button class="ed" type="button" data-act="edit" data-kind="deposit" data-id="${l.id}" aria-label="Modifier">✎</button></div>`).join("") || `<div class="empty">Aucun versement noté.</div>`;
   const total = S.savings.goals.reduce((a,g)=>a+g.cur,0);
   const manual = S.savings.goals.filter(g=>!g.auto);
   return `<div class="grid">
@@ -1470,7 +1478,7 @@ function vSocial(){
   const theme = (SOCIAL_SETS[S.cfg.social && S.cfg.social.theme] || SOCIAL_SETS.confiance).n;
   const qs = SOCIAL.map(q=>{ const qi = RANKS.indexOf(q.r); const locked = qi>rIdx; const n = S.social.log.filter(l=>l.q===q.q && l.res!=="pas osé").length;
     return `<div class="row ${locked?"done":""}" style="${locked?"opacity:.45":""}"><span class="tag">${q.r}</span><div class="grow"><div class="lbl" style="text-decoration:none">${esc(q.q)}</div><div class="sub">${locked?"débloquée au rang "+q.r:n?`osé ${n} fois`:"jamais tenté"}${q.q===S.social.weekly?" · quête de la semaine":""}</div></div><span class="xp">+${q.xp} CHA</span></div>`; }).join("");
-  const lg = S.social.log.slice().reverse().slice(0,6).map(l=>`<div class="row"><span class="tag ${l.res==="réussi"?"ok":l.res==="refus"?"warn":"bad"}">${l.res}</span><div class="grow"><div class="lbl" style="font-size:14px">${esc(l.q)}</div><div class="sub">${fmtDate(l.d)}${l.note?" · "+esc(l.note):""}</div></div></div>`).join("") || `<div class="empty">Aucune interaction notée.</div>`;
+  const lg = S.social.log.slice().reverse().slice(0,6).map(l=>`<div class="row"><span class="tag ${l.res==="réussi"?"ok":l.res==="refus"?"warn":"bad"}">${l.res}</span><div class="grow"><div class="lbl" style="font-size:14px">${esc(l.q)}</div><div class="sub">${fmtDate(l.d)}${l.note?" · "+esc(l.note):""}</div></div><button class="ed" type="button" data-act="edit" data-kind="social" data-id="${l.id}" aria-label="Modifier">✎</button></div>`).join("") || `<div class="empty">Aucune interaction notée.</div>`;
   const avail = SOCIAL.filter(q=>RANKS.indexOf(q.r)<=rIdx);
   return `<div class="grid">
     ${win("Rang social", `${esc(theme)} · rang ${curR}`, `<div class="two"><div><div class="label">Tentatives</div><div class="num">${tried}</div></div><div><div class="label">Réussites</div><div class="num">${succ}<small>${tried?` · ${Math.round(succ/tried*100)}%`:""}</small></div></div></div>
@@ -1826,6 +1834,90 @@ function nativeReminders(){
 
 /* ================= pseudo du joueur ================= */
 var pseudoOpen = false, pseudoFirst = false;
+/* ================= modifier ou supprimer une entrée ================= */
+const optList = (opts, cur) => opts.map(o => `<option ${o === cur ? "selected" : ""}>${esc(o)}</option>`).join("");
+const EDIT = {
+  workout:{t:"Exercice", list:()=>S.workouts, fields:w=>[["ex","Exercice","text",w.ex],["s","Séries","int",w.s,1],["r","Reps / min","int",w.r,1],["kg","Charge (kg)","num",w.kg,0,0.5],["d","Date","date",w.d]],
+    save:(w,v)=>{ if(!v.ex) throw new Error("Nom de l'exercice manquant."); Object.assign(w, {ex:v.ex, s:v.s, r:v.r, kg:v.kg, d:v.d}); }},
+  bw:{t:"Pesée", list:()=>S.bodyweight, fields:b=>[["kg","Poids (kg)","num",b.kg,30,0.1],["d","Date","date",b.d]],
+    save:(b,v)=>{ if(!(v.kg>30 && v.kg<300)) throw new Error("Poids invalide."); b.kg = v.kg; b.d = v.d; S.bodyweight.sort((a,c)=>a.d<c.d?-1:a.d>c.d?1:0); }},
+  sleep:{t:"Nuit", list:()=>S.sleep.log, fields:x=>[["c","Coucher","time",x.c],["l","Lever","time",x.l],["q","Qualité (1 à 5)","int",x.q,1],["d","Nuit du","date",x.d]],
+    save:(x,v)=>{ if(!v.c || !v.l) throw new Error("Heures manquantes."); Object.assign(x, {c:v.c, l:v.l, q:Math.min(5, Math.max(1, v.q)), d:v.d});
+      S.sleep.log = S.sleep.log.filter(o => o === x || o.d !== x.d).sort((a,c)=>a.d<c.d?-1:a.d>c.d?1:0); }},
+  session:{t:"Session d'apprentissage", list:()=>S.code.sessions, fields:s=>[["s","Compétence","select",s.s,S.code.skills.map(k=>k.n)],["min","Durée (min)","int",s.min,1],["note","Ce que j'ai compris","text",s.note||""],["d","Date","date",s.d]],
+    save:(s,v)=>{ const old = S.code.skills.find(k=>k.n===s.s), nw = S.code.skills.find(k=>k.n===v.s) || old;
+      if(old) old.m = Math.max(0, old.m - s.min); if(nw) nw.m += v.min; Object.assign(s, {s:nw ? nw.n : v.s, min:v.min, note:v.note, d:v.d}); },
+    del:s=>{ const k = S.code.skills.find(x=>x.n===s.s); if(k) k.m = Math.max(0, k.m - s.min); }},
+  skill:{t:"Compétence", list:()=>S.code.skills, fields:k=>[["n","Nom","text",k.n],["h","Heures pratiquées","num",Math.round(k.m/6)/10,0,0.1]],
+    save:(k,v)=>{ if(!v.n) throw new Error("Nom manquant."); if(S.code.skills.some(x=>x!==k && norm(x.n)===norm(v.n))) throw new Error("Cette compétence existe déjà.");
+      S.code.sessions.forEach(s=>{ if(s.s===k.n) s.s = v.n; }); k.n = v.n; k.m = Math.round(v.h*60); },
+    delNote:"Les sessions déjà notées restent dans l'historique."},
+  journal:{t:"Entrée du journal", list:()=>S.journal, fields:j=>[["t","Type","select",j.t,["réussite","échec","doute"]],["dom","Domaine","select",j.dom,[...new Set(["Sport","Apprentissage","Social","Argent","Hygiène de vie","Autre",j.dom])]],["x","Ce qui s'est passé","area",j.x],["d","Date","date",j.d]],
+    save:(j,v)=>{ if(!v.x) throw new Error("Le texte est vide."); Object.assign(j, {t:v.t, dom:v.dom, x:v.x, d:v.d}); }},
+  book:{t:"Livre", list:()=>S.books, fields:b=>[["t","Titre","text",b.t],["a","Auteur","text",b.a||""],["p","Pages","int",b.p,1],["cur","Page actuelle","int",b.cur,0],["st","Statut","select",b.st,["à lire","en cours","fini"]],["ideas","Idées clés (une par ligne)","area",(b.ideas||[]).join("\n")]],
+    save:(b,v)=>{ if(!v.t) throw new Error("Titre manquant."); Object.assign(b, {t:v.t, a:v.a, p:v.p, cur:Math.min(v.p, v.cur), st:v.st, ideas:v.ideas.split("\n").map(x=>x.trim()).filter(Boolean)}); }},
+  goal:{t:"Objectif d'épargne", list:()=>S.savings.goals, fields:g=>g.auto ? [["target","Montant visé (€)","num",g.target,1,1]]
+      : [["n","Nom","text",g.n],["target","Montant visé (€)","num",g.target,1,1],["cur","Déjà mis de côté (€)","num",g.cur,0,0.01],["by","Pour le","date",g.by||"",null,null,true]],
+    save:(g,v)=>{ if(!(v.target>0)) throw new Error("Montant invalide."); if(g.auto){ g.target = v.target; return; } if(!v.n) throw new Error("Nom manquant.");
+      S.savings.log.forEach(l=>{ if(l.g===g.n) l.g = v.n; }); Object.assign(g, {n:v.n, target:v.target, cur:+v.cur.toFixed(2), by:v.by}); },
+    delNote:"Les versements déjà notés restent dans l'historique."},
+  deposit:{t:"Versement", list:()=>S.savings.log, fields:l=>[["a","Montant (€)","num",l.a,0.01,0.01],["d","Date","date",l.d]], info:l=>`Objectif : ${l.g}`,
+    save:(l,v)=>{ if(!(v.a>0)) throw new Error("Montant invalide."); const g = S.savings.goals.find(x=>x.n===l.g); if(g) g.cur = Math.max(0, +(g.cur + v.a - l.a).toFixed(2)); l.a = v.a; l.d = v.d; },
+    del:l=>{ const g = S.savings.goals.find(x=>x.n===l.g); if(g) g.cur = Math.max(0, +(g.cur - l.a).toFixed(2)); }},
+  social:{t:"Interaction", list:()=>S.social.log, fields:l=>[["q","Quête","select",l.q,[...new Set([...SOCIAL.map(x=>x.q), l.q])]],["res","Résultat","select",l.res,["réussi","refus","pas osé"]],["note","Contexte et ressenti","text",l.note||""],["d","Date","date",l.d]],
+    save:(l,v)=>{ Object.assign(l, {q:v.q, res:v.res, note:v.note, d:v.d}); }}
+};
+var editOpen = null;
+function openEdit(kind, id){
+  const E = EDIT[kind]; if(!E) return;
+  const it = E.list().find(x=>x && x.id===id); if(!it){ toast("Orion AI","Cette entrée n'existe plus.","red"); return; }
+  editOpen = {kind, id};
+  const field = ([k, label, type, val, min, step, optional]) => {
+    const idf = "ed-" + k, v = val == null ? "" : val;
+    const input = type === "select" ? `<select id="${idf}" name="${k}">${optList(min, v)}</select>`
+      : type === "area" ? `<textarea id="${idf}" name="${k}">${esc(v)}</textarea>`
+      : type === "num" ? `<input id="${idf}" name="${k}" type="text" inputmode="decimal" autocomplete="off" value="${esc(String(v).replace(".", ","))}">`
+      : `<input id="${idf}" name="${k}" type="${type === "int" ? "number" : type}" value="${esc(String(v))}"${type === "int" ? ` step="1" inputmode="numeric"` : ""}${min != null && type !== "select" ? ` min="${min}"` : ""}>`;
+    return `<div class="fld${type === "area" || type === "text" ? " w2" : ""}"${type === "area" ? ` style="flex-basis:100%"` : ""}><label for="${idf}">${esc(label)}</label>${input}</div>`;
+  };
+  $("#overlay").innerHTML = `<div class="lvlup" role="dialog" aria-modal="true" aria-labelledby="edT">
+    <form class="box pbox wbox" data-form="edit" novalidate>
+      <div class="label" style="color:var(--glow)">[ Orion AI ] · Modifier</div>
+      <h2 id="edT">${esc(E.t)}</h2>
+      ${E.info ? `<p>${esc(E.info(it))}</p>` : ""}
+      <div class="f">${E.fields(it).map(field).join("")}</div>
+      <p style="font-size:12px">L'XP déjà gagnée ne change pas.${E.delNote ? " " + E.delNote : ""}</p>
+      <div class="perr" id="edErr" aria-live="polite"></div>
+      <div class="btns"><button class="btn big">Enregistrer</button><button class="btn ghost big" type="button" data-act="edit-close">Annuler</button><button class="btn red big" type="button" data-act="edit-del" id="edDel">Supprimer</button></div>
+    </form></div>`;
+}
+function closeEdit(){ editOpen = null; $("#overlay").innerHTML = ""; }
+function saveEdit(f){
+  const E = editOpen && EDIT[editOpen.kind], it = E && E.list().find(x=>x && x.id===editOpen.id);
+  const er = $("#edErr");
+  if(!it){ closeEdit(); return; }
+  try{
+    const v = {};
+    E.fields(it).forEach(([k, , type]) => {
+      const raw = String((f.elements[k] || {}).value ?? "").trim();
+      if(type === "int"){ v[k] = Math.round(+raw); if(!isFinite(v[k]) || raw === "") throw new Error("Nombre attendu."); }
+      else if(type === "num"){ v[k] = +raw.replace(/\s/g, "").replace(",", "."); if(!isFinite(v[k]) || raw === "") throw new Error("Nombre attendu (par exemple 62,5)."); }
+      else if(type === "date" && raw && !/^\d{4}-\d{2}-\d{2}$/.test(raw)) throw new Error("Date invalide.");
+      else v[k] = raw;
+      if(type === "date") v[k] = raw;
+    });
+    E.fields(it).forEach(([k, , type, , min]) => { if((type === "int" || type === "num") && min != null && v[k] < min) throw new Error("Valeur trop petite."); });
+    E.fields(it).forEach(([k, , type, , , , optional]) => { if(type === "date" && !v[k] && !optional) throw new Error("Date manquante."); });
+    E.save(it, v);
+  }catch(e){ if(er) er.textContent = e.message; return; }
+  closeEdit(); save(); render(); toast("Orion AI", "Modification enregistrée.");
+}
+function deleteEdit(){
+  const E = editOpen && EDIT[editOpen.kind]; if(!E) return;
+  const l = E.list(), i = l.findIndex(x=>x && x.id===editOpen.id);
+  if(i >= 0){ if(E.del) E.del(l[i]); l.splice(i, 1); }
+  closeEdit(); save(); render(); toast("Orion AI", "Entrée supprimée.");
+}
 function openPseudo(first){
   // Récupération d'un profil : on demande d'abord la connexion au compte, le pseudo viendra avec les données.
   let fetching = false; try{ fetching = first && NATIVE && localStorage.getItem("systeme-ouvrir-connexion") === "1"; if(fetching) localStorage.removeItem("systeme-ouvrir-connexion"); }catch(e){}
@@ -1896,6 +1988,9 @@ document.addEventListener("click", e=>{
   if(act==="tab"){ tab = b.dataset.k; try{ localStorage.setItem(KEY+"-tab",tab); }catch(err){} render(); window.scrollTo({top:0}); return; }
   if(act==="close-lvl"){ if(e.target===b || b.tagName==="BUTTON") $("#overlay").innerHTML=""; return; }
   if(act==="pseudo"){ openPseudo(false); return; }
+  if(act==="edit"){ openEdit(b.dataset.kind, b.dataset.id); return; }
+  if(act==="edit-close"){ closeEdit(); return; }
+  if(act==="edit-del"){ arm("edDel", "Confirmer ?", deleteEdit); return; }
   if(act==="settings"){ openSettings(); return; }
   if(act==="prof-save"){ if(stashCurrent()){ toast("Profils", `Profil « ${pn()} » enregistré sur cet appareil.`, "gold"); openSettings(); } return; }
   if(act==="prof-new"){ newProfile(); return; }
@@ -2561,6 +2656,7 @@ document.addEventListener("submit", e=>{
   const f = e.target.closest("form[data-form]"); if(!f) return; e.preventDefault();
   const v = Object.fromEntries(new FormData(f).entries()), k = f.dataset.form;
   if(k==="pseudo"){ savePseudo(v.pseudo); return; }
+  if(k==="edit"){ saveEdit(f); return; }
   if(k==="awaken"){ awaken(f.dataset.k, v); return; }
   if(k==="wizard"){ wizNext(f); return; }
   if(k==="apikey"){ saveApiKey(f.dataset.k, v.k); return; }
@@ -2695,7 +2791,7 @@ function webLine(){
 }
 function calLine(){
   return calOK()
-    ? "- Agenda Google : pour consulter les rendez-vous, utilise agenda_lire. Pour en ajouter un, utilise agenda_ajouter seulement quand le joueur le demande, avec des heures locales au format AAAA-MM-JJTHH:MM:SS sans fuseau, calculées à partir de la date du jour ; sans heure de fin, compte 1 h. Le joueur confirme dans l'application avant l'ajout. Ne supprime ni ne modifie jamais un événement."
+    ? "- Agenda Google : pour consulter les rendez-vous, utilise agenda_lire. Pour en modifier ou en supprimer un, lis d'abord l'agenda puis utilise agenda_modifier ou agenda_supprimer avec son id, seulement quand le joueur le demande. Pour en ajouter un, utilise agenda_ajouter seulement quand le joueur le demande, avec des heures locales au format AAAA-MM-JJTHH:MM:SS sans fuseau, calculées à partir de la date du jour ; sans heure de fin, compte 1 h. Le joueur confirme dans l'application avant l'ajout. Ne supprime ni ne modifie jamais un événement."
     : "- Agenda Google : tu ne peux pas lire l'agenda ici. Quand le joueur demande d'ajouter un rendez-vous, utilise agenda_lien avec des heures locales au format AAAA-MM-JJTHH:MM:SS calculées à partir de la date du jour (1 h par défaut), puis dis-lui de toucher le bouton et d'enregistrer.";
 }
 /* Recherche simplifiée : Orion répond avec ce qu'il sait, plus des boutons de recherche. */
@@ -2738,7 +2834,12 @@ function calErrMsg(e){
   return "Google Agenda n'a pas répondu.";
 }
 function calList(res){ const p = res && res.events ? res : (res && res.payload) || res; return Array.isArray(p && p.events) ? p.events : []; }
-function calSimplify(ev){ const s = ev.start || {}, e = ev.end || {}; return {titre: ev.summary || "(sans titre)", debut: s.dateTime || s.date || "", fin: e.dateTime || e.date || "", journee: !!s.date && !s.dateTime, lieu: ev.location || ""}; }
+// Derniers rendez-vous lus (pour montrer ce qui va changer avant une modification ou une suppression).
+var calKnown = {};
+function calSimplify(ev){ const s = ev.start || {}, e = ev.end || {};
+  const x = {titre: ev.summary || "(sans titre)", debut: s.dateTime || s.date || "", fin: e.dateTime || e.date || "", journee: !!s.date && !s.dateTime, lieu: ev.location || ""};
+  if(ev.id != null){ x.id = String(ev.id); if(ev.editable === false || ev.recurring) x.modifiable = false; calKnown[x.id] = x; }
+  return x; }
 function calRange(days){ const b = new Date(); b.setDate(b.getDate() + days); return {startTime:`${today()}T00:00:00`, endTime:`${dstr(b)}T23:59:59`}; }
 function calWatch(){
   if(!MCP || calUnwatch) return;
@@ -2785,30 +2886,34 @@ function agendaWin(){
   } else {
     body = `${calErr ? `<p class="warnp">${esc(calErr)}</p>` : ""}<div class="btns"><button class="btn" type="button" data-act="cal-connect" ${calLoading ? "disabled" : ""}>${calLoading ? "Connexion…" : "Afficher mon agenda"}</button></div>`;
   }
-  return win("Agenda", NATIVE && !window.SystemeApp.desktop ? "agenda du téléphone · 3 jours" : "Google Agenda · 3 jours", body + `<p style="margin:0;font-size:12px;color:var(--mute)">Pour ajouter un rendez-vous, demande-le à Orion, par exemple : « ajoute dentiste jeudi à 14h ».</p>`, "", "c12");
+  return win("Agenda", NATIVE && !window.SystemeApp.desktop ? "agenda du téléphone · 3 jours" : "Google Agenda · 3 jours", body + `<p style="margin:0;font-size:12px;color:var(--mute)">Demande à Orion d'ajouter, de déplacer ou de supprimer un rendez-vous, par exemple : « ajoute dentiste jeudi à 14h » ou « décale mon rendez-vous de demain à 16h ».</p>`, "", "c12");
 }
-function askCalConfirm(ev, signal){
+function askCalConfirm(ev, signal, kind, before){
   return new Promise(res=>{
     let t = null;
     const done = v => { if(!calPending || calPending.ev !== ev) return; calPending = null; clearTimeout(t); render(); res(v); };
     t = setTimeout(()=>done(false), 120000);
-    calPending = {ev, done};
+    calPending = {ev, done, kind:kind || "add", before};
     if(signal) signal.addEventListener("abort", ()=>done(false));
     tab = "statut"; render();
-    speakJ(`Je l'ajoute à ton agenda ? Confirme dans l'application.`);
+    speakJ(kind === "del" ? `Je le supprime de ton agenda ? Confirme dans l'application.` : kind === "edit" ? `Je modifie ce rendez-vous ? Confirme dans l'application.` : `Je l'ajoute à ton agenda ? Confirme dans l'application.`);
   });
 }
 function calConfirmCard(){
   if(!calPending) return "";
-  const ev = calPending.ev;
-  return `<div class="row" style="flex-direction:column;align-items:stretch;gap:8px;border-color:var(--gold)">
-    <div class="label" style="color:var(--gold)">Ajouter à Google Agenda ?</div>
-    <div class="lbl">${esc(ev.titre)}</div>
-    <div class="sub">${esc(fmtRange(ev))}${ev.lieu ? " · " + esc(ev.lieu) : ""}${ev.notes ? "<br>" + esc(ev.notes) : ""}</div>
-    <div class="btns"><button class="btn" type="button" data-act="cal-ok">Ajouter</button><button class="btn ghost" type="button" data-act="cal-no">Annuler</button></div></div>`;
+  const ev = calPending.ev, k = calPending.kind, b = calPending.before;
+  const show = x => `<div class="lbl">${esc(x.titre)}</div><div class="sub">${x.debut ? esc(fmtRange(x)) : ""}${x.lieu ? " · " + esc(x.lieu) : ""}${x.notes ? "<br>" + esc(x.notes) : ""}</div>`;
+  const head = k === "del" ? "Supprimer ce rendez-vous de Google Agenda ?" : k === "edit" ? "Modifier ce rendez-vous dans Google Agenda ?" : "Ajouter à Google Agenda ?";
+  const body = k === "del" ? show(b || ev)
+    : k === "edit" ? (b ? `<div class="sub">Avant :</div>${show(b)}<div class="sub">Après :</div>` : "") + show(ev)
+    : show(ev);
+  return `<div class="row" style="flex-direction:column;align-items:stretch;gap:8px;border-color:${k === "del" ? "var(--red)" : "var(--gold)"}">
+    <div class="label" style="color:${k === "del" ? "var(--red)" : "var(--gold)"}">${head}</div>
+    ${body}
+    <div class="btns"><button class="btn${k === "del" ? " red" : ""}" type="button" data-act="cal-ok">${k === "del" ? "Supprimer" : k === "edit" ? "Modifier" : "Ajouter"}</button><button class="btn ghost" type="button" data-act="cal-no">Annuler</button></div></div>`;
 }
 const CAL_TOOLS = [
-  {name:"agenda_lire", description:"Lit les rendez-vous du joueur dans Google Agenda entre deux dates. Renvoie une liste {titre, debut, fin, journee, lieu}.",
+  {name:"agenda_lire", description:"Lit les rendez-vous du joueur dans Google Agenda entre deux dates. Renvoie une liste {id, titre, debut, fin, journee, lieu} ; modifiable:false signale un rendez-vous qu'on ne peut pas changer (agenda en lecture seule ou rendez-vous répétitif).",
    inputSchema:{type:"object",properties:{debut:{type:"string",description:"AAAA-MM-JJTHH:MM:SS, heure locale sans fuseau"},fin:{type:"string",description:"AAAA-MM-JJTHH:MM:SS, heure locale sans fuseau"}},required:["debut","fin"]},
    execute: async i => {
      if(!MCP) throw new Error("Google Agenda n'est pas disponible dans cette vue.");
@@ -2841,8 +2946,55 @@ const CAL_TOOLS = [
      deskNotify(`Agenda : « ${ev.titre} » ajouté.`);
      if(MCP.invalidate) MCP.invalidate(CAL, "list_events").catch(()=>{});
      return `Rendez-vous « ${ev.titre} » ajouté dans Google Agenda.`;
-   }}
+   }},
+  {name:"agenda_modifier", description:"Modifie un rendez-vous existant, seulement quand le joueur le demande. Lis d'abord l'agenda avec agenda_lire pour avoir son id. Ne donne que les champs qui changent ; si l'heure change sans fin précisée, la durée est gardée. Le joueur confirme dans l'app avant.",
+   inputSchema:{type:"object",properties:{
+     id:{type:"string",description:"id renvoyé par agenda_lire"},
+     titre:{type:"string"}, debut:{type:"string",description:"AAAA-MM-JJTHH:MM:SS heure locale sans fuseau (AAAA-MM-JJ pour une journée entière)"},
+     fin:{type:"string",description:"même format"}, lieu:{type:"string"}, notes:{type:"string"}, journee_entiere:{type:"boolean"}},
+     required:["id"]},
+   execute: async (i, ctx) => calChange("edit", i, ctx)},
+  {name:"agenda_supprimer", description:"Supprime un rendez-vous existant, seulement quand le joueur le demande clairement. Lis d'abord l'agenda avec agenda_lire pour avoir son id. Le joueur confirme dans l'app avant.",
+   inputSchema:{type:"object",properties:{id:{type:"string",description:"id renvoyé par agenda_lire"}},required:["id"]},
+   execute: async (i, ctx) => calChange("del", i, ctx)}
 ];
+async function calChange(kind, i, ctx){
+  if(!MCP) throw new Error("Google Agenda n'est pas disponible dans cette vue.");
+  const id = String(i.id ?? "").trim(), before = calKnown[id];
+  if(!/^[A-Za-z0-9:._\/-]{1,200}$/.test(id)) throw new Error("Identifiant inconnu : lis d'abord l'agenda avec agenda_lire.");
+  if(before && before.modifiable === false) return "Ce rendez-vous ne peut pas être changé par l'app (agenda en lecture seule ou rendez-vous répétitif) : dis au joueur de le faire dans Google Agenda.";
+  const ch = {};
+  ["titre","debut","fin","lieu","notes"].forEach(k => { if(i[k] != null && String(i[k]).trim() !== "") ch[k] = String(i[k]).trim(); });
+  if(i.journee_entiere != null) ch.journee = !!i.journee_entiere;
+  if(kind === "edit" && !Object.keys(ch).length) throw new Error("Rien à modifier : précise ce qui change.");
+  const after = Object.assign({}, before || {titre:"Rendez-vous n° " + id}, ch);
+  // Nouvelle heure sans fin précisée : la durée d'origine est gardée (affichée ici, appliquée par le téléphone).
+  if(ch.debut && !ch.fin && before){
+    const dur = new Date(before.fin) - new Date(before.debut), start = new Date(ch.debut);
+    if(dur > 0 && !isNaN(start) && !after.journee){ const e = new Date(start.getTime() + dur), p = n => String(n).padStart(2, "0"); after.fin = `${e.getFullYear()}-${p(e.getMonth()+1)}-${p(e.getDate())}T${p(e.getHours())}:${p(e.getMinutes())}:00`; }
+    else after.fin = "";
+  }
+  setStatus("En attente de ta confirmation…");
+  const ok = await askCalConfirm(after, ctx && ctx.signal, kind, before);
+  if(!ok) return "Le joueur n'a pas confirmé : rien n'a changé.";
+  setStatus(kind === "del" ? "Suppression dans Google Agenda…" : "Modification dans Google Agenda…");
+  const args = {eventId:id};
+  if(kind === "edit"){
+    if(ch.titre) args.summary = ch.titre;
+    if(ch.debut) args.startTime = ch.debut;
+    if(ch.fin) args.endTime = ch.fin;
+    if(ch.lieu) args.location = ch.lieu;
+    if(ch.notes) args.description = ch.notes;
+    if(ch.journee != null) args.allDay = ch.journee;
+  }
+  try{ await MCP.callTool(CAL, kind === "del" ? "delete_event" : "update_event", args); }
+  catch(e){ throw new Error(calErrMsg(e)); }
+  const name = (before && before.titre) || after.titre;
+  toast("Agenda", kind === "del" ? `Supprimé : ${name}` : `Modifié : ${after.titre}`, "gold");
+  if(kind === "del") delete calKnown[id];
+  if(MCP.invalidate) MCP.invalidate(CAL, "list_events").catch(()=>{});
+  return kind === "del" ? `Rendez-vous « ${name} » supprimé de Google Agenda.` : `Rendez-vous « ${after.titre} » modifié dans Google Agenda.`;
+}
 
 /* ================= synchro PC ↔ mobile (V2) =================
    Chaque champ de l'état est rangé en texte JSON dans 4 documents privés

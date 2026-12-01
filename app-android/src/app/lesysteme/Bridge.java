@@ -512,7 +512,8 @@ public class Bridge {
                 ContentUris.appendId(b, (long) startMs);
                 ContentUris.appendId(b, (long) endMs);
                 String[] cols = {CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN, CalendarContract.Instances.END,
-                        CalendarContract.Instances.ALL_DAY, CalendarContract.Instances.EVENT_LOCATION};
+                        CalendarContract.Instances.ALL_DAY, CalendarContract.Instances.EVENT_LOCATION, CalendarContract.Instances.EVENT_ID,
+                        CalendarContract.Instances.CALENDAR_ACCESS_LEVEL, CalendarContract.Instances.RRULE, CalendarContract.Instances.ORIGINAL_ID};
                 c = act.getContentResolver().query(b.build(), cols, CalendarContract.Instances.VISIBLE + "=1", null,
                         CalendarContract.Instances.BEGIN + " ASC");
                 while (c != null && c.moveToNext() && out.length() < 40) {
@@ -522,6 +523,9 @@ public class Bridge {
                     o.put("fin", c.getLong(2));
                     o.put("journee", c.getInt(3) == 1);
                     o.put("lieu", c.getString(4) == null ? "" : c.getString(4));
+                    o.put("id", String.valueOf(c.getLong(5)));
+                    o.put("modifiable", c.getInt(6) >= CalendarContract.Calendars.CAL_ACCESS_CONTRIBUTOR);
+                    o.put("repetitif", (c.getString(7) != null && !c.getString(7).isEmpty()) || !c.isNull(8));
                     out.put(o);
                 }
                 calReponse(id, true, out.toString());
@@ -565,6 +569,84 @@ public class Bridge {
                     act.getContentResolver().insert(CalendarContract.Reminders.CONTENT_URI, r);
                 }
                 calReponse(id, u != null, u != null ? "{}" : "L'agenda a refusé l'ajout.");
+            } catch (Exception ex) {
+                calReponse(id, false, String.valueOf(ex.getMessage()));
+            }
+        });
+    }
+
+    /**
+     * Vérifie qu'un rendez-vous peut être changé par l'app. Renvoie null si oui, sinon la raison.
+     * Les rendez-vous répétitifs sont exclus : un changement toucherait toute la série.
+     */
+    private String refusModif(long eventId, long[] ancien) {
+        String[] cols = {CalendarContract.Events.CALENDAR_ACCESS_LEVEL, CalendarContract.Events.RRULE, CalendarContract.Events.ORIGINAL_ID,
+                CalendarContract.Events.DTSTART, CalendarContract.Events.DTEND, CalendarContract.Events.ALL_DAY};
+        try (Cursor c = act.getContentResolver().query(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, eventId), cols, null, null, null)) {
+            if (c == null || !c.moveToFirst()) return "Rendez-vous introuvable : relis l'agenda pour avoir son identifiant.";
+            if (c.getInt(0) < CalendarContract.Calendars.CAL_ACCESS_CONTRIBUTOR) return "Ce rendez-vous est dans un agenda en lecture seule : il ne peut pas être modifié.";
+            if ((c.getString(1) != null && !c.getString(1).isEmpty()) || !c.isNull(2)) return "C'est un rendez-vous répétitif : modifie-le directement dans Google Agenda, pour choisir entre cette date et toute la série.";
+            if (ancien != null) { ancien[0] = c.getLong(3); ancien[1] = c.isNull(4) ? c.getLong(3) + 3600000L : c.getLong(4); ancien[2] = c.getInt(5); }
+            return null;
+        }
+    }
+
+    /** Modifie un rendez-vous existant (le joueur a confirmé dans la page). Seuls les champs présents changent. */
+    @JavascriptInterface
+    public void calUpdate(String id, String eventId, String json) {
+        if (!permis(Manifest.permission.WRITE_CALENDAR)) {
+            act.demanderPermission(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR);
+            calReponse(id, false, "permission");
+            return;
+        }
+        pool.execute(() -> {
+            try {
+                long ev = Long.parseLong(eventId);
+                long[] ancien = new long[3];
+                String refus = refusModif(ev, ancien);
+                if (refus != null) { calReponse(id, false, refus); return; }
+                JSONObject e = new JSONObject(json);
+                ContentValues v = new ContentValues();
+                if (e.has("titre")) v.put(CalendarContract.Events.TITLE, e.getString("titre"));
+                if (e.has("lieu")) v.put(CalendarContract.Events.EVENT_LOCATION, e.getString("lieu"));
+                if (e.has("notes")) v.put(CalendarContract.Events.DESCRIPTION, e.getString("notes"));
+                if (e.has("debut") || e.has("journee")) {
+                    boolean jour = e.has("journee") ? e.getBoolean("journee") : ancien[2] == 1;
+                    long debut = e.has("debut") ? (long) e.getDouble("debut") : ancien[0];
+                    // Sans nouvelle fin, la durée d'origine est gardée.
+                    long fin = e.has("fin") ? (long) e.getDouble("fin") : debut + Math.max(60000L, ancien[1] - ancien[0]);
+                    if (fin <= debut) fin = debut + (jour ? 86400000L : 3600000L);
+                    v.put(CalendarContract.Events.ALL_DAY, jour ? 1 : 0);
+                    v.put(CalendarContract.Events.DTSTART, debut);
+                    v.put(CalendarContract.Events.DTEND, fin);
+                    v.put(CalendarContract.Events.EVENT_TIMEZONE, jour ? "UTC" : TimeZone.getDefault().getID());
+                } else if (e.has("fin")) {
+                    v.put(CalendarContract.Events.DTEND, (long) e.getDouble("fin"));
+                }
+                if (v.size() == 0) { calReponse(id, false, "Rien à modifier."); return; }
+                int n = act.getContentResolver().update(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, ev), v, null, null);
+                calReponse(id, n > 0, n > 0 ? "{}" : "L'agenda a refusé la modification.");
+            } catch (Exception ex) {
+                calReponse(id, false, String.valueOf(ex.getMessage()));
+            }
+        });
+    }
+
+    /** Supprime un rendez-vous existant (le joueur a confirmé dans la page). */
+    @JavascriptInterface
+    public void calDelete(String id, String eventId) {
+        if (!permis(Manifest.permission.WRITE_CALENDAR)) {
+            act.demanderPermission(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR);
+            calReponse(id, false, "permission");
+            return;
+        }
+        pool.execute(() -> {
+            try {
+                long ev = Long.parseLong(eventId);
+                String refus = refusModif(ev, null);
+                if (refus != null) { calReponse(id, false, refus); return; }
+                int n = act.getContentResolver().delete(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, ev), null, null);
+                calReponse(id, n > 0, n > 0 ? "{}" : "L'agenda a refusé la suppression.");
             } catch (Exception ex) {
                 calReponse(id, false, String.valueOf(ex.getMessage()));
             }

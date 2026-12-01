@@ -1,0 +1,41 @@
+#!/bin/bash
+# Prépare l'appli iPhone sur le Mac : copie la page d'Orion AI dans www/, puis crée le projet Xcode.
+#   ./prepare.sh          version à publier, SANS serveur de synchro (App Store)
+#   ./prepare.sh --perso  avec le serveur de app-android/supabase/supabase.json (pour toi seulement)
+set -euo pipefail
+cd "$(dirname "$0")"
+racine=".."
+www="www"
+rm -rf "$www"
+mkdir -p "$www"
+
+config='window.SYSTEME_CONFIG = {};'
+if [ "${1:-}" = "--perso" ]; then
+  f="$racine/app-android/supabase/supabase.json"
+  [ -f "$f" ] || { echo "Fichier introuvable : $f"; exit 1; }
+  url=$(plutil -extract supabaseUrl raw -o - "$f")
+  cle=$(plutil -extract supabaseKey raw -o - "$f")
+  config="window.SYSTEME_CONFIG = {\"supabaseUrl\":\"$url\",\"supabaseKey\":\"$cle\"};"
+  echo "Synchro : $url (version personnelle : ne la publie pas)"
+else
+  echo "Synchro : aucun serveur par défaut (version à publier)"
+fi
+printf '%s' "$config" > "$www/config.js"
+cp "$racine/app-android/web/native.js" "$www/native.js"
+
+# Mêmes règles de sécurité (CSP) que sur Android et PC : la page ne contacte aucun serveur elle-même.
+csp="default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' file: data: blob:; media-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+{
+  printf '%s' "<!doctype html><html lang=\"fr\"><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"$csp\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\"><meta name=\"color-scheme\" content=\"dark\">"
+  printf '%s' '<script src="config.js"></script><script src="native.js"></script></head><body style="margin:0">'
+  cat "$racine/systeme.html"
+  printf '%s' '</body></html>'
+} > "$www/index.html"
+echo "Page prête : $www/index.html"
+
+if command -v xcodegen >/dev/null 2>&1; then
+  xcodegen generate
+  echo "Projet prêt : ouvre OrionAI.xcodeproj"
+else
+  echo "XcodeGen manquant : installe-le avec « brew install xcodegen », puis relance ce script."
+fi

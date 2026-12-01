@@ -13,7 +13,7 @@ Projet non officiel et gratuit, sans lien avec Anthropic, Google, OpenRouter, Gr
 ## Données enregistrées sur ton appareil
 Ton pseudo et ce que tu notes dans l'application : quêtes, sport et poids de corps, sommeil, consommations
 suivies (par exemple tabac ou alcool), apprentissage, lectures, journal, épargne, quêtes sociales, classes,
-avatar, conversations avec Orion et recherches. Tes clés API sont chiffrées sur le téléphone et sur le PC.
+avatar, conversations avec Orion et recherches. Tes clés API sont chiffrées sur le téléphone (Android ou iPhone) et sur le PC.
 
 ## Services facultatifs (seulement si tu les utilises)
 **Assistant IA.** Si tu ajoutes ta propre clé API, chaque demande est envoyée au fournisseur que tu as choisi
@@ -40,7 +40,7 @@ techniquement accéder à ces données. La connexion avec Google transmet ton ad
 vocales sont assurées par les services de ton téléphone (souvent Google), selon leur propre politique.
 L'application n'enregistre pas de fichier audio.
 
-**Agenda.** Avec ton autorisation, l'application lit les rendez-vous du téléphone et en ajoute après ta confirmation.
+**Agenda.** Avec ton autorisation, l'application lit les rendez-vous du téléphone, et en ajoute, modifie ou supprime seulement après ta confirmation.
 
 **Notifications.** Les rappels sont programmés sur ton appareil.
 

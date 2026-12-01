@@ -1,0 +1,30 @@
+# Projet Xcode d'Orion AI pour iPhone, généré par XcodeGen (voir LISEZMOI-IPHONE.md).
+name: OrionAI
+options:
+  bundleIdPrefix: app.lesysteme
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: fr
+settings:
+  base:
+    MARKETING_VERSION: "2.5"
+    CURRENT_PROJECT_VERSION: "7"
+    SWIFT_VERSION: "5.0"
+targets:
+  OrionAI:
+    type: application
+    platform: iOS
+    sources:
+      - path: Orion
+      - path: www
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: OrionAI
+        PRODUCT_BUNDLE_IDENTIFIER: app.lesysteme.ios
+        INFOPLIST_FILE: Orion/Info.plist
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO

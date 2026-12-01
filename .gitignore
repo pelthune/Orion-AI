@@ -28,3 +28,8 @@ app-android/outils/
 *.log
 Thumbs.db
 .DS_Store
+
+# Appli iPhone : fichiers générés sur le Mac
+app-ios/www/
+app-ios/*.xcodeproj/
+app-ios/build/

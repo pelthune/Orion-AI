@@ -51,7 +51,7 @@ Les données qui quittent l'appareil (IA ou synchro, à l'initiative de l'utilis
 - Public visé : 15 ans et plus (ne coche aucune tranche « enfants »).
 - Classification du contenu : réponds honnêtement ; mentionne le suivi du tabac et de l'alcool (pour les réduire).
 - Santé : l'app suit sommeil, sport et consommations ; remplis la déclaration « applications de santé » si elle est demandée.
-- Autorisations : micro (parler à l'assistant, à la demande), agenda (afficher et ajouter des rendez-vous après
+- Autorisations : micro (parler à l'assistant, à la demande), agenda (afficher, ajouter, modifier ou supprimer des rendez-vous après
   confirmation), notifications (rappels), internet.
 
 ## Étapes (à faire par toi)
