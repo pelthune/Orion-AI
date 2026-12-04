@@ -575,7 +575,7 @@ const AV = {
   eyes:{n:"Yeux", o:[["marron","Marron",0,"#5b3a1e"],["bleu","Bleu",0,"#3f77c4"],["vert","Vert",0,"#3d8a5a"],["lueur","Lueur azur",800,"#6fe3ff"],["braise","Lueur braise",1200,"#ff5a5a"]]},
   outfit:{n:"Tenue", o:[["tshirt","T-shirt",0],["sweat","Sweat à capuche",600],["costume","Costume",1500],["cape","Cape de voyage",2500],["armure","Armure",4000]]},
   acc:{n:"Accessoire", o:[["rien","Aucun",0],["lunettes","Lunettes",300],["casque","Casque audio",700],["bandeau","Bandeau",900],["couronne","Couronne",8000]]},
-  aura:{n:"Aura", o:[["rien","Aucune",0],["azur","Aura azur",1000],["violette","Aura violette",2000],["flammes","Flammes",4000],["doree","Aura dorée",6000]]}
+  aura:{n:"Aura", o:[["rien","Aucune",0],["azur","Aura azur",1000],["violette","Aura violette",2000],["flammes","Flammes",4000],["doree","Aura dorée",6000],["monarque","Aura du Monarque",-1]]}
 };
 const avKey = (cat, id) => cat + ":" + id;
 const avOpt = (cat, id) => AV[cat].o.find(o=>o[0] === id);
@@ -610,7 +610,7 @@ function avatarSVG(look, cls, label){
   const metal = d => `<path d="${d}" fill="url(#${u}m)" ${line}/>`;
 
   /* ---- fond et aura ---- */
-  const AURA = {azur:"#58b8ff", violette:"#a56bff", doree:"#ffc861", flammes:"#ff7a2f"};
+  const AURA = {azur:"#58b8ff", violette:"#a56bff", doree:"#ffc861", flammes:"#ff7a2f", monarque:"#7b2bff"};
   const ac = AURA[look.aura];
   let back = `<rect width="200" height="220" fill="url(#${u}bg)"/>
     ${stroke("M100 14l82 47v94l-82 47-82-47V61z", "#4d8fe0", 1, .22)}${stroke("M100 30l68 39v78l-68 39-68-39V69z", "#4d8fe0", .8, .14)}`;
@@ -745,6 +745,7 @@ function avatarBox(look, width){
 var avTry = null; // élément verrouillé en cours d'essayage : {cat, id}
 function avPick(cat, id){
   if(!AV[cat] || !avOpt(cat, id)) return;
+  if(avOpt(cat, id)[2] < 0 && !avOwns(cat, id)){ toast("Boutique", "Récompense exclusive de la quête spéciale de la semaine.", "gold"); return; }
   if(avOwns(cat, id)){ avTry = null; S.avatar = Object.assign(avatarLook(), {[cat]:id}); save(); }
   else avTry = {cat, id};
   render();
@@ -775,7 +776,7 @@ function vBoutique(){
   const tryOpt = avTry && avOpt(avTry.cat, avTry.id);
   const tryBar = tryOpt ? `<div class="row" style="flex-wrap:wrap;border-color:var(--gold)"><div class="grow" style="min-width:60%"><div class="lbl">Essayage : ${esc(tryOpt[1])}</div><div class="sub">${tryOpt[2]} or${sh.gold < tryOpt[2] ? " · il te manque " + (tryOpt[2] - sh.gold) : ""}</div></div>
       <button class="btn" type="button" data-act="av-buy" ${sh.gold < tryOpt[2] ? "disabled" : ""}>Acheter</button><button class="btn ghost" type="button" data-act="av-cancel">Retirer</button></div>` : "";
-  const cats = Object.entries(AV).map(([cat, c])=>`<div style="margin-top:10px"><div class="label">${c.n}</div><div class="btns" style="margin-top:6px;flex-wrap:wrap">${c.o.map(o=>{
+  const cats = Object.entries(AV).map(([cat, c])=>`<div style="margin-top:10px"><div class="label">${c.n}</div><div class="btns" style="margin-top:6px;flex-wrap:wrap">${c.o.filter(o=>o[2] >= 0 || avOwns(cat, o[0])).map(o=>{
       const own = avOwns(cat, o[0]), on = shown[cat] === o[0];
       return `<button class="btn ghost" type="button" data-act="av-pick" data-k="${cat}:${o[0]}" aria-pressed="${on}" style="text-transform:none;letter-spacing:0;${on ? "border-color:var(--glow);background:rgba(88,184,255,.18)" : ""}">${o[3] ? `<span aria-hidden="true" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${o[3]};margin-right:6px;vertical-align:-1px"></span>` : ""}${esc(o[1])}${own ? "" : ` <span style="color:var(--gold)">🔒 ${o[2]}</span>`}</button>`; }).join("")}</div></div>`).join("");
   const honors = HONORS.map(h=>{ const own = sh.owned.includes(h.id), can = sh.gold >= h.price;
@@ -834,7 +835,7 @@ function blankState(){
     cfg:defaultCfg(), conso:{items:{}, saved:0},
     sleep:{target:8,bedtime:"23:30",log:[]}, workouts:[], bodyweight:[],
     code:{skills:[],sessions:[]}, books:[], journal:[], savings:{goals:[],log:[]},
-    social:{log:[],weekly:""}, jarvis:[], research:[], shop:defaultShop(), classes:{list:[]}, surprise:defaultSurprise()};
+    social:{log:[],weekly:""}, jarvis:[], research:[], shop:defaultShop(), classes:{list:[]}, surprise:defaultSurprise(), defi:defaultDefi()};
 }
 
 /* ================= persistence ================= */
@@ -1013,6 +1014,87 @@ const RARE_SURPRISES = [
 const REST_TIPS = ["Il est tard","Repos mérité","Tu as beaucoup travaillé","Tu manques de sommeil"];
 // Déclaration « function » : elle doit exister dès le chargement, pour créer l'état d'un nouveau joueur.
 function defaultSurprise(){ return {on:true, next:0, current:null, done:0, rare:0, last:""}; }
+/* ================= Défi ×2 de la semaine → quête spéciale hebdomadaire =================
+   Du lundi au dimanche : 7 journées parfaites (toutes les quêtes du jour) et le double de chaque quête de régularité
+   (séances, sessions d'apprentissage, quête sociale de la semaine, quotas tenus chaque jour). Tout réussi : une quête spéciale. */
+function defaultDefi(){ return {days:{}, unlocked:"", quest:null, wins:0}; }
+function defi(){ if(!S.defi || typeof S.defi !== "object") S.defi = defaultDefi(); if(!S.defi.days) S.defi.days = {}; return S.defi; }
+function mondayOf(d){ const x = new Date(d); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return dstr(x); }
+function weekDays(){ const m = new Date(mondayOf(new Date()) + "T12:00"); return [...Array(7)].map((_, i)=>{ const x = new Date(m); x.setDate(m.getDate() + i); return dstr(x); }); }
+const consoTodayOk = () => consoKeys().every(k=>{ const it = consoItem(k), q = quotaOf(k); return !it || q == null || it.today <= q; });
+const dailyTodayOk = () => DAILY.every(q=>S.daily.done[q.k]);
+/** Objectifs doublés de la semaine en cours : [{label, cur, target}] */
+function defiGoals(){
+  const days = weekDays(), wk = new Set(days), t = today(), rec = defi().days;
+  const dayOk = (d, key) => d === t ? (key === "q" ? dailyTodayOk() : consoTodayOk()) : !!(rec[d] && rec[d][key]);
+  const past = days.filter(d=>d <= t);
+  const goals = [];
+  if(DAILY.length) goals.push({label:"Journées parfaites (toutes les quêtes du jour)", cur:past.filter(d=>dayOk(d, "q")).length, target:7});
+  if(mod("sport")){ const pw = Math.max(1, +(S.cfg.sport && S.cfg.sport.perWeek) || 3);
+    goals.push({label:`Séances de sport (le double de ${pw})`, cur:new Set(S.workouts.filter(w=>wk.has(w.d)).map(w=>w.d)).size, target:Math.min(7, pw * 2)}); }
+  if(mod("apprentissage")) goals.push({label:`Sessions « ${learnName()} » (le double de 4)`, cur:S.code.sessions.filter(s=>wk.has(s.d)).length, target:8});
+  if(mod("social")){ const wq = S.social.weekly;
+    goals.push({label:wq ? `Quête sociale de la semaine faite 2 fois` : "Quêtes sociales tentées (le double de 1)", cur:S.social.log.filter(l=>wk.has(l.d) && l.res !== "pas osé" && (!wq || l.q === wq)).length, target:2}); }
+  if(consoKeys().length) goals.push({label:"Jours sous tous les quotas", cur:past.filter(d=>dayOk(d, "c")).length, target:7});
+  return goals;
+}
+const SPECIALS = [
+  {m:"sport", stat:"FOR", q:"Épreuve du Monarque : 100 pompes, 100 abdos, 100 squats et 10 km de course (ou 1 h de cardio) dans la même journée."},
+  {m:"sport", stat:"FOR", q:"Séance de 2 heures sans téléphone, avec un nouveau record sur un exercice."},
+  {m:"apprentissage", stat:"INT", q:"Session marathon : 3 heures d'apprentissage concentré dans la même journée, avec une fiche de ce que tu as compris."},
+  {m:"social", stat:"CHA", q:"Lancer 3 vraies conversations avec des inconnus dans la même journée."},
+  {m:"lecture", stat:"INT", q:"Lire 100 pages en un week-end et noter 3 idées clés."},
+  {m:"", stat:"DIS", q:"Se lever à 6 h trois jours de suite, sans répéter le réveil."},
+  {m:"", stat:"MEN", q:"48 heures sans réseaux sociaux ni vidéos courtes."}
+];
+// Récompenses exclusives, une par quête spéciale réussie (dans l'ordre), en plus de l'or.
+const DEFI_TITLES = ["Celui qui se double", "Monarque de la semaine", "Au-delà du Système", "Chasseur de l'ombre", "Souverain des quêtes"];
+const DEFI_GOLD = 500;
+/** Déblocage : tous les objectifs doublés atteints cette semaine (vérifié en continu, une fois par semaine). */
+function checkDefi(){
+  if(!(S.cfg && S.cfg.done) || syncPending) return false;
+  const d = defi(), wk = mondayOf(new Date());
+  if(d.quest && !d.quest.done && Date.now() > d.quest.until){ d.quest = null; toast("Orion AI", "La quête spéciale a expiré. Un nouveau Défi ×2 commence."); return true; }
+  if(d.unlocked === wk || (d.quest && !d.quest.done)) return false;
+  const goals = defiGoals();
+  if(!goals.length || !goals.every(g=>g.cur >= g.target)) return false;
+  const pool = SPECIALS.filter(s=>!s.m || mod(s.m));
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  const end = new Date(); end.setDate(end.getDate() + 7); end.setHours(23, 59, 0, 0);
+  d.unlocked = wk;
+  d.quest = {id:uid(), q:pick.q, stat:pick.stat, until:end.getTime(), done:false};
+  toast("Quête spéciale débloquée", `Défi ×2 réussi ! ${pick.q} Récompense : ${DEFI_GOLD} or et une récompense exclusive.`, "gold");
+  speakJ("Défi doublé réussi. Une quête spéciale t'attend.");
+  return true;
+}
+/** Enregistre la journée qui se termine (appelé par endDay, avant la remise à zéro). */
+function recordDefiDay(date, dailyOk, consoOk){
+  const d = defi(); d.days[date] = {q:!!dailyOk, c:!!consoOk};
+  const keep = Object.keys(d.days).sort().slice(-21); d.days = Object.fromEntries(keep.map(k=>[k, d.days[k]]));
+}
+function completeDefi(){
+  const d = defi(), qst = d.quest; if(!qst || qst.done) return;
+  qst.done = true; d.wins = (d.wins || 0) + 1;
+  shop().gold += DEFI_GOLD; gain(qst.stat || "DIS", 150, "Quête spéciale accomplie");
+  const rewards = [`${DEFI_GOLD} or`];
+  const sh = shop();
+  if(!sh.avatarOwned.includes(avKey("aura", "monarque"))){ sh.avatarOwned.push(avKey("aura", "monarque")); rewards.push("l'Aura du Monarque (avatar)"); }
+  const t = DEFI_TITLES.find(x=>!S.titles.includes(x));
+  if(t){ addTitle(t); rewards.push(`le titre « ${t} »`); }
+  toast("Quête spéciale accomplie", "Tu gagnes " + rewards.join(", ") + ".", "gold");
+  d.quest = null;
+}
+function defiWin(){
+  const d = defi(), goals = defiGoals(), qst = d.quest && !d.quest.done ? d.quest : null;
+  if(qst) return win("Quête spéciale de la semaine", `jusqu'au ${fmtDate(dstr(new Date(qst.until)))}`, `<div class="list"><div class="row" style="flex-direction:column;align-items:stretch;gap:8px;border-color:var(--gold)">
+      <div class="lbl">${esc(qst.q)}</div><div class="sub">Récompense : ${DEFI_GOLD} or, ${150} XP et une récompense exclusive (titre ou objet introuvable en boutique).</div>
+      <div class="btns"><button class="btn" type="button" data-act="defi-done" id="defiDone">Quête accomplie</button></div></div></div>`, "", "c12");
+  if(!goals.length) return "";
+  const done = d.unlocked === mondayOf(new Date());
+  const rows = goals.map(g=>{ const ok = g.cur >= g.target;
+    return `<div class="row ${ok ? "done" : ""}"><span class="tag ${ok ? "ok" : ""}">${Math.min(g.cur, g.target)}/${g.target}</span><div class="grow"><div class="lbl">${esc(g.label)}</div><div class="bar gold"><i style="width:${Math.min(100, g.cur / g.target * 100)}%"></i></div></div></div>`; }).join("");
+  return win("Défi ×2 de la semaine", done ? "réussi cette semaine" : "du lundi au dimanche", `<p style="margin:0 0 8px;font-size:13px;color:var(--mute)">${done ? "Bravo : la quête spéciale de cette semaine est déjà passée. Un nouveau défi commence lundi." : `Double tous tes objectifs cette semaine pour débloquer une quête spéciale : ${DEFI_GOLD} or et une récompense exclusive.`}</p><div class="list">${rows}</div>`, "", "c12");
+}
 function surprise(){ if(!S.surprise || typeof S.surprise !== "object") S.surprise = defaultSurprise(); return S.surprise; }
 // Heures où une mission peut arriver : de 10 h à 20 h, et jamais dans l'heure et demie avant le coucher.
 function surpriseHours(){
@@ -1103,6 +1185,7 @@ function rotateWeekly(){
 /* ================= day logic ================= */
 function endDay(sim){
   const done = S.daily.done;
+  recordDefiDay(S.daily.date, DAILY.every(q=>done[q.k]), consoTodayOk());
   let allOk = true;
   penBatch = {added:[], missed:[]};
   DAILY.forEach(q=>{ if(!done[q.k]){ allOk = false; addPenalty(q.pen, `${q.label} (manqué)`, q.stat); } });
@@ -1178,6 +1261,7 @@ function checkReminders(){
   if(S.daily.date !== today() && !syncPending){ endDay(false); changed = true; }
   if(rotateWeekly()) changed = true;
   if(checkSurprise()) changed = true;
+  if(checkDefi()) changed = true;
   if(changed){ save(); render(); }
 }
 
@@ -1335,6 +1419,7 @@ function vQuetes(){
     ${win("Quêtes quotidiennes", "remises à zéro chaque jour", `<div class="list">${dailyRows()}</div>`, "", "c6")}
     ${win("Zone de pénalité", S.cfg && S.cfg.penalites === false ? "désactivée dans ton profil" : "pas de perte d'XP, on se rattrape", `<div class="list">${penRows()}</div>`, activePen().length?"alert":"", "c6")}
     ${rows.length ? win("Quêtes de régularité", "surveillées par Orion AI", `<div class="list">${rows.join("")}</div>`, "", "c12") : ""}
+    ${defiWin()}
   
     ${surpriseSettingsWin()}
   </div>`;
@@ -2004,7 +2089,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape" && pseudoOpen &&
 /* ================= réinitialisation par onglet ================= */
 const TAB_RESET = {
   statut:{what:"niveau, XP, stats, titres et discussion avec Orion", keys:["player","titles","stats","streak","jarvis"]},
-  quetes:{what:"les quêtes du jour, les pénalités et les quêtes surprises", keys:["daily","penalties","surprise"]},
+  quetes:{what:"les quêtes du jour, les pénalités et les quêtes surprises", keys:["daily","penalties","surprise","defi"]},
   corps:{what:"toutes les séances et pesées", keys:["workouts","bodyweight"]},
   vitalite:{what:"les consommations et les nuits notées", keys:["conso","sleepLog"]},
   esprit:{what:"les compétences, les livres et le journal", keys:["code","books","journal"]},
@@ -2042,6 +2127,7 @@ document.addEventListener("click", e=>{
   if(act==="tab"){ tab = b.dataset.k; try{ localStorage.setItem(KEY+"-tab",tab); }catch(err){} render(); window.scrollTo({top:0}); return; }
   if(act==="close-lvl"){ if(e.target===b || b.tagName==="BUTTON") $("#overlay").innerHTML=""; return; }
   if(act==="pseudo"){ openPseudo(false); return; }
+  if(act==="defi-done"){ arm("defiDone", "Vraiment fait ?", ()=>{ completeDefi(); checkTitles(); save(); render(); }); return; }
   if(act==="edit"){ openEdit(b.dataset.kind, b.dataset.id); return; }
   if(act==="edit-close"){ closeEdit(); return; }
   if(act==="edit-del"){ arm("edDel", "Confirmer ?", deleteEdit); return; }
@@ -2456,7 +2542,7 @@ function stateSummary(){
   const pr = prs(), ri = socialRankIdx();
   return JSON.stringify({
     profil:{suit:MODULES.filter(m=>mod(m.k)).map(m=>m.n), penalites:S.cfg.penalites !== false},
-    joueur:{pseudo:pn(), niveau:S.player.level, rang:myRank(), progression_rang:rankProgress().text, or_boutique:shop().gold, classe_speciale:myClass() ? myClass().n : "aucune", classes_en_attente:classes().list.filter(c=>!c.at).map(c=>`${c.n} (événement : ${c.event})`), conseils_du_systeme:advice().map(a=>a.m), quete_surprise_en_cours:surprise().current ? surprise().current.q : "aucune", titre:S.player.title, streak_discipline_jours:S.streak.dis},
+    joueur:{pseudo:pn(), niveau:S.player.level, rang:myRank(), progression_rang:rankProgress().text, or_boutique:shop().gold, classe_speciale:myClass() ? myClass().n : "aucune", classes_en_attente:classes().list.filter(c=>!c.at).map(c=>`${c.n} (événement : ${c.event})`), conseils_du_systeme:advice().map(a=>a.m), quete_surprise_en_cours:surprise().current ? surprise().current.q : "aucune", defi_x2_semaine:defiGoals().map(g=>`${g.label} : ${Math.min(g.cur, g.target)}/${g.target}`), quete_speciale:defi().quest && !defi().quest.done ? defi().quest.q : "aucune", titre:S.player.title, streak_discipline_jours:S.streak.dis},
     stats:Object.fromEntries(Object.entries(STATS).map(([k,s])=>[s.n, statVal(S.stats[k]||0)])),
     quetes_du_jour:DAILY.map(q=>({id:q.k, quete:q.label, faite:!!S.daily.done[q.k], a:S.daily.at[q.k]||null})),
     penalites_en_attente:activePen().map(p=>({texte:p.text, cause:p.src, avant_le:p.deadline})),
@@ -2495,6 +2581,7 @@ Ce que tu fais :
 - Quand il te confie une réussite, un échec ou un doute, ajoute-le au journal s'il le demande, sinon propose-le.
 - N'invente jamais une valeur. S'il manque une info indispensable (charge, séries, heure de coucher…), demande-la au lieu d'enregistrer.
 - Si un outil renvoie une erreur, explique-la simplement.
+- Défi ×2 : doubler tous les objectifs de la semaine (7 journées parfaites, le double des séances, des sessions, de la quête sociale…) débloque une quête spéciale hebdomadaire (beaucoup d'or et une récompense exclusive). Tu peux l'encourager avec defi_x2_semaine ; seul le joueur valide la quête spéciale, avec le bouton de l'app.
 - Veille aussi sur l'équilibre du joueur : s'il en fait beaucoup ou semble fatigué, encourage-le à se reposer et à prendre du bon temps (tu peux t'appuyer sur conseils_du_systeme).
 ${webLine()}
 ${calLine()}
