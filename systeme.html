@@ -230,6 +230,43 @@ svg text{fill:var(--mute);font-family:var(--f-mono);font-size:10px}
 @keyframes tin{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
 
 /* level up */
+/* Arène : mini-jeux, dans leur propre calque (#arena) pour qu'aucune autre fenêtre ne coupe une partie */
+.arc{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(2,5,12,.88);padding:12px}
+.arc-box{width:min(560px,100%);max-height:100%;overflow:auto;border:1px solid var(--glow);background:var(--panel-solid);box-shadow:0 0 50px rgba(88,184,255,.35);padding:14px 16px 18px;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.arc-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.arc-head .label{flex:1;min-width:0}
+.arc-x{flex:0 0 auto;background:transparent;border:1px solid var(--line-soft);color:var(--mute);width:36px;height:36px;font-size:20px;line-height:1;cursor:pointer}
+.arc-stat{display:flex;justify-content:space-between;gap:8px;font-family:var(--f-mono);font-size:13px;color:var(--mute);margin-bottom:8px}
+.arc-stat b{color:var(--ice)}
+.arc-hint{margin:10px 0 0;font-size:12px;color:var(--mute);text-align:center}
+.arc-field{position:relative;height:min(58vh,440px);border:1px solid var(--line-soft);background:radial-gradient(circle at 50% 50%,rgba(88,184,255,.09),transparent 70%);overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.arc-t{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;padding:0;border-radius:50%;border:2px solid var(--glow);background:rgba(88,184,255,.16);color:var(--ice);font-size:26px;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 18px rgba(88,184,255,.6);animation:arcIn .18s ease-out;-webkit-tap-highlight-color:transparent}
+.arc-t.trap{border-color:var(--red);background:var(--red-soft);color:#ffd0d8;box-shadow:0 0 18px rgba(255,77,106,.6)}
+.arc-t.hit{animation:arcHit .25s forwards;pointer-events:none}
+@keyframes arcIn{from{transform:scale(.3);opacity:0}}
+@keyframes arcHit{to{transform:scale(1.7);opacity:0}}
+.arc-pads{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:340px;margin:10px auto 0}
+.arc-pad{aspect-ratio:1;border:2px solid var(--pc);background:transparent;color:var(--pc);font-size:44px;cursor:pointer;opacity:.4;transition:opacity .1s,box-shadow .1s,background .1s;-webkit-tap-highlight-color:transparent}
+.arc-pad.on{opacity:1;box-shadow:0 0 34px var(--pc);background:var(--pcs)}
+.arc-pad:disabled{cursor:default}
+.arc-q{font-size:17px;margin:8px 0 12px;line-height:1.4}
+.arc-opts{display:grid;gap:8px}
+.arc-opt{text-align:left;padding:12px;border:1px solid var(--line-soft);background:rgba(4,10,24,.6);color:var(--ice);font:inherit;cursor:pointer}
+.arc-opt:disabled{cursor:default;opacity:1}
+.arc-opt.good{border-color:var(--ok);background:rgba(79,227,161,.16)}
+.arc-opt.bad{border-color:var(--red);background:var(--red-soft)}
+.arc-bar{height:6px;background:var(--line-soft);margin:6px 0 3px;overflow:hidden}
+.arc-bar i{display:block;height:100%;background:var(--glow);transition:width .2s}
+.arc-bar.hp i{background:var(--ok)}.arc-bar.mp i{background:#8a5cf0}.arc-bar.foe i{background:var(--red)}
+.arc-foe{text-align:center;padding:6px 0 12px}
+.arc-foe .ic{font-size:64px;line-height:1.15}
+.arc-foe.shake .ic{animation:arcShake .3s}
+@keyframes arcShake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.arc-log{font-family:var(--f-mono);font-size:12px;color:var(--mute);min-height:70px;border-top:1px solid var(--line-soft);padding-top:8px;margin-top:10px}
+.arc-log div:first-child{color:var(--ice)}
+.arc-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.arc-acts .btn{white-space:normal;padding:12px 8px}
+.arc-big{font-family:var(--f-display);font-size:clamp(34px,10vw,56px);letter-spacing:.06em;text-align:center;text-shadow:0 0 24px var(--glow);margin:6px 0}
 .lvlup{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(2,5,12,.72);padding:16px}
 .lvlup .box{text-align:center;border:1px solid var(--glow);background:var(--panel-solid);padding:28px 36px;box-shadow:0 0 60px rgba(88,184,255,.5);animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
 .lvlup h2{margin:0;font-family:var(--f-display);font-size:clamp(32px,8vw,56px);letter-spacing:.12em;text-shadow:0 0 24px var(--glow)}
@@ -309,7 +346,7 @@ const STATS = {
   DIS:{n:"Discipline",d:"Régularité globale"}
 };
 const RANKS = ["E","D","C","B","A","S"];
-const ALL_TABS = [["statut","Statut"],["quetes","Quêtes"],["boutique","Boutique"],["corps","Corps"],["vitalite","Vitalité"],["esprit","Esprit"],["fortune","Fortune"],["social","Social"],["recherche","Recherche"]];
+const ALL_TABS = [["statut","Statut"],["quetes","Quêtes"],["boutique","Boutique"],["arene","Arène"],["corps","Corps"],["vitalite","Vitalité"],["esprit","Esprit"],["fortune","Fortune"],["social","Social"],["recherche","Recherche"]];
 let TABS = ALL_TABS;
 const KEY = "systeme-proto-v1";
 const NATIVE = !!(window.SystemeApp && window.SystemeApp.native); // dans l'app Android ou PC
@@ -415,7 +452,7 @@ function learnName(){ const a = (S.cfg && S.cfg.apprent) || {}; return a.preset 
 function readName(){ return READ_THEMES[(S.cfg && S.cfg.lecture && S.cfg.lecture.theme) || "autre"] || "Lectures"; }
 function sportName(){ return SPORT_TYPES[(S.cfg && S.cfg.sport && S.cfg.sport.type) || "autre"] || "Sport"; }
 function visibleTabs(){
-  return ALL_TABS.filter(([k])=> k==="statut" || k==="quetes" || k==="boutique" || k==="recherche"
+  return ALL_TABS.filter(([k])=> k==="statut" || k==="quetes" || k==="boutique" || k==="arene" || k==="recherche"
     || (k==="corps" && mod("sport"))
     || (k==="vitalite" && (mod("hygiene") || mod("repas") || mod("sommeil") || mod("conso")))
     || (k==="esprit" && (mod("apprentissage") || mod("lecture") || mod("journal")))
@@ -484,7 +521,13 @@ const TITLES = [
   {t:"Toujours prêt", how:"Accomplir 5 quêtes surprises", ok:()=>!!S.surprise && S.surprise.done >= 5},
   {t:"Appelé par Orion AI", how:"Accomplir une quête rare", ok:()=>!!S.surprise && S.surprise.rare >= 1},
   {t:"Bâtisseur de trésor", how:"Atteindre un objectif d'épargne", ok:()=>false},
-  {t:"Collectionneur", how:"Faire un premier achat en boutique", ok:()=>!!(S.shop && S.shop.log && S.shop.log.length)}
+  {t:"Collectionneur", how:"Faire un premier achat en boutique", ok:()=>!!(S.shop && S.shop.log && S.shop.log.length)},
+  {t:"Réflexes de chasseur", how:"Arène · 25 points en une partie de Réflexes", ok:()=>arcBest("reflexes") >= 25},
+  {t:"Mémoire runique", how:"Arène · retenir une séquence de 10 runes", ok:()=>arcBest("memoire") >= 10},
+  {t:"Érudit de l'Arène", how:"Arène · 8 bonnes réponses sur 10 au quiz", ok:()=>arcBest("quiz") >= 8},
+  {t:"Esprit encyclopédique", how:"Arène · 10 bonnes réponses sur 10 au quiz", ok:()=>arcBest("quiz") >= 10},
+  {t:"Briseur de portails", how:"Arène · fermer un portail de rang C", ok:()=>arcCleared("C")},
+  {t:"Conquérant des abysses", how:"Arène · fermer un portail de rang S", ok:()=>arcCleared("S")}
 ];
 /* Anciens noms de titres (avant le renommage en Orion AI) : repris tels quels dans les sauvegardes. */
 const OLD_TITLES = {["Apprenti du " + "Système"]:"Apprenti d'Orion AI", ["Appelé par le " + "Système"]:"Appelé par Orion AI"};
@@ -571,11 +614,11 @@ const HONORS = [
 const AV = {
   skin:{n:"Peau", o:[["s1","Teinte 1",0,"#f6d7bd"],["s2","Teinte 2",0,"#e8b98f"],["s3","Teinte 3",0,"#c98f62"],["s4","Teinte 4",0,"#9a6440"],["s5","Teinte 5",0,"#653e28"]]},
   hair:{n:"Coiffure", o:[["court","Courte",0],["mi","Mi-longue",0],["long","Longue",0],["rase","Rasée",0],["pointes","En pointes",400],["queue","Queue haute",400],["crete","Crête",600]]},
-  hairColor:{n:"Couleur des cheveux", o:[["noir","Noir",0,"#1d1a1f"],["brun","Brun",0,"#5a3722"],["blond","Blond",0,"#d9ac54"],["roux","Roux",0,"#b4501f"],["argent","Argent",500,"#dfe6f2"],["azur","Azur",700,"#3f9dff"],["violet","Violet",700,"#8a5cf0"]]},
-  eyes:{n:"Yeux", o:[["marron","Marron",0,"#5b3a1e"],["bleu","Bleu",0,"#3f77c4"],["vert","Vert",0,"#3d8a5a"],["lueur","Lueur azur",800,"#6fe3ff"],["braise","Lueur braise",1200,"#ff5a5a"]]},
+  hairColor:{n:"Couleur des cheveux", o:[["noir","Noir",0,"#1d1a1f"],["brun","Brun",0,"#5a3722"],["blond","Blond",0,"#d9ac54"],["roux","Roux",0,"#b4501f"],["argent","Argent",500,"#dfe6f2"],["azur","Azur",700,"#3f9dff"],["violet","Violet",700,"#8a5cf0"],["ombre","Ombre",-1,"#3a2a5c"]]},
+  eyes:{n:"Yeux", o:[["marron","Marron",0,"#5b3a1e"],["bleu","Bleu",0,"#3f77c4"],["vert","Vert",0,"#3d8a5a"],["lueur","Lueur azur",800,"#6fe3ff"],["braise","Lueur braise",1200,"#ff5a5a"],["stratege","Œil du stratège",-1,"#b98cff"]]},
   outfit:{n:"Tenue", o:[["tshirt","T-shirt",0],["sweat","Sweat à capuche",600],["costume","Costume",1500],["cape","Cape de voyage",2500],["armure","Armure",4000]]},
   acc:{n:"Accessoire", o:[["rien","Aucun",0],["lunettes","Lunettes",300],["casque","Casque audio",700],["bandeau","Bandeau",900],["couronne","Couronne",8000]]},
-  aura:{n:"Aura", o:[["rien","Aucune",0],["azur","Aura azur",1000],["violette","Aura violette",2000],["flammes","Flammes",4000],["doree","Aura dorée",6000],["monarque","Aura du Monarque",-1]]}
+  aura:{n:"Aura", o:[["rien","Aucune",0],["azur","Aura azur",1000],["violette","Aura violette",2000],["flammes","Flammes",4000],["doree","Aura dorée",6000],["monarque","Aura du Monarque",-1],["ombre","Aura des abysses",-1]]}
 };
 const avKey = (cat, id) => cat + ":" + id;
 const avOpt = (cat, id) => AV[cat].o.find(o=>o[0] === id);
@@ -610,7 +653,7 @@ function avatarSVG(look, cls, label){
   const metal = d => `<path d="${d}" fill="url(#${u}m)" ${line}/>`;
 
   /* ---- fond et aura ---- */
-  const AURA = {azur:"#58b8ff", violette:"#a56bff", doree:"#ffc861", flammes:"#ff7a2f", monarque:"#7b2bff"};
+  const AURA = {azur:"#58b8ff", violette:"#a56bff", doree:"#ffc861", flammes:"#ff7a2f", monarque:"#7b2bff", ombre:"#2c1a5e"};
   const ac = AURA[look.aura];
   let back = `<rect width="200" height="220" fill="url(#${u}bg)"/>
     ${stroke("M100 14l82 47v94l-82 47-82-47V61z", "#4d8fe0", 1, .22)}${stroke("M100 30l68 39v78l-68 39-68-39V69z", "#4d8fe0", .8, .14)}`;
@@ -745,7 +788,7 @@ function avatarBox(look, width){
 var avTry = null; // élément verrouillé en cours d'essayage : {cat, id}
 function avPick(cat, id){
   if(!AV[cat] || !avOpt(cat, id)) return;
-  if(avOpt(cat, id)[2] < 0 && !avOwns(cat, id)){ toast("Boutique", "Récompense exclusive de la quête spéciale de la semaine.", "gold"); return; }
+  if(avOpt(cat, id)[2] < 0 && !avOwns(cat, id)){ toast("Boutique", EXCL_HOW[avKey(cat, id)] || "Récompense exclusive.", "gold"); return; }
   if(avOwns(cat, id)){ avTry = null; S.avatar = Object.assign(avatarLook(), {[cat]:id}); save(); }
   else avTry = {cat, id};
   render();
@@ -792,6 +835,456 @@ function vBoutique(){
     ${win("Titres d'exploits", "ils se méritent, sans or", `<div class="list">${feats}</div>`, "", "c12")}
   </div>`;
 }
+/* ================= Arène : mini-jeux ================= */
+// Une récompense, pas une source de progression : les mini-jeux ne rapportent jamais d'XP ni d'or,
+// seulement des titres et des objets d'avatar introuvables ailleurs. Une partie coûte un ticket :
+// ARC_FREE tickets offerts les jours où toutes les quêtes du jour sont faites, sinon ARC_COST or.
+const ARC_FREE = 3, ARC_COST = 50;
+const ARC_GAMES = {
+  reflexes:{n:"Réflexes", d:"Touche les runes bleues avant qu'elles disparaissent, évite les rouges. 30 secondes.", unit:"points"},
+  memoire:{n:"Mémoire runique", d:"Les runes s'allument dans un ordre : reproduis-le. La séquence s'allonge à chaque tour.", unit:"runes"},
+  quiz:{n:"Quiz", d:"10 questions, 15 secondes pour chacune.", unit:"/ 10"},
+  donjon:{n:"Portails", d:"", unit:""}
+};
+const arcScore = (k, n) => k === "quiz" ? `${n} / 10` : `${n} ${n > 1 ? ARC_GAMES[k].unit : ARC_GAMES[k].unit.replace(/s$/, "")}`;
+function defaultArcade(){ return {date:"", used:0, best:{reflexes:0, memoire:0, quiz:0}, cleared:[]}; }
+function arcade(){
+  if(!S.arcade || typeof S.arcade !== "object") S.arcade = defaultArcade();
+  const a = S.arcade;
+  if(!a.best || typeof a.best !== "object") a.best = {reflexes:0, memoire:0, quiz:0};
+  if(!Array.isArray(a.cleared)) a.cleared = [];
+  if(a.date !== today()){ a.date = today(); a.used = 0; }
+  return a;
+}
+function arcBest(k){ return S && S.arcade && S.arcade.best ? (+S.arcade.best[k] || 0) : 0; }
+function arcCleared(r){ return !!(S && S.arcade && Array.isArray(S.arcade.cleared) && S.arcade.cleared.includes(r)); }
+const dayComplete = () => DAILY.length > 0 && DAILY.every(q=>S.daily.done[q.k]);
+const arcFreeLeft = () => dayComplete() ? Math.max(0, ARC_FREE - arcade().used) : 0;
+const arcPriceTxt = () => arcFreeLeft() ? "ticket offert" : ARC_COST + " or";
+// Objets d'avatar exclusifs (prix -1 dans AV) : [catégorie, id, condition, comment l'obtenir]
+const ARC_ITEMS = [
+  ["hairColor", "ombre", ()=>arcBest("reflexes") >= 35, "35 points en une partie de Réflexes"],
+  ["eyes", "stratege", ()=>arcBest("memoire") >= 12, "séquence de 12 runes en Mémoire runique"],
+  ["aura", "ombre", ()=>arcCleared("S"), "fermer un portail de rang S"]
+];
+const EXCL_HOW = {"aura:monarque":"Récompense exclusive de la quête spéciale de la semaine."};
+ARC_ITEMS.forEach(x=>{ EXCL_HOW[x[0] + ":" + x[1]] = "Récompense de l'Arène : " + x[3] + "."; });
+// Donne les récompenses méritées (et les rend après une réinitialisation de la boutique). Renvoie true si quelque chose change.
+function arcRewards(){
+  const sh = shop(), before = S.titles.length; let got = false;
+  ARC_ITEMS.forEach(([cat, id, ok])=>{
+    const k = avKey(cat, id);
+    if(ok() && !sh.avatarOwned.includes(k)){ sh.avatarOwned.push(k); got = true; toast("Arène", `Objet exclusif débloqué : ${avOpt(cat, id)[1]}. Équipe-le dans la Boutique.`, "gold"); }
+  });
+  checkTitles();
+  return got || S.titles.length !== before;
+}
+function arcPay(kind){
+  const a = arcade(), sh = shop();
+  if(arcFreeLeft()){ a.used++; save(); return true; }
+  if(sh.gold < ARC_COST){ toast("Arène", `Il te manque ${ARC_COST - sh.gold} or.${DAILY.length ? ` Termine tes quêtes du jour pour gagner ${ARC_FREE} tickets.` : ""}`, "red"); return false; }
+  sh.gold -= ARC_COST;
+  sh.log.unshift({d:today(), n:`Arène : ${ARC_GAMES[kind].n}`, price:ARC_COST}); sh.log = sh.log.slice(0, 50);
+  save(); return true;
+}
+function tone(freq, dur){
+  if(!S.sound) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    o.type = "triangle"; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(.07, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(actx.destination); o.start(); o.stop(t + dur + .05);
+  }catch(e){}
+}
+const shuffle = a => { for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- moteur commun : une partie = G, ses minuteurs sont coupés dès qu'elle se termine ---------- */
+var G = null;
+function arenaEl(){ let el = document.getElementById("arena"); if(!el){ el = document.createElement("div"); el.id = "arena"; document.body.appendChild(el); } return el; }
+function arcStop(){ if(G){ G.timers.forEach(t=>{ clearTimeout(t); clearInterval(t); }); if(G.ctl) G.ctl.abort(); } G = null; }
+function arcLater(fn, ms){ const g = G; if(!g) return; g.timers.push(setTimeout(()=>{ if(G === g) fn(); }, ms)); }
+function arcEvery(fn, ms){ const g = G; if(!g) return 0; const t = setInterval(()=>{ if(G === g) fn(); }, ms); g.timers.push(t); return t; }
+function arcClose(){ arcStop(); arenaEl().innerHTML = ""; render(); }
+function arcFrame(title, body){
+  arenaEl().innerHTML = `<div class="arc" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="arc-box">
+    <div class="arc-head"><span class="label" style="color:var(--glow)">[ Arène ] · ${esc(title)}</span><button class="arc-x" type="button" data-act="arc-quit" aria-label="Quitter" title="Quitter">×</button></div>
+    <div id="arcBody">${body}</div></div></div>`;
+}
+function arcBody(html){ const b = $("#arcBody"); if(b) b.innerHTML = html; }
+function arcStart(kind, opt){
+  if(!ARC_GAMES[kind]) return;
+  if(kind === "donjon" && !dgCanEnter(opt)) return;
+  if(!arcPay(kind)) return;
+  arcStop();
+  G = {kind, timers:[]};
+  ({reflexes:rxStart, memoire:mmStart, quiz:qzStart, donjon:dgStart})[kind](opt);
+}
+function arcAct(act, b){
+  const k = b.dataset.k;
+  if(act === "arc-play"){ arcStart(k, b.dataset.r); return; }
+  if(act === "arc-quit"){ arcClose(); return; }
+  if(act === "arc-pad"){ mmPress(+k); return; }
+  if(act === "arc-ans"){ qzAnswer(+k); return; }
+  if(act === "arc-dg"){ dgAction(k); return; }
+  if(act === "arc-next"){ dgNextRoom(); return; }
+}
+// Écran de fin : record, récompenses, rejouer.
+function arcEnd(kind, score, lines, x){
+  const a = arcade(), g = ARC_GAMES[kind]; let rec = false;
+  if(kind in a.best && score > (+a.best[kind] || 0)){ a.best[kind] = score; rec = true; }
+  arcRewards(); save();
+  arcStop();
+  let head, sub = "", again;
+  if(kind === "donjon"){
+    const i = GATES.findIndex(q=>q.r === x.r), next = GATES[i + 1];
+    head = x.win ? "Portail fermé" : "Défaite";
+    again = x.win && next ? `<button class="btn big" type="button" data-act="arc-play" data-k="donjon" data-r="${next.r}">Portail de rang ${next.r} · ${arcPriceTxt()}</button>`
+      : `<button class="btn big" type="button" data-act="arc-play" data-k="donjon" data-r="${x.r}">${x.win ? "Refaire" : "Retenter"} · ${arcPriceTxt()}</button>`;
+  } else {
+    head = arcScore(kind, score);
+    sub = rec && score > 0 ? "Nouveau record !" : `Record : ${arcScore(kind, a.best[kind])}`;
+    again = `<button class="btn big" type="button" data-act="arc-play" data-k="${kind}">Rejouer · ${arcPriceTxt()}</button>`;
+  }
+  arcBody(`<div class="arc-big">${esc(head)}</div>${sub ? `<p style="text-align:center;margin:0 0 12px;color:${rec ? "var(--gold)" : "var(--mute)"}">${esc(sub)}</p>` : ""}
+    <div class="list">${lines.map(l=>`<div class="row"><div class="grow sub">${esc(l)}</div></div>`).join("")}</div>
+    <div class="btns" style="justify-content:center;margin-top:14px;flex-wrap:wrap">${again}<button class="btn ghost" type="button" data-act="arc-quit">Retour à l'Arène</button></div>`);
+  if(rec && score > 0 || x && x.win) blip("lvl");
+}
+document.addEventListener("pointerdown", e=>{
+  const t = e.target && e.target.closest && e.target.closest("[data-hit]");
+  if(t && G && G.kind === "reflexes"){ e.preventDefault(); rxHit(t); }
+});
+document.addEventListener("keydown", e=>{ if(e.key === "Escape" && document.getElementById("arena") && $("#arena").innerHTML){ e.preventDefault(); arcClose(); } });
+
+/* ---------- Réflexes ---------- */
+const RUNES = ["ᚠ","ᚱ","ᚲ","ᛉ","ᛟ","ᛞ","ᚹ","ᛗ"];
+function rxStart(){
+  Object.assign(G, {score:0, combo:0, hits:0, traps:0, missed:0, n:0, t0:Date.now(), dur:30000});
+  arcFrame("Réflexes", `<div class="arc-stat"><span>Score <b id="rxS">0</b></span><span>Combo <b id="rxC">0</b></span><span><b id="rxT">30,0</b> s</span></div>
+    <div class="arc-field" id="rxF"></div><p class="arc-hint">Touche les runes bleues. Une rouge fait perdre 2 points et casse le combo. Dès 8 de combo, chaque rune vaut 2 points.</p>`);
+  arcLater(rxSpawn, 500);
+  arcEvery(rxTick, 100);
+}
+function rxTick(){
+  const left = Math.max(0, G.dur - (Date.now() - G.t0)), el = $("#rxT");
+  if(el) el.textContent = (left / 1000).toFixed(1).replace(".", ",");
+  if(!left) arcEnd("reflexes", G.score, [`${G.hits} runes touchées`, `${G.missed} runes ratées`, `${G.traps} pièges touchés`]);
+}
+function rxSpawn(){
+  const f = $("#rxF"); if(!f) return;
+  const p = (Date.now() - G.t0) / G.dur; if(p >= 1) return;
+  if(f.querySelectorAll(".arc-t:not(.hit)").length < (p > .5 ? 4 : 3)){
+    const trap = G.n > 3 && Math.random() < .17, b = document.createElement("button");
+    G.n++;
+    b.type = "button"; b.className = "arc-t" + (trap ? " trap" : ""); b.dataset.hit = "1"; if(trap) b.dataset.trap = "1";
+    b.setAttribute("aria-label", trap ? "Rune piégée" : "Rune");
+    b.textContent = RUNES[Math.floor(Math.random() * RUNES.length)];
+    b.style.left = (10 + Math.random() * 80) + "%"; b.style.top = (10 + Math.random() * 80) + "%";
+    f.appendChild(b);
+    arcLater(()=>{ if(b.isConnected && !b.classList.contains("hit")){ b.remove(); if(!trap){ G.combo = 0; G.missed++; rxShow(); } } }, 1500 - 550 * p);
+  }
+  arcLater(rxSpawn, 720 - 320 * p);
+}
+function rxHit(b){
+  if(b.classList.contains("hit")) return;
+  b.classList.add("hit"); setTimeout(()=>b.remove(), 260);
+  if(b.dataset.trap){ G.score = Math.max(0, G.score - 2); G.combo = 0; G.traps++; tone(160, .2); }
+  else { G.hits++; G.combo++; G.score += G.combo >= 8 ? 2 : 1; tone(660 + Math.min(G.combo, 12) * 40, .09); }
+  rxShow();
+}
+function rxShow(){ const s = $("#rxS"), c = $("#rxC"); if(s) s.textContent = G.score; if(c) c.textContent = G.combo; }
+
+/* ---------- Mémoire runique ---------- */
+const PADS = [["ᚠ","#58b8ff","rgba(88,184,255,.28)",330],["ᚱ","#4fe3a1","rgba(79,227,161,.28)",415],["ᛟ","#ffc861","rgba(255,200,97,.28)",494],["ᛉ","#ff4d6a","rgba(255,77,106,.28)",587]];
+function mmStart(){
+  Object.assign(G, {seq:[], pos:0, phase:"show"});
+  arcFrame("Mémoire runique", `<div class="arc-stat"><span>Séquence <b id="mmN">0</b></span><span id="mmP">Observe…</span></div>
+    <div class="arc-pads">${PADS.map((p, i)=>`<button class="arc-pad" type="button" data-act="arc-pad" data-k="${i}" id="pad${i}" style="--pc:${p[1]};--pcs:${p[2]}" aria-label="Rune ${i + 1}" disabled>${p[0]}</button>`).join("")}</div>
+    <p class="arc-hint">Retiens l'ordre dans lequel les runes s'allument, puis touche-les dans le même ordre.</p>`);
+  arcLater(mmRound, 700);
+}
+function mmPads(on){ PADS.forEach((p, i)=>{ const b = $("#pad" + i); if(b) b.disabled = !on; }); }
+function mmFlash(i, ms){
+  const b = $("#pad" + i); if(!b) return;
+  b.classList.add("on"); tone(PADS[i][3], Math.min(.45, ms / 1000));
+  setTimeout(()=>b.classList.remove("on"), ms);
+}
+function mmSay(t){ const el = $("#mmP"); if(el) el.textContent = t; }
+function mmRound(){
+  G.seq.push(Math.floor(Math.random() * PADS.length)); G.pos = 0; G.phase = "show"; mmPads(false);
+  const n = G.seq.length, on = Math.max(260, 620 - n * 28), gap = 180;
+  const el = $("#mmN"); if(el) el.textContent = n; mmSay("Observe…");
+  G.seq.forEach((k, i)=>arcLater(()=>mmFlash(k, on), i * (on + gap)));
+  arcLater(()=>{ G.phase = "input"; mmPads(true); mmSay("À toi !"); }, n * (on + gap));
+}
+function mmPress(i){
+  if(!G || G.kind !== "memoire" || G.phase !== "input" || !PADS[i]) return;
+  mmFlash(i, 200);
+  if(G.seq[G.pos] !== i){
+    G.phase = "over"; mmPads(false); tone(150, .4); mmSay("Raté !");
+    const want = PADS[G.seq[G.pos]][0], score = G.seq.length - 1;
+    arcLater(()=>arcEnd("memoire", score, [`La rune attendue était ${want}.`, `Plus longue séquence réussie : ${score} rune${score > 1 ? "s" : ""}.`]), 900);
+    return;
+  }
+  G.pos++;
+  if(G.pos === G.seq.length){ G.phase = "wait"; mmPads(false); mmSay("Bien joué"); arcLater(mmRound, 800); }
+}
+
+/* ---------- Quiz : questions d'Orion (IA) si elle est disponible, sinon celles de l'Arène ---------- */
+const QZ_THEMES = {general:"Culture générale", histoire:"Histoire", sciences:"Sciences et nature", geo:"Géographie", sport:"Sport", jeux:"Jeux vidéo, mangas et animés"};
+var qzTheme = "general";
+try{ const t = localStorage.getItem(KEY + "-qz"); if(t && QZ_THEMES[t]) qzTheme = t; }catch(e){}
+// [question, [bonne réponse, mauvaises réponses…]]
+const QZ_BANK = [
+  ["Quelle est la capitale de l'Australie ?", ["Canberra","Sydney","Melbourne","Perth"]],
+  ["Combien de côtés a un hexagone ?", ["6","5","7","8"]],
+  ["Quelle planète est la plus proche du Soleil ?", ["Mercure","Vénus","Mars","La Terre"]],
+  ["Qui a peint « La Joconde » ?", ["Léonard de Vinci","Michel-Ange","Raphaël","Botticelli"]],
+  ["En quelle année a eu lieu la prise de la Bastille ?", ["1789","1792","1776","1815"]],
+  ["Quel est le plus grand océan du monde ?", ["L'océan Pacifique","L'océan Atlantique","L'océan Indien","L'océan Arctique"]],
+  ["Quel est le symbole chimique de l'or ?", ["Au","Ag","Or","Go"]],
+  ["Combien d'os compte le squelette d'un adulte ?", ["206","186","236","306"]],
+  ["Quel est le plus long fleuve de France ?", ["La Loire","La Seine","Le Rhône","La Garonne"]],
+  ["Qui a écrit « Les Misérables » ?", ["Victor Hugo","Émile Zola","Honoré de Balzac","Gustave Flaubert"]],
+  ["Quelle langue parle-t-on principalement au Brésil ?", ["Le portugais","L'espagnol","Le brésilien","L'anglais"]],
+  ["Combien de joueurs une équipe de football a-t-elle sur le terrain ?", ["11","10","12","9"]],
+  ["Quel gaz les plantes absorbent-elles pour la photosynthèse ?", ["Le dioxyde de carbone","L'oxygène","L'azote","L'hydrogène"]],
+  ["Quelle est la plus haute montagne du monde ?", ["L'Everest","Le K2","Le mont Blanc","Le Kilimandjaro"]],
+  ["Dans quel pays se trouve le Machu Picchu ?", ["Le Pérou","Le Mexique","La Bolivie","Le Chili"]],
+  ["Combien y a-t-il de minutes dans une journée ?", ["1 440","1 240","1 640","2 400"]],
+  ["Quel est le plus grand animal du monde ?", ["La baleine bleue","L'éléphant d'Afrique","Le cachalot","Le requin-baleine"]],
+  ["Quelle est la monnaie du Japon ?", ["Le yen","Le won","Le yuan","Le baht"]],
+  ["Qui a formulé la théorie de la relativité ?", ["Albert Einstein","Isaac Newton","Niels Bohr","Galilée"]],
+  ["Combien de temps met la lumière du Soleil pour atteindre la Terre, environ ?", ["8 minutes","8 secondes","1 heure","1 jour"]],
+  ["Quel organe produit l'insuline ?", ["Le pancréas","Le foie","Les reins","La rate"]],
+  ["Dans quelle ville se trouve le Colisée ?", ["Rome","Athènes","Naples","Istanbul"]],
+  ["Quel est le plus petit pays du monde ?", ["Le Vatican","Monaco","Saint-Marin","Le Liechtenstein"]],
+  ["Combien de cordes a une guitare classique ?", ["6","4","5","7"]],
+  ["Quel métal est liquide à température ambiante ?", ["Le mercure","Le plomb","L'étain","Le zinc"]],
+  ["En quelle année un humain a-t-il marché sur la Lune pour la première fois ?", ["1969","1965","1972","1959"]],
+  ["Quelle est la capitale du Canada ?", ["Ottawa","Toronto","Montréal","Vancouver"]],
+  ["Combien de pattes a une araignée ?", ["8","6","10","12"]],
+  ["Quel gaz est le plus abondant dans l'air ?", ["L'azote","L'oxygène","Le dioxyde de carbone","L'argon"]],
+  ["Quel est le plus grand pays du monde par sa superficie ?", ["La Russie","Le Canada","La Chine","Les États-Unis"]],
+  ["Qui a été le premier empereur des Français ?", ["Napoléon Ier","Louis XIV","Charlemagne","Napoléon III"]],
+  ["Quelle distance fait un marathon ?", ["42,195 km","40 km","21,1 km","50 km"]],
+  ["Quelle est la vitesse de la lumière, environ ?", ["300 000 km/s","30 000 km/s","3 000 km/s","3 millions de km/s"]],
+  ["Quel instrument mesure la pression atmosphérique ?", ["Le baromètre","Le thermomètre","L'hygromètre","L'anémomètre"]],
+  ["Dans quel pays sont nés les Jeux olympiques antiques ?", ["La Grèce","L'Italie","L'Égypte","La Turquie"]],
+  ["Combien de cœurs a une pieuvre ?", ["3","1","2","8"]],
+  ["Quelle est la capitale de l'Espagne ?", ["Madrid","Barcelone","Séville","Valence"]],
+  ["Quel est le plus grand désert chaud du monde ?", ["Le Sahara","Le désert de Gobi","Le Kalahari","Le désert d'Arabie"]],
+  ["Combien de dents compte la dentition complète d'un adulte ?", ["32","28","30","36"]],
+  ["Quel peintre s'est coupé une partie de l'oreille ?", ["Vincent van Gogh","Paul Gauguin","Claude Monet","Pablo Picasso"]],
+  ["Quelle vitamine la peau fabrique-t-elle grâce au soleil ?", ["La vitamine D","La vitamine C","La vitamine A","La vitamine B12"]],
+  ["Qui a écrit « Le Petit Prince » ?", ["Antoine de Saint-Exupéry","Jules Verne","Albert Camus","Marcel Pagnol"]]
+];
+function qzPrep(list){
+  return list.map(([q, c])=>{ const o = shuffle(c.map((t, i)=>({t, ok:i === 0}))); return {q, c:o.map(x=>x.t), a:o.findIndex(x=>x.ok)}; });
+}
+async function qzFromAI(signal){
+  const prompt = `Prépare un quiz de 10 questions en français sur le thème « ${QZ_THEMES[qzTheme]} », de difficulté progressive (facile au début, plus dur à la fin), sans répéter les questions les plus classiques.
+Uniquement des faits sûrs et vérifiables, avec une seule bonne réponse possible.
+Réponds seulement avec un tableau JSON, sans aucun texte autour : [{"q":"la question","c":["bonne réponse","mauvaise réponse","mauvaise réponse","mauvaise réponse"]}]
+La bonne réponse est toujours la première du tableau c. Chaque réponse fait 60 caractères au plus.`;
+  const r = await AI(prompt, {...modelOpts(), signal, cache:false});
+  const txt = String((r && r.text) || ""), s = txt.indexOf("["), e = txt.lastIndexOf("]");
+  const arr = JSON.parse(txt.slice(s, e + 1));
+  const ok = (Array.isArray(arr) ? arr : []).filter(x=>x && typeof x.q === "string" && x.q.trim() && Array.isArray(x.c) && x.c.length === 4
+    && x.c.every(t=>typeof t === "string" && t.trim()) && new Set(x.c.map(t=>t.trim().toLowerCase())).size === 4).slice(0, 10);
+  if(ok.length < 10) throw new Error("quiz incomplet");
+  return qzPrep(ok.map(x=>[x.q.trim().slice(0, 220), x.c.map(t=>t.trim().slice(0, 80))]));
+}
+async function qzStart(){
+  Object.assign(G, {qs:null, i:0, score:0, src:"arene"});
+  const g = G;
+  arcFrame("Quiz", `<div class="arc-big" style="font-size:20px">${AI ? "Orion prépare les questions…" : "Préparation…"}</div>`);
+  let qs = null;
+  if(AI){
+    g.ctl = new AbortController();
+    try{ qs = await qzFromAI(g.ctl.signal); }catch(e){ if(G === g) toast("Quiz", "Orion n'a pas pu préparer les questions : place aux questions de l'Arène."); }
+    if(G !== g) return;
+    g.ctl = null;
+    if(qs) g.src = "orion";
+  }
+  g.qs = qs || qzPrep(shuffle(QZ_BANK.slice()).slice(0, 10));
+  qzShow();
+}
+function qzShow(){
+  const q = G.qs[G.i]; G.lock = false; G.qt0 = Date.now();
+  arcBody(`<div class="arc-stat"><span>Question <b>${G.i + 1}</b> / ${G.qs.length}</span><span>Score <b>${G.score}</b></span></div>
+    <div class="sub" style="font-size:12px;color:var(--mute)">${esc(G.src === "orion" ? "Questions d'Orion · " + QZ_THEMES[qzTheme] : "Questions de l'Arène")}</div>
+    <div class="arc-bar"><i id="qzBar" style="width:100%;transition:none"></i></div>
+    <div class="arc-q">${esc(q.q)}</div>
+    <div class="arc-opts">${q.c.map((t, i)=>`<button class="arc-opt" type="button" data-act="arc-ans" data-k="${i}" id="qo${i}">${esc(t)}</button>`).join("")}</div>`);
+  if(G.qzI) clearInterval(G.qzI);
+  G.qzI = arcEvery(()=>{
+    if(G.lock) return;
+    const left = Math.max(0, 15000 - (Date.now() - G.qt0)), bar = $("#qzBar");
+    if(bar) bar.style.width = (left / 150) + "%";
+    if(!left) qzAnswer(-1);
+  }, 100);
+}
+function qzAnswer(i){
+  if(!G || G.kind !== "quiz" || !G.qs || G.lock) return;
+  G.lock = true;
+  const q = G.qs[G.i], good = i === q.a;
+  if(good){ G.score++; tone(880, .12); } else tone(180, .3);
+  const ok = $("#qo" + q.a); if(ok) ok.classList.add("good");
+  if(!good && i >= 0){ const b = $("#qo" + i); if(b) b.classList.add("bad"); }
+  document.querySelectorAll(".arc-opt").forEach(b=>{ b.disabled = true; });
+  if(i < 0){ const bar = $("#qzBar"); if(bar && bar.parentNode) bar.parentNode.insertAdjacentHTML("afterend", `<div class="sub" style="color:var(--red)">Temps écoulé</div>`); }
+  arcLater(()=>{
+    G.i++;
+    if(G.i < G.qs.length){ qzShow(); return; }
+    arcEnd("quiz", G.score, [G.src === "orion" ? `Questions d'Orion · ${QZ_THEMES[qzTheme]}` : "Questions de l'Arène"]);
+  }, i < 0 ? 1700 : 1100);
+}
+
+/* ---------- Portails : combat au tour par tour, la force du chasseur vient de ses vraies stats ---------- */
+const GATES = [
+  {r:"E", m:1,    mobs:[["Gobelin","👺"],["Loup gris","🐺"]], boss:["Chef gobelin","👹"]},
+  {r:"D", m:1.45, mobs:[["Squelette","💀"],["Araignée géante","🕷️"]], boss:["Ogre des cavernes","🧌"]},
+  {r:"C", m:2.05, mobs:[["Homme-lézard","🦎"],["Orc guerrier","🪓"]], boss:["Chevalier maudit","⚔️"]},
+  {r:"B", m:2.9,  mobs:[["Golem de pierre","🗿"],["Spectre","👻"]], boss:["Liche","☠️"]},
+  {r:"A", m:3.9,  mobs:[["Wyverne","🐉"],["Démon cornu","😈"]], boss:["Seigneur démon","👿"]},
+  {r:"S", m:5.2,  mobs:[["Ombre vivante","🌑"],["Titan de glace","🧊"]], boss:["Roi des abysses","🐲"]}
+];
+const SKILL_MP = 8;
+function hunter(){
+  const v = k => Math.max(0, statVal((S.stats && S.stats[k]) || 0) - 10);
+  return {pvMax:60 + v("VIT") * 4, atk:8 + v("FOR"), mpMax:20 + v("INT") * 2, skill:14 + Math.round(v("INT") * 1.5),
+    potions:Math.min(5, 2 + Math.floor(v("MEN") / 5)), crit:Math.min(.4, .08 + v("DIS") * .01), dodge:Math.min(.25, .05 + v("CHA") * .005)};
+}
+const dgUnlocked = i => i === 0 || arcCleared(GATES[i - 1].r);
+function dgCanEnter(r){
+  const i = GATES.findIndex(g=>g.r === r); if(i < 0) return false;
+  if(!dgUnlocked(i)){ toast("Portails", `Ferme d'abord un portail de rang ${GATES[i - 1].r}.`, "red"); return false; }
+  return true;
+}
+function dgStart(r){
+  const gi = GATES.findIndex(g=>g.r === r), h = hunter();
+  Object.assign(G, {gate:GATES[gi], gi, h, pv:h.pvMax, mp:h.mpMax, pots:h.potions, room:0});
+  arcFrame(`Portail de rang ${r}`, "");
+  dgRoom();
+}
+function dgRoom(){
+  const g = G.gate, boss = G.room === 2, base = boss ? g.boss : g.mobs[G.room];
+  const pv = Math.round((boss ? 46 : 22) * g.m);
+  G.foe = {n:base[0], ic:base[1], pv, pvMax:pv, atk:(boss ? 7 : 5) * g.m, boss, charge:false};
+  G.turn = 0; G.busy = false;
+  G.log = [boss ? `Le gardien du portail apparaît : ${base[0]}.` : `Un monstre surgit : ${base[0]}.`];
+  dgDraw();
+}
+function dgDraw(shake){
+  const h = G.h, f = G.foe, pct = (a, b) => Math.max(0, a / b * 100).toFixed(1), off = G.busy ? " disabled" : "";
+  arcBody(`<div class="arc-stat"><span>Salle <b>${G.room + 1}</b> / 3</span><span>Potions <b>${G.pots}</b></span></div>
+    <div class="arc-foe${shake ? " shake" : ""}"><div class="ic" aria-hidden="true">${f.ic}</div>
+      <div class="lbl">${esc(f.n)}${f.boss ? ` <span class="tag" style="color:var(--gold);border-color:var(--gold)">gardien</span>` : ""}</div>
+      <div class="arc-bar foe"><i style="width:${pct(f.pv, f.pvMax)}%"></i></div>
+      <div class="sub">${Math.max(0, f.pv)} / ${f.pvMax} PV${f.charge ? ` · <b style="color:var(--red)">prépare une attaque puissante : défends-toi !</b>` : ""}</div></div>
+    <div class="lbl">${esc(pn())}</div>
+    <div class="arc-bar hp"><i style="width:${pct(G.pv, h.pvMax)}%"></i></div><div class="sub">${Math.max(0, G.pv)} / ${h.pvMax} PV</div>
+    <div class="arc-bar mp"><i style="width:${pct(G.mp, h.mpMax)}%"></i></div><div class="sub">${G.mp} / ${h.mpMax} mana</div>
+    <div class="arc-acts">
+      <button class="btn" type="button" data-act="arc-dg" data-k="atk"${off}>Attaquer</button>
+      <button class="btn" type="button" data-act="arc-dg" data-k="skill"${G.busy || G.mp < SKILL_MP ? " disabled" : ""}>Lame de mana · ${SKILL_MP} mana</button>
+      <button class="btn ghost" type="button" data-act="arc-dg" data-k="def"${off}>Se défendre</button>
+      <button class="btn ghost" type="button" data-act="arc-dg" data-k="pot"${G.busy || !G.pots || G.pv >= h.pvMax ? " disabled" : ""}>Potion (${G.pots})</button>
+    </div>
+    <div class="arc-log" aria-live="polite">${G.log.slice(0, 4).map(l=>`<div>${esc(l)}</div>`).join("")}</div>`);
+}
+const vary = x => x * (.85 + Math.random() * .3);
+function dgAction(k){
+  if(!G || G.kind !== "donjon" || G.busy || !G.foe) return;
+  const h = G.h, f = G.foe; let def = false;
+  if(k === "atk"){
+    const crit = Math.random() < h.crit, d = Math.round(vary(h.atk) * (crit ? 1.8 : 1));
+    f.pv -= d; G.log.unshift(crit ? `Coup critique ! ${d} dégâts.` : `Tu frappes : ${d} dégâts.`); tone(crit ? 990 : 720, .1);
+  } else if(k === "skill"){
+    if(G.mp < SKILL_MP) return;
+    G.mp -= SKILL_MP; const d = Math.round(vary(h.skill));
+    f.pv -= d; G.log.unshift(`Lame de mana : ${d} dégâts.`); tone(1180, .15);
+  } else if(k === "def"){
+    def = true; G.mp = Math.min(h.mpMax, G.mp + 4); G.log.unshift("Tu te mets en garde (+4 mana).");
+  } else if(k === "pot"){
+    if(!G.pots || G.pv >= h.pvMax) return;
+    G.pots--; const heal = Math.round(h.pvMax * .4); G.pv = Math.min(h.pvMax, G.pv + heal);
+    G.log.unshift(`Potion : +${heal} PV.`); tone(520, .2);
+  } else return;
+  G.mp = Math.min(h.mpMax, G.mp + 2);
+  if(f.pv <= 0){ dgWin(); return; }
+  G.busy = true; dgDraw(true);
+  arcLater(()=>dgFoeTurn(def), 600);
+}
+// Le gardien prévient un tour à l'avance avant une attaque puissante : se défendre à ce moment-là change tout.
+function dgFoeTurn(def){
+  const h = G.h, f = G.foe; G.turn++;
+  if(f.boss && !f.charge && G.turn % 3 === 2){ f.charge = true; G.log.unshift(`${f.n} rassemble ses forces…`); }
+  else {
+    const strong = f.charge; f.charge = false;
+    if(!strong && Math.random() < h.dodge) G.log.unshift(`Tu esquives l'attaque de ${f.n}.`);
+    else {
+      let d = vary(f.atk) * (strong ? 1.7 : 1); if(def) d *= .45;
+      d = Math.max(1, Math.round(d)); G.pv -= d;
+      G.log.unshift(`${f.n} ${strong ? "déchaîne une attaque puissante" : "attaque"} : −${d} PV${def ? " (paré)" : ""}.`);
+      tone(strong ? 140 : 220, .15);
+    }
+  }
+  if(G.pv <= 0){ G.pv = 0; dgDraw(); arcLater(dgLose, 800); return; }
+  G.busy = false; dgDraw();
+}
+function dgWin(){
+  const f = G.foe; tone(880, .2);
+  if(G.room === 2){
+    const a = arcade(), r = G.gate.r, first = !a.cleared.includes(r), next = GATES[G.gi + 1];
+    if(first) a.cleared.push(r);
+    arcEnd("donjon", 0, [`${f.n} est vaincu. Le portail de rang ${r} se referme.`,
+      first ? (next ? `Le portail de rang ${next.r} s'ouvre.` : "Tu as fermé tous les portails.") : "Tu avais déjà fermé ce portail."], {win:true, r});
+    return;
+  }
+  const rest = Math.round(G.h.pvMax * .25);
+  G.pv = Math.min(G.h.pvMax, G.pv + rest); G.mp = Math.min(G.h.mpMax, G.mp + 6); G.busy = true;
+  arcBody(`<div class="arc-big">Victoire</div><p style="text-align:center">${esc(f.n)} est vaincu.<br>Tu reprends ton souffle : +${rest} PV, +6 mana.</p>
+    <div class="btns" style="justify-content:center"><button class="btn big" type="button" data-act="arc-next">${G.room === 1 ? "Affronter le gardien" : "Salle suivante"}</button></div>`);
+}
+function dgNextRoom(){ if(!G || G.kind !== "donjon") return; G.room++; dgRoom(); }
+function dgLose(){
+  arcEnd("donjon", 0, [`${G.foe.n} t'a mis hors combat (salle ${G.room + 1} sur 3).`, "Ta force vient de tes vraies stats : avance dans tes quêtes pour revenir plus fort."], {win:false, r:G.gate.r});
+}
+
+/* ---------- onglet Arène ---------- */
+function vArene(){
+  if(arcRewards()) save();
+  const sh = shop(), free = arcFreeLeft(), done = dayComplete(), h = hunter(), pctf = x => Math.round(x * 100) + " %";
+  const tickets = !DAILY.length ? `Une partie coûte ${ARC_COST} or.`
+    : done ? (free ? `Quêtes du jour terminées : <b style="color:var(--gold)">${free} ticket${free > 1 ? "s" : ""} offert${free > 1 ? "s" : ""}</b> aujourd'hui.` : `Tes ${ARC_FREE} tickets du jour sont utilisés. Une partie de plus coûte ${ARC_COST} or.`)
+    : `Termine toutes tes quêtes du jour pour gagner <b style="color:var(--gold)">${ARC_FREE} tickets offerts</b>. Sinon, une partie coûte ${ARC_COST} or.`;
+  const play = (k, extra) => `<button class="btn" type="button" data-act="arc-play" data-k="${k}"${extra || ""}>Jouer · ${arcPriceTxt()}</button>`;
+  const card = (k, more) => { const g = ARC_GAMES[k], b = arcBest(k);
+    return win(g.n, b ? `record ${arcScore(k, b)}` : "pas encore joué", `<p style="margin:0 0 10px;font-size:13px;color:var(--mute)">${g.d}</p>${more || ""}<div class="btns">${play(k)}</div>`, "", "c4"); };
+  const themeSel = AI ? `<div class="fld" style="margin-bottom:10px"><label for="qzTheme">Thème (questions d'Orion)</label><select id="qzTheme">${Object.entries(QZ_THEMES).map(([k, t])=>`<option value="${k}" ${k === qzTheme ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div>` : "";
+  const gates = GATES.map((g, i)=>{ const cl = arcCleared(g.r), open = dgUnlocked(i);
+    return `<div class="row" style="flex-wrap:wrap"><div class="rank" style="width:34px;height:34px;font-size:16px;flex:0 0 34px">${g.r}</div>
+      <div class="grow" style="min-width:50%"><div class="lbl">Portail de rang ${g.r}</div><div class="sub">${esc(g.mobs[0][0])}, ${esc(g.mobs[1][0])} puis ${esc(g.boss[0])}</div></div>
+      ${cl ? `<span class="tag ok">fermé</span>` : ""}${open ? `<button class="btn${cl ? " ghost" : ""}" type="button" data-act="arc-play" data-k="donjon" data-r="${g.r}">Entrer · ${arcPriceTxt()}</button>` : `<span class="tag">🔒 rang ${GATES[i - 1].r} d'abord</span>`}</div>`; }).join("");
+  const rTitles = TITLES.filter(x=>x.how.startsWith("Arène")).map(x=>{ const got = S.titles.includes(x.t);
+    return `<div class="row" style="flex-wrap:wrap"><div class="grow" style="min-width:60%"><div class="lbl" style="font-size:14px">Titre : ${esc(x.t)}</div><div class="sub">${esc(x.how.replace(/^Arène · /, ""))}</div></div>${got ? wearBtn(x.t) : `<span class="tag">à débloquer</span>`}</div>`; }).join("");
+  const rItems = ARC_ITEMS.map(([cat, id, , how])=>{ const got = shop().avatarOwned.includes(avKey(cat, id));
+    return `<div class="row" style="flex-wrap:wrap"><div class="grow" style="min-width:60%"><div class="lbl" style="font-size:14px">${esc(AV[cat].n)} : ${esc(avOpt(cat, id)[1])}</div><div class="sub">${esc(how)}</div></div>${got ? `<button class="btn ghost" type="button" data-act="tab" data-k="boutique">Équiper</button>` : `<span class="tag">à débloquer</span>`}</div>`; }).join("");
+  return `<div class="grid">
+    ${win("Arène", `${sh.gold} or${free ? ` · ${free} ticket${free > 1 ? "s" : ""}` : ""}`, `<p style="margin:0 0 6px">${tickets}</p>
+      <p style="margin:0;font-size:12px;color:var(--mute)">Les mini-jeux sont une récompense : ils ne rapportent ni XP ni or, seulement des titres et des objets d'avatar introuvables ailleurs. Ta progression reste celle de la vraie vie.</p>`, "", "c12")}
+    ${card("reflexes")}${card("memoire")}${card("quiz", themeSel)}
+    ${win("Portails", `${arcade().cleared.length} / ${GATES.length} fermés`, `<p style="margin:0 0 6px;font-size:13px;color:var(--mute)">Trois salles par portail, la dernière gardée par un boss. Ta force vient de tes vraies stats : Vitalité pour les PV, Force pour l'attaque, Intelligence pour le mana et la Lame de mana, Mental pour les potions, Discipline pour les coups critiques, Charisme pour l'esquive.</p>
+      <p style="margin:0 0 10px;font-family:var(--f-mono);font-size:12px">PV ${h.pvMax} · Attaque ${h.atk} · Mana ${h.mpMax} · Lame ${h.skill} · Potions ${h.potions} · Critique ${pctf(h.crit)} · Esquive ${pctf(h.dodge)}</p>
+      <div class="list">${gates}</div>`, "", "c12")}
+    ${win("Récompenses de l'Arène", "elles se méritent, sans or", `<div class="list">${rTitles}${rItems}</div>`, "", "c12")}
+  </div>`;
+}
+document.addEventListener("change", e=>{ if(e.target && e.target.id === "qzTheme" && QZ_THEMES[e.target.value]){ qzTheme = e.target.value; try{ localStorage.setItem(KEY + "-qz", qzTheme); }catch(err){} } });
+
 /* ---------- conseils d'Orion AI : calculés sur l'appareil à partir de ton activité récente ---------- */
 const since = (arr, days) => (arr || []).filter(x=>x && x.d && x.d >= daysAgo(days - 1));
 function advice(){
@@ -835,7 +1328,7 @@ function blankState(){
     cfg:defaultCfg(), conso:{items:{}, saved:0},
     sleep:{target:8,bedtime:"23:30",log:[]}, workouts:[], bodyweight:[],
     code:{skills:[],sessions:[]}, books:[], journal:[], savings:{goals:[],log:[]},
-    social:{log:[],weekly:""}, jarvis:[], research:[], shop:defaultShop(), classes:{list:[]}, surprise:defaultSurprise(), defi:defaultDefi()};
+    social:{log:[],weekly:""}, jarvis:[], research:[], shop:defaultShop(), classes:{list:[]}, surprise:defaultSurprise(), defi:defaultDefi(), arcade:defaultArcade()};
 }
 
 /* ================= persistence ================= */
@@ -879,6 +1372,7 @@ function migrate(){
   shop();
   classes();
   surprise();
+  arcade();
   ensureConso();
 }
 migrate();
@@ -1321,7 +1815,7 @@ function renderView(){
   const sb = $("#settingsBtn"); if(sb) sb.hidden = !NATIVE;
   const pc = NATIVE && window.SystemeApp.desktop, wc = $("#winctl"); if(wc) wc.hidden = !pc; if(pc && document.body && document.body.classList) document.body.classList.add("pc-app");
   const v = $("#view");
-  v.innerHTML = ({statut:vStatut,quetes:vQuetes,corps:vCorps,vitalite:vVitalite,esprit:vEsprit,fortune:vFortune,boutique:vBoutique,social:vSocial,recherche:vRecherche}[tab] || vStatut)();
+  v.innerHTML = ({statut:vStatut,quetes:vQuetes,corps:vCorps,vitalite:vVitalite,esprit:vEsprit,fortune:vFortune,boutique:vBoutique,arene:vArene,social:vSocial,recherche:vRecherche}[tab] || vStatut)();
   const jv = $("#jv"); if(jv) jv.scrollTop = jv.scrollHeight;
   $("#soundBtn").textContent = "Son : " + (S.sound?"activé":"coupé");
 }
@@ -1338,6 +1832,7 @@ const TAB_ICONS = {
   statut:'<path d="M12 2l8.66 5v10L12 22l-8.66-5V7z"/><path d="M12 8v8M8 12h8"/>',
   quetes:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>',
   boutique:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  arene:'<path d="M4 4l10 10M4 4h4M4 4v4"/><path d="M20 4L10 14M20 4h-4M20 4v4"/><path d="M12.5 15.5l3 3M11.5 15.5l-3 3M17 17l3 3M7 17l-3 3"/>',
   corps:'<path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/>',
   vitalite:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
   esprit:'<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h6"/>',
@@ -2096,7 +2591,8 @@ const TAB_RESET = {
   fortune:{what:"les objectifs et versements d'épargne", keys:["savings"]},
   social:{what:"l'historique des quêtes sociales", keys:["social"]},
   recherche:{what:"l'historique des recherches", keys:["research"]},
-  boutique:{what:"ton or, les titres et éléments d'avatar achetés et l'historique des achats", keys:["shop"]}
+  boutique:{what:"ton or, les titres et éléments d'avatar achetés et l'historique des achats", keys:["shop"]},
+  arene:{what:"tes records de l'Arène et les portails fermés", keys:["arcade"]}
 };
 function resetTab(t){
   const b = blankState();
@@ -2127,6 +2623,7 @@ document.addEventListener("click", e=>{
   if(act==="tab"){ tab = b.dataset.k; try{ localStorage.setItem(KEY+"-tab",tab); }catch(err){} render(); window.scrollTo({top:0}); return; }
   if(act==="close-lvl"){ if(e.target===b || b.tagName==="BUTTON") $("#overlay").innerHTML=""; return; }
   if(act==="pseudo"){ openPseudo(false); return; }
+  if(act.startsWith("arc-")){ arcAct(act, b); return; }
   if(act==="defi-done"){ arm("defiDone", "Vraiment fait ?", ()=>{ completeDefi(); checkTitles(); save(); render(); }); return; }
   if(act==="edit"){ openEdit(b.dataset.kind, b.dataset.id); return; }
   if(act==="edit-close"){ closeEdit(); return; }
