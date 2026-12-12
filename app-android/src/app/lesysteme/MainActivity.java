@@ -14,6 +14,7 @@ import android.view.WindowInsets;
 import android.widget.FrameLayout;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -69,6 +70,22 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 return ouvrirDehors(req.getUrl());
+            }
+            // Images du jeu (dossier img des ressources) : servies directement par l'app,
+            // sans dépendre des règles d'accès aux fichiers du WebView.
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+                Uri u = req.getUrl();
+                String p = u.getPath();
+                if (!"file".equals(u.getScheme()) || p == null || !p.startsWith("/android_asset/img/") || p.contains("..")) return null;
+                String nom = p.substring("/android_asset/".length());
+                String type = nom.endsWith(".png") ? "image/png" : nom.endsWith(".jpg") || nom.endsWith(".jpeg") ? "image/jpeg" : nom.endsWith(".webp") ? "image/webp" : nom.endsWith(".js") ? "text/javascript" : null;
+                if (type == null) return null;
+                try {
+                    return new WebResourceResponse(type, null, getAssets().open(nom));
+                } catch (java.io.IOException e) {
+                    return null;
+                }
             }
         });
 

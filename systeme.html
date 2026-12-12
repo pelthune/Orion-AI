@@ -448,6 +448,7 @@ details.res[open] summary{margin-bottom:8px}
   <main id="view"></main>
   <div class="foot">
     <span id="syncInfo" class="tag">Synchro : connexion…</span>
+    <span id="verInfo" class="tag"></span>
     <button class="btn ghost" data-act="sound" id="soundBtn">Son : activé</button>
     <button class="btn ghost" data-act="pseudo" type="button">Modifier mon pseudo</button>
     <button class="btn ghost" data-act="settings" type="button" id="settingsBtn" hidden>Réglages & profils</button>
@@ -912,6 +913,7 @@ function avatarSVG(look, cls, label){
 const ART = window.ORION_ART && typeof window.ORION_ART === "object" ? window.ORION_ART : {};
 const art = k => ART[k] || "";
 const PORTRAITS = Object.keys(ART).filter(k=>/^avatar-\d+$/.test(k)).sort();
+{ const vi = document.getElementById("verInfo"); if(vi){ const n = Object.keys(ART).length; vi.textContent = "Orion AI" + (window.ORION_VERSION ? " " + window.ORION_VERSION : "") + " · " + (n ? n + " images" : "images non chargées"); } }
 // Portraits exclusifs : jamais en vente, gagnés par des exploits.
 const PORTRAIT_EXCL = [
   {k:"avatar-monarque", n:"Monarque", how:"Réussir une quête spéciale de la semaine (Défi ×2)", ok:()=>shop().avatarOwned.includes("aura:monarque")},

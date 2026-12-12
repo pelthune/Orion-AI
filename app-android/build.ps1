@@ -38,8 +38,8 @@ if (-not $bt -or -not $plat -or [int]($plat.Name -replace '\D', '') -lt 36) { th
 $jar = Join-Path $plat.FullName "android.jar"
 "Outils : JDK $jdk · build-tools $(Split-Path $bt -Leaf) · $($plat.Name)"
 $out   = Join-Path $root "build"
-$versionCode = "16"
-$versionName = "3.4"
+$versionCode = "17"
+$versionName = "3.4.1"
 $env:JAVA_HOME = $jdk
 $env:Path = "$jdk\bin;$env:Path"
 $utf8 = New-Object System.Text.UTF8Encoding $false
@@ -60,18 +60,20 @@ if ((Test-Path $cfgFile) -and -not $public) {
   $cfgJs = "window.SYSTEME_CONFIG = {};"
   "   synchro : pas de supabase.json, l'app gardera les données sur le téléphone"
 }
+$cfgJs += " window.ORION_VERSION = ""$versionName"";"
 [IO.File]::WriteAllText("$out\assets\config.js", $cfgJs, $utf8)
+# Images du jeu (avatars, décors, salles…) : dossier graphismes\web\img, préparé par graphismes\preparer-images.ps1.
+# La liste des images (art.js) est mise directement dans la page : un fichier de moins à charger.
+$web = Join-Path (Split-Path $root) "graphismes\web"
+if (-not (Test-Path (Join-Path $web "img\art.js"))) { throw "Images introuvables : lance d'abord graphismes\preparer-images.ps1" }
+$artJs = [IO.File]::ReadAllText((Join-Path $web "img\art.js"), $utf8)
 Copy-Item (Join-Path $root "web\native.js") "$out\assets\native.js"
 # Politique de sécurité (CSP) : la page ne peut charger que ses propres scripts et les polices Google,
 # et ne peut contacter aucun serveur elle-même (tout passe par le pont natif, qui filtre les serveurs).
 $csp = "default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' file: data: blob:; media-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
 $head = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + $csp + '"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark">' +
-        '<script src="config.js"></script><script src="img/art.js"></script><script src="native.js"></script></head><body style="margin:0">'
+        '<script src="config.js"></script><script>' + $artJs + '</script><script src="native.js"></script></head><body style="margin:0">'
 [IO.File]::WriteAllText("$out\assets\index.html", $head + $page + "</body></html>", $utf8)
-
-# Images du jeu (avatars, décors, salles…) : dossier graphismes\web\img, préparé par graphismes\preparer-images.ps1.
-$web = Join-Path (Split-Path $root) "graphismes\web"
-if (-not (Test-Path (Join-Path $web "img\art.js"))) { throw "Images introuvables : lance d'abord graphismes\preparer-images.ps1" }
 "2/7 Ressources"
 Run "$bt\aapt2.exe" @("compile", "--dir", "$root\res", "-o", "$out\res.zip")
 Run "$bt\aapt2.exe" @("link", "-o", "$out\base.apk", "-I", $jar, "--manifest", "$root\AndroidManifest.xml",
