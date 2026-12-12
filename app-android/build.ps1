@@ -9,9 +9,10 @@
 #   -public : APK à partager publiquement, SANS le serveur de supabase.json (résultat : public\orionai.apk)
 #   -play   : fichier pour Google Play, toujours sans serveur (résultat : play\orionai.aab)
 #             demande bundletool dans outils\bundletool\ (github.com/google/bundletool/releases)
-param([string]$jdk = "", [string]$sdk = "", [switch]$public, [switch]$play)
+param([string]$jdk = "", [string]$sdk = "", [switch]$public, [switch]$play, [switch]$diag)
+# -diag   : version publique de diagnostic des images (résultat : public\orionai-diag.apk)
 $ErrorActionPreference = "Stop"
-if ($play) { $public = [switch]$true }
+if ($play -or $diag) { $public = [switch]$true }
 $root  = $PSScriptRoot
 
 function Trouver-Jdk {
@@ -38,8 +39,8 @@ if (-not $bt -or -not $plat -or [int]($plat.Name -replace '\D', '') -lt 36) { th
 $jar = Join-Path $plat.FullName "android.jar"
 "Outils : JDK $jdk · build-tools $(Split-Path $bt -Leaf) · $($plat.Name)"
 $out   = Join-Path $root "build"
-$versionCode = "18"
-$versionName = "3.4.2"
+$versionCode = "20"
+$versionName = "3.5"
 $env:JAVA_HOME = $jdk
 $env:Path = "$jdk\bin;$env:Path"
 $utf8 = New-Object System.Text.UTF8Encoding $false
@@ -61,6 +62,7 @@ if ((Test-Path $cfgFile) -and -not $public) {
   "   synchro : pas de supabase.json, l'app gardera les données sur le téléphone"
 }
 $cfgJs += " window.ORION_VERSION = ""$versionName""; window.ORION_ART_BASE = ""https://appassets.androidplatform.net/"";"
+if ($diag) { $cfgJs += " window.ORION_DIAG = true;" }
 [IO.File]::WriteAllText("$out\assets\config.js", $cfgJs, $utf8)
 # Images du jeu (avatars, décors, salles…) : dossier graphismes\web\img, préparé par graphismes\preparer-images.ps1.
 # La liste des images (art.js) est mise directement dans la page : un fichier de moins à charger.
@@ -77,7 +79,7 @@ $head = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-e
 "2/7 Ressources"
 Run "$bt\aapt2.exe" @("compile", "--dir", "$root\res", "-o", "$out\res.zip")
 Run "$bt\aapt2.exe" @("link", "-o", "$out\base.apk", "-I", $jar, "--manifest", "$root\AndroidManifest.xml",
-  "-A", "$out\assets", "-A", $web, "--java", "$out\gen", "--min-sdk-version", "26", "--target-sdk-version", "36",
+  "-A", "$out\assets", "--java", "$out\gen", "--min-sdk-version", "26", "--target-sdk-version", "36",
   "--version-code", $versionCode, "--version-name", $versionName, "$out\res.zip")
 
 "3/7 Java"
@@ -93,6 +95,11 @@ Copy-Item "$out\base.apk" "$out\unsigned.apk"
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 $z = [System.IO.Compression.ZipFile]::Open("$out\unsigned.apk", "Update")
 [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z, "$out\dex\classes.dex", "classes.dex")
+# Images ajoutées ici, avec des barres « / » : aapt2 sous Windows écrit « assets/img\fichier »,
+# un nom qu'Android ne trouve pas (images cassées sur téléphone).
+foreach ($f in Get-ChildItem (Join-Path $web "img") -File) {
+  [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z, $f.FullName, "assets/img/" + $f.Name, [System.IO.Compression.CompressionLevel]::NoCompression)
+}
 $z.Dispose()
 Run "$bt\zipalign.exe" @("-f", "-p", "4", "$out\unsigned.apk", "$out\aligned.apk")
 
@@ -110,7 +117,7 @@ $pw = (Get-Content $pwFile -Raw).Trim()
 
 "7/7 Signature"
 $apk = Join-Path $root "orionai-perso.apk"
-if ($public) { New-Item -ItemType Directory -Force (Join-Path $root "public") | Out-Null; $apk = Join-Path $root "public\orionai.apk" }
+if ($public) { New-Item -ItemType Directory -Force (Join-Path $root "public") | Out-Null; $apk = Join-Path $root $(if ($diag) { "public\orionai-diag.apk" } else { "public\orionai.apk" }) }
 Run "$bt\apksigner.bat" @("sign", "--ks", $ks, "--ks-key-alias", "systeme", "--ks-pass", "pass:$pw", "--key-pass", "pass:$pw", "--out", $apk, "$out\aligned.apk")
 Run "$bt\apksigner.bat" @("verify", "--print-certs", $apk) | Select-Object -First 1
 "APK prêt : $apk ($([math]::Round((Get-Item $apk).Length / 1KB)) Ko) · version $versionName"

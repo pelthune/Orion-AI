@@ -363,6 +363,15 @@ public class Bridge {
 
     // ---------------------------------------------------------------- clé API (gardée dans l'app, jamais renvoyée à la page)
 
+    /** Diagnostic des images : journal du WebView + test de décodage d'une image des ressources. */
+    @JavascriptInterface public String diag() {
+        String t;
+        try (java.io.InputStream in = act.getAssets().open("img/avatar-01.jpg")) {
+            android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeStream(in);
+            t = b == null ? "DECODAGE avatar-01.jpg : échec" : "DECODAGE avatar-01.jpg : " + b.getWidth() + "x" + b.getHeight();
+        } catch (Exception e) { t = "DECODAGE avatar-01.jpg : " + e; }
+        return t + "\nWebView : " + (android.os.Build.VERSION.SDK_INT >= 26 && android.webkit.WebView.getCurrentWebViewPackage() != null ? android.webkit.WebView.getCurrentWebViewPackage().packageName + " " + android.webkit.WebView.getCurrentWebViewPackage().versionName : "?") + "\n" + MainActivity.DIAG;
+    }
     @JavascriptInterface public boolean hasKey(String p) { String[] f = fournisseur(p); return f != null && !lireCle(f[0]).isEmpty(); }
     @JavascriptInterface public void setKey(String p, String k) { String[] f = fournisseur(p); if (f != null) ecrireCle(f[0], k); }
     @JavascriptInterface public void clearKey(String p) { String[] f = fournisseur(p); if (f != null) prefs.edit().remove(f[0]).apply(); }

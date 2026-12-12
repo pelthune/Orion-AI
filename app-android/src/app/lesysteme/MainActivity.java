@@ -26,6 +26,10 @@ import org.json.JSONObject;
  * reliée au téléphone par le pont {@link Bridge} (réseau, micro, voix, agenda, rappels).
  */
 public class MainActivity extends Activity {
+    /** Journal de diagnostic des images (version de diagnostic). */
+    static final StringBuffer DIAG = new StringBuffer();
+    static void diag(String t) { if (DIAG.length() < 6000) DIAG.append(t).append("\n"); }
+
 
     static final int REQ_PERMS = 41;
     static final int REQ_DICTEE = 42;
@@ -65,11 +69,25 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         s.setSupportMultipleWindows(false);
 
-        web.setWebChromeClient(new WebChromeClient());
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onConsoleMessage(android.webkit.ConsoleMessage m) {
+                if (m.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR || m.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.WARNING) diag("CONSOLE " + m.message());
+                return false;
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 return ouvrirDehors(req.getUrl());
+            }
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest req, android.webkit.WebResourceError err) {
+                diag("ERREUR " + req.getUrl() + " : " + err.getErrorCode() + " " + err.getDescription());
+            }
+            @Override
+            public void onReceivedHttpError(WebView view, WebResourceRequest req, WebResourceResponse r) {
+                diag("HTTP " + req.getUrl() + " : " + r.getStatusCode());
             }
             // Images du jeu (dossier img des ressources) : servies directement par l'app,
             // sans dépendre des règles d'accès aux fichiers du WebView.
@@ -77,6 +95,7 @@ public class MainActivity extends Activity {
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
                 Uri u = req.getUrl();
                 String p = u.getPath();
+                if (!"https".equals(u.getScheme()) || !"fonts.googleapis.com".equals(u.getHost())) diag("DEMANDE " + u);
                 if (p == null || p.contains("..")) return null;
                 String nom;
                 if ("https".equals(u.getScheme()) && "appassets.androidplatform.net".equals(u.getHost()) && p.startsWith("/img/")) nom = p.substring(1);
@@ -85,8 +104,11 @@ public class MainActivity extends Activity {
                 String type = nom.endsWith(".png") ? "image/png" : nom.endsWith(".jpg") || nom.endsWith(".jpeg") ? "image/jpeg" : nom.endsWith(".webp") ? "image/webp" : nom.endsWith(".js") ? "text/javascript" : null;
                 if (type == null) return null;
                 try {
-                    return new WebResourceResponse(type, null, getAssets().open(nom));
+                    java.io.InputStream in = getAssets().open(nom);
+                    diag("SERVIE " + nom + " (" + in.available() + " octets)");
+                    return new WebResourceResponse(type, null, in);
                 } catch (java.io.IOException e) {
+                    diag("INTROUVABLE " + nom + " : " + e);
                     return new WebResourceResponse("text/plain", "utf-8", 404, "Introuvable", null, new java.io.ByteArrayInputStream(new byte[0]));
                 }
             }

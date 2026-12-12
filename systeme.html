@@ -263,6 +263,8 @@ svg text{fill:var(--mute);font-family:var(--f-mono);font-size:10px}
 /* Images du jeu (DALL·E) : portraits, insignes de rang, salles et décors */
 .portrait{position:relative;margin:0 auto;border-radius:16px;overflow:hidden;border:1px solid var(--glow);box-shadow:0 0 22px rgba(88,184,255,.35)}
 .portrait img{display:block;width:100%;height:auto}
+.acc{position:absolute;pointer-events:none}
+.dg-hero .acc{z-index:1}
 .portrait.awake{border-color:var(--gold)}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}
 .pgrid button{padding:0;border:2px solid var(--line-soft);background:none;border-radius:10px;overflow:hidden;cursor:pointer;aspect-ratio:1}
@@ -929,11 +931,99 @@ const portraitOk = k => PORTRAITS.includes(k) || PORTRAIT_EXCL.some(x=>x.k === k
 const AURA_GLOW = {azur:"#58b8ff", violette:"#a56bff", doree:"#ffc861", flammes:"#ff7a2f", monarque:"#7b2bff"};
 // Portrait choisi (illustration), ou "" pour l'avatar dessiné personnalisable. Par défaut : le premier portrait.
 function portraitOf(){ const p = (S.avatar || {}).portrait; if(p === "dessin") return ""; return p && ART[p] && portraitOk(p) ? p : (PORTRAITS[0] || ""); }
+/* Accessoires posés sur les portraits illustrés (face) et sur la vue de dos en combat.
+   Face : x, y = milieu des yeux (% de l'image), d = écart entre les yeux (% de la largeur),
+   a = inclinaison (degrés), t = haut du crâne (% de la hauteur), r = hauteur / largeur de l'image.
+   Dos : x, y = centre de la tête, w = largeur de la tête (% de la largeur), t = haut de la tête. */
+const ACC_FACE = {
+  "avatar-01":{x:59.2,y:37.3,d:19.5,a:6,t:12,r:.88,e:-1.05,g:1.45}, "avatar-02":{x:57.5,y:38.5,d:19.5,a:6,t:16,r:.89,e:-1.0,g:1.45},
+  "avatar-03":{x:58.9,y:38,d:16,a:3,t:9,r:.88,e:-1.25,g:1.2},       "avatar-04":{x:59.9,y:39.8,d:15.5,a:5,t:14,r:.88,e:-1.25,g:1.4},
+  "avatar-05":{x:59.9,y:34.3,d:16,a:3,t:11,r:.89,e:-1.25,g:1.3},     "avatar-06":{x:56.9,y:36.6,d:16,a:5,t:15,r:.89,e:-1.2,g:1.45},
+  "avatar-07":{x:64,y:32.5,d:14,a:8,t:15,r:.88,e:-1.6,g:1.5},        "avatar-08":{x:60.5,y:34,d:15,a:5,t:13,r:.89,e:-1.3,g:1.5},
+  "avatar-09":{x:61,y:32,d:16,a:4,t:12,r:.9,e:-1.25,g:1.45},         "avatar-10":{x:61,y:36,d:17,a:3,t:15,r:.91,e:-1.3,g:1.4},
+  "avatar-11":{x:62,y:25,d:14,a:5,t:10,r:.9,e:-1.8,g:1.5},            "avatar-12":{x:62,y:33.5,d:16,a:7,t:12,r:.9,e:-1.35,g:1.45},
+  "avatar-conquerant":{x:63.5,y:28,d:15,a:5,t:6,r:.91,e:-1.45,g:1.5}, "avatar-erudit":{x:55,y:30,d:13.5,a:5,t:7,r:.91,e:-1.3,g:1.5},
+  "avatar-monarque":{x:62,y:33.5,d:16,a:3,t:12,r:.91,e:-1.3,g:1.5}
+};
+const ACC_DOS = {
+  "avatar-01":{x:48,y:21,w:34,t:5}, "avatar-02":{x:49,y:21,w:32,t:6}, "avatar-03":{x:51,y:19,w:32,t:4},
+  "avatar-04":{x:46,y:21,w:34,t:5}, "avatar-05":{x:49,y:22,w:33,t:7}, "avatar-06":{x:49,y:22,w:32,t:7},
+  "avatar-07":{x:49,y:21,w:31,t:7}, "avatar-08":{x:46,y:23,w:33,t:8}, "avatar-09":{x:50,y:21,w:32,t:7},
+  "avatar-10":{x:47,y:22,w:33,t:7}, "avatar-11":{x:42,y:19,w:28,t:5}, "avatar-12":{x:47,y:21,w:31,t:5}
+};
+const ACC_DEFS = `<defs>
+  <linearGradient id="acM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b6274"/><stop offset=".45" stop-color="#262a36"/><stop offset="1" stop-color="#11131a"/></linearGradient>
+  <linearGradient id="acS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef3ff"/><stop offset=".5" stop-color="#8c97ad"/><stop offset="1" stop-color="#3c4352"/></linearGradient>
+  <linearGradient id="acG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".4" stop-color="#f2b938"/><stop offset="1" stop-color="#8a5a12"/></linearGradient>
+  <linearGradient id="acL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfe6ff" stop-opacity=".45"/><stop offset=".5" stop-color="#58b8ff" stop-opacity=".12"/><stop offset="1" stop-color="#1b3a66" stop-opacity=".3"/></linearGradient>
+  <filter id="acF" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".55"/></filter>
+  <filter id="acB" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>`;
+// Dessins en unités « 100 = écart entre les yeux » (face) ou « 100 = largeur de la tête » (dos) ; (0,0) = point d'ancrage.
+function accDraw(id, dos, top, pos){
+  // Couronne : bandeau arrondi (vu légèrement de dessus), cinq pointes, pierres.
+  const crown = (y, w) => { const x = w / 2, h = w * .42, c = h * .16, bt = y - h * .3;
+    const pts = [[-1, .55], [-.55, .78], [0, 1], [.55, .78], [1, .55]];
+    const top = pts.map(([px, k], n)=>{ const X = px * x, Y = bt - h * .7 * k + (1 - Math.abs(px)) * -c * .4; const prevX = n ? (pts[n - 1][0] + px) / 2 * x : -x;
+      return (n ? `L${prevX},${bt - h * .12 + (1 - Math.abs((pts[n - 1][0] + px) / 2)) * -c * .5} ` : "") + `L${X},${Y}`; }).join(" ");
+    return `<g filter="url(#acF)">
+      <path d="M${-x},${y} Q0,${y + c} ${x},${y} L${x},${bt} ${top.replace(/^L/, "L")} L${-x},${bt} Z" fill="url(#acG)" stroke="#4a2e05" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M${-x},${bt + h * .02} Q0,${bt + c + h * .02} ${x},${bt + h * .02}" fill="none" stroke="#fff3c4" stroke-width="2.5" opacity=".75"/>
+      <path d="M${-x + 3},${y - 4} Q0,${y + c - 4} ${x - 3},${y - 4}" fill="none" stroke="#6b4508" stroke-width="3" opacity=".8"/>
+      ${pts.map(([px, k])=>`<circle cx="${px * x}" cy="${bt - h * .7 * k + (1 - Math.abs(px)) * -c * .4}" r="${h * .075}" fill="#fff4cf" stroke="#7a5410" stroke-width="1.5"/>`).join("")}
+      <path d="M0,${bt - h * .05} l${h * .11},${h * .14} l${-h * .11},${h * .14} l${-h * .11},${-h * .14} Z" fill="#e3304f" stroke="#5a0c1c" stroke-width="2"/>
+      ${[-.55, .55].map(px=>`<ellipse cx="${px * x}" cy="${bt + h * .12 + (1 - Math.abs(px)) * c * .5}" rx="${h * .08}" ry="${h * .1}" fill="#58b8ff" stroke="#0c2d5a" stroke-width="2"/>`).join("")}
+      <path d="M${-x * .82},${bt - h * .05} L${-x * .82},${bt - h * .42}" stroke="#fff6d6" stroke-width="2.5" opacity=".55" stroke-linecap="round"/></g>`; };
+  if(!dos){
+    // Visages de trois quarts : l'oreille visible est à gauche (pos.e, en écarts d'yeux), l'autre est cachée derrière la tête.
+    const e = (pos.e || -1.2) * 100, f = (pos.g || 1.45) * 100, span = Math.max(-e, f) + 70;
+    if(id === "lunettes") return {w:span * 2, h:120, svg:`<g filter="url(#acF)">
+      <path d="M-79,-6 L${e + 18},-14" stroke="#14161d" stroke-width="5" stroke-linecap="round"/><path d="M75,-6 L${Math.min(f - 30, 98)},-10" stroke="#14161d" stroke-width="5" stroke-linecap="round"/>
+      ${[[-50, 1], [50, .86]].map(([cx, k])=>`<rect x="${cx - 29 * k}" y="-18" width="${58 * k}" height="38" rx="13" fill="url(#acL)" stroke="#14161d" stroke-width="5"/><rect x="${cx - 29 * k}" y="-18" width="${58 * k}" height="38" rx="13" fill="none" stroke="#c9d6ec" stroke-width="1.4" opacity=".8"/><path d="M${cx - 18 * k},-9 l${12 * k},-4" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/>`).join("")}
+      <path d="M-21,-4 Q0,-13 21,-4" fill="none" stroke="#14161d" stroke-width="4.5" stroke-linecap="round"/></g>`};
+    if(id === "casque"){ const T = top + 10, H = (T + 90) * 2, cup = (x, k) => `<rect x="${x - 23 * k}" y="${4 - 2 * k}" width="${46 * k}" height="${76 * k}" rx="${21 * k}" fill="url(#acM)" stroke="#0b0c11" stroke-width="4"/><rect x="${x - 13 * k}" y="${16}" width="${26 * k}" height="${52 * k}" rx="${12 * k}" fill="#0d1a2e" stroke="#58b8ff" stroke-width="2.5"/><circle cx="${x}" cy="${16 + 26 * k}" r="${6 * k}" fill="#9fdcff"/>`;
+      // L'écouteur du côté caché est derrière la tête : l'arceau s'arrête au contour de la tête.
+      const fx = f * .82, band = `M${e},18 C${e - 6},${-T * .85} ${e * .45},${-T} ${(e + fx) / 2},${-T} C${fx * .95},${-T} ${fx + 6},${-T * .7} ${fx},${-T * .25}`;
+      return {w:span * 2, h:H, svg:`<g filter="url(#acF)">
+      <path d="${band}" fill="none" stroke="#0e1016" stroke-width="18" stroke-linecap="round"/><path d="${band}" fill="none" stroke="url(#acM)" stroke-width="11" stroke-linecap="round"/>
+      ${cup(e, 1)}</g>`}; }
+    if(id === "bandeau"){ const fx = f * .85, m = (e + fx) / 2 + 8;
+      return {w:span * 2, h:300, svg:`<g filter="url(#acF)">
+      <path d="M${e + 10},-40 C${e - 25},-30 ${e - 50},0 ${e - 62},48 M${e + 12},-36 C${e - 15},-14 ${e - 30},20 ${e - 32},70" fill="none" stroke="#141725" stroke-width="12" stroke-linecap="round"/>
+      <path d="M${e + 14},-42 Q${m},-98 ${fx},-56" fill="none" stroke="#141725" stroke-width="26" stroke-linecap="round"/>
+      <path d="M${e + 14},-42 Q${m},-98 ${fx},-56" fill="none" stroke="#2b3550" stroke-width="16" stroke-linecap="round"/>
+      <g transform="translate(${m},-72)"><path d="M-34,-13 L34,-13 L37,14 L-37,14 Z" fill="url(#acS)" stroke="#1d2230" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M-10,-6 L0,8 L10,-6 M0,-9 L0,10" fill="none" stroke="#58b8ff" stroke-width="4" stroke-linecap="round"/><path d="M-10,-6 L0,8 L10,-6" fill="none" stroke="#58b8ff" stroke-width="9" opacity=".35" filter="url(#acB)"/></g></g>`}; }
+    if(id === "couronne") return {w:span * 2, h:(top + 60) * 2, svg:`<g transform="translate(${(e + f) / 2 + 10},0)">${crown(-top + 30, 150)}</g>`};
+    return null;
+  }
+  if(id === "casque"){ const T = top + 6, H = (T + 60) * 2;
+    return {w:150, h:H / 100 * 100, svg:`<g filter="url(#acF)">
+      <path d="M-50,8 C-54,${-T * .8} -28,${-T} 0,${-T} C28,${-T} 54,${-T * .8} 50,8" fill="none" stroke="#11131a" stroke-width="10" stroke-linecap="round"/>
+      <path d="M-50,8 C-54,${-T * .8} -28,${-T} 0,${-T} C28,${-T} 54,${-T * .8} 50,8" fill="none" stroke="url(#acM)" stroke-width="6" stroke-linecap="round"/>
+      ${[-1, 1].map(s=>`<rect x="${s * 52 - 11}" y="-4" width="22" height="40" rx="10" fill="url(#acM)" stroke="#0b0c11" stroke-width="2.5"/><path d="M${s * 52},4 v22" stroke="#58b8ff" stroke-width="2.5" stroke-linecap="round"/>`).join("")}</g>`}; }
+  if(id === "bandeau") return {w:150, h:200, svg:`<g filter="url(#acF)">
+    <path d="M-50,-22 Q0,-2 50,-22" fill="none" stroke="#141725" stroke-width="13" stroke-linecap="round"/><path d="M-50,-22 Q0,-2 50,-22" fill="none" stroke="#2b3550" stroke-width="7" stroke-linecap="round"/>
+    <path d="M-2,-12 C-10,15 -20,40 -14,70 M2,-12 C10,18 16,45 12,78" fill="none" stroke="#141725" stroke-width="7" stroke-linecap="round"/><circle cx="0" cy="-12" r="7" fill="#2b3550" stroke="#141725" stroke-width="3"/></g>`};
+  if(id === "couronne") return {w:110, h:(top + 40) * 2, svg:crown(-top + 14, 64)};
+  return null;
+}
+let accSeq = 0;
+// Pour les tests automatiques (planche des accessoires).
+window.OrionTest = Object.assign(window.OrionTest || {}, {accOverlay:(...x)=>accOverlay(...x), art:k=>art(k), faces:()=>Object.keys(ACC_FACE), dos:()=>Object.keys(ACC_DOS)});
+function accOverlay(p, acc, dos){
+  if(!acc || acc === "rien" || !p) return "";
+  const pos = dos ? ACC_DOS[p] : ACC_FACE[p]; if(!pos) return "";
+  const unit = dos ? pos.w : pos.d;                          // % de la largeur de l'image pour 100 unités
+  const top = (pos.y - pos.t) * (dos ? 1 : pos.r) / unit * 100; // distance yeux → haut du crâne, en unités
+  const g = accDraw(acc, dos, top, pos); if(!g) return "";
+  const n = ++accSeq;
+  return `<div class="acc" aria-hidden="true" style="position:absolute;pointer-events:none;z-index:1;left:${pos.x}%;top:${pos.y}%;width:${g.w * unit / 100}%;transform:translate(-50%,-50%) rotate(${pos.a || 0}deg)"><svg viewBox="${-g.w / 2} ${-g.h / 2} ${g.w} ${g.h}" width="100%" style="display:block;overflow:visible">${(ACC_DEFS + g.svg).replace(/\b(ac[MSGLFB])\b/g, "$1" + n)}</svg></div>`;
+}
 function avatarBox(look, width){
   const c = myClass(), p = portraitOf();
   if(p){
     const glow = AURA_GLOW[look.aura];
-    return `<div class="portrait${c ? " awake" : ""}" style="width:${width}px;max-width:70%;${glow ? `box-shadow:0 0 30px ${glow},0 0 8px ${glow}` : ""}"><img src="${art(p)}" alt="Avatar de ${esc(pn())}"></div>`;
+    return `<div class="portrait${c ? " awake" : ""}" style="width:${width}px;max-width:70%;${glow ? `box-shadow:0 0 30px ${glow},0 0 8px ${glow}` : ""}"><img src="${art(p)}" alt="Avatar de ${esc(pn())}">${accOverlay(p, look.acc)}</div>`;
   }
   return `<div style="width:${width}px;max-width:70%;margin:0 auto">${avatarSVG(look, c, "Avatar de " + pn())}</div>`;
 }
@@ -980,8 +1070,8 @@ function vBoutique(){
   const portraits = PORTRAITS.length ? `<div class="label" style="margin-top:10px">Portrait</div><div class="pgrid" style="margin-top:6px">${PORTRAITS.map(k=>`<button type="button" data-act="portrait" data-k="${k}" aria-pressed="${pc === k}" aria-label="Portrait ${k.slice(7)}"><img src="${art(k)}" alt=""></button>`).join("")}${PORTRAIT_EXCL.map(x=>{ const ok = x.ok();
       return `<button type="button" data-act="portrait" data-k="${x.k}" aria-pressed="${pc === x.k}" aria-label="${esc(x.n)}${ok ? "" : " (verrouillé)"}" title="${esc(x.n + " · " + (ok ? "exclusif" : x.how))}" style="position:relative;${ok ? "border-color:var(--gold)" : ""}"><img src="${art(x.k)}" alt="" style="${ok ? "" : "filter:grayscale(1) brightness(.35)"}">${ok ? "" : `<span style="position:absolute;inset:0;display:grid;place-items:center;font-size:22px">🔒</span>`}</button>`; }).join("")}</div>
     <div class="btns" style="margin-top:8px"><button class="btn ghost" type="button" data-act="portrait" data-k="dessin" aria-pressed="${!pc}" style="${!pc ? "border-color:var(--glow);background:rgba(88,184,255,.18)" : ""}">Avatar dessiné, pièce par pièce</button></div>
-    <p style="margin:6px 0 0;font-size:12px;color:var(--mute)">${pc ? "L'aura s'affiche autour du portrait. Pour changer la coiffure, la tenue ou les accessoires, choisis l'avatar dessiné." : ""}</p>` : "";
-  const cats = Object.entries(AV).filter(([cat])=>!pc || cat === "aura").map(([cat, c])=>`<div style="margin-top:10px"><div class="label">${c.n}</div><div class="btns" style="margin-top:6px;flex-wrap:wrap">${c.o.filter(o=>o[2] >= 0 || avOwns(cat, o[0])).map(o=>{
+    <p style="margin:6px 0 0;font-size:12px;color:var(--mute)">${pc ? "L'aura s'affiche autour du portrait. Les accessoires se posent sur le portrait et sur ta vue de dos en combat." : ""}</p>` : "";
+  const cats = Object.entries(AV).filter(([cat])=>!pc || cat === "aura" || cat === "acc").map(([cat, c])=>`<div style="margin-top:10px"><div class="label">${c.n}</div><div class="btns" style="margin-top:6px;flex-wrap:wrap">${c.o.filter(o=>o[2] >= 0 || avOwns(cat, o[0])).map(o=>{
       const own = avOwns(cat, o[0]), on = shown[cat] === o[0];
       return `<button class="btn ghost" type="button" data-act="av-pick" data-k="${cat}:${o[0]}" aria-pressed="${on}" style="text-transform:none;letter-spacing:0;${on ? "border-color:var(--glow);background:rgba(88,184,255,.18)" : ""}">${o[3] ? `<span aria-hidden="true" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${o[3]};margin-right:6px;vertical-align:-1px"></span>` : ""}${esc(o[1])}${own ? "" : ` <span style="color:var(--gold)">🔒 ${o[2]}</span>`}</button>`; }).join("")}</div></div>`).join("");
   const honors = HONORS.map(h=>{ const own = sh.owned.includes(h.id), can = sh.gold >= h.price;
@@ -1401,7 +1491,7 @@ function heroShow(on){
   const sc = $s("dgScene"), el = $s("dgHero"); if(!sc || !el) return;
   const src = on ? heroArt() : "";
   sc.classList.toggle("duel", !!src);
-  el.innerHTML = src ? `<img src="${src}" alt="">` : "";
+  el.innerHTML = src ? `<img src="${src}" alt="">${accOverlay(portraitOf(), avatarLook().acc, true)}` : "";
 }
 function hero(cls){ const el = $s("dgHero"); if(!el || !el.firstChild) return; el.classList.remove("atk", "cast", "hit", "heal"); replay(el, cls); }
 function dgWalk(then){
