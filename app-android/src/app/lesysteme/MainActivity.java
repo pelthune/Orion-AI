@@ -77,14 +77,17 @@ public class MainActivity extends Activity {
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
                 Uri u = req.getUrl();
                 String p = u.getPath();
-                if (!"file".equals(u.getScheme()) || p == null || !p.startsWith("/android_asset/img/") || p.contains("..")) return null;
-                String nom = p.substring("/android_asset/".length());
+                if (p == null || p.contains("..")) return null;
+                String nom;
+                if ("https".equals(u.getScheme()) && "appassets.androidplatform.net".equals(u.getHost()) && p.startsWith("/img/")) nom = p.substring(1);
+                else if ("file".equals(u.getScheme()) && p.startsWith("/android_asset/img/")) nom = p.substring("/android_asset/".length());
+                else return null;
                 String type = nom.endsWith(".png") ? "image/png" : nom.endsWith(".jpg") || nom.endsWith(".jpeg") ? "image/jpeg" : nom.endsWith(".webp") ? "image/webp" : nom.endsWith(".js") ? "text/javascript" : null;
                 if (type == null) return null;
                 try {
                     return new WebResourceResponse(type, null, getAssets().open(nom));
                 } catch (java.io.IOException e) {
-                    return null;
+                    return new WebResourceResponse("text/plain", "utf-8", 404, "Introuvable", null, new java.io.ByteArrayInputStream(new byte[0]));
                 }
             }
         });

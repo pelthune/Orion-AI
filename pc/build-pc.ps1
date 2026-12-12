@@ -38,7 +38,7 @@ if ((Test-Path $cfgFile) -and -not $public) {
   $cfgJs = "window.SYSTEME_CONFIG = " + (@{ supabaseUrl = $cfg.supabaseUrl; supabaseKey = $cfg.supabaseKey } | ConvertTo-Json -Compress) + ";"
   "   synchro : $($cfg.supabaseUrl)"
 } else { $cfgJs = "window.SYSTEME_CONFIG = {};"; "   synchro : aucun serveur par défaut" }
-$cfgJs += ' window.ORION_VERSION = "3.4.1";'
+$cfgJs += ' window.ORION_VERSION = "3.4.2";'
 [IO.File]::WriteAllText((Join-Path $appDir "config.js"), $cfgJs, $utf8)
 $page = [IO.File]::ReadAllText((Join-Path $proj "systeme.html"), $utf8)
 # Politique de sécurité (CSP) : mêmes règles que l'app Android (aucune connexion directe depuis la page).
