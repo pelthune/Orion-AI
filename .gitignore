@@ -33,3 +33,6 @@ Thumbs.db
 app-ios/www/
 app-ios/*.xcodeproj/
 app-ios/build/
+
+# Images brutes de DALL·E (seules les images préparées de graphismes/web/img sont publiées)
+graphismes/a-integrer/

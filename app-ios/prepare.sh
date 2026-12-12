@@ -22,12 +22,13 @@ else
 fi
 printf '%s' "$config" > "$www/config.js"
 cp "$racine/app-android/web/native.js" "$www/native.js"
+cp -R "$racine/graphismes/web/img" "$www/img"   # images du jeu (avatars, décors, salles…)
 
 # Mêmes règles de sécurité (CSP) que sur Android et PC : la page ne contacte aucun serveur elle-même.
 csp="default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' file: data: blob:; media-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
 {
   printf '%s' "<!doctype html><html lang=\"fr\"><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"$csp\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\"><meta name=\"color-scheme\" content=\"dark\">"
-  printf '%s' '<script src="config.js"></script><script src="native.js"></script></head><body style="margin:0">'
+  printf '%s' '<script src="config.js"></script><script src="img/art.js"></script><script src="native.js"></script></head><body style="margin:0">'
   cat "$racine/systeme.html"
   printf '%s' '</body></html>'
 } > "$www/index.html"

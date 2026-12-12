@@ -260,6 +260,22 @@ svg text{fill:var(--mute);font-family:var(--f-mono);font-size:10px}
 .arc-bar.hp i{background:var(--ok)}.arc-bar.mp i{background:#8a5cf0}.arc-bar.foe i{background:var(--red)}
 /* Portails : couloir en perspective CSS (vrais plans 3D), monstre au centre, effets par-dessus */
 .dg-scene{--wall:#0f1f3c;--wall2:#050b18;--line:rgba(130,170,230,.14);--floor:#0d1d3a;--torch:255,150,60;--fogc:2,5,12;--wx:0%;--po:50% 42%;position:relative;height:clamp(230px,42vh,300px);overflow:hidden;border:1px solid var(--line-soft);background:rgb(var(--fogc));user-select:none;-webkit-user-select:none}
+/* Images du jeu (DALL·E) : portraits, insignes de rang, salles et décors */
+.portrait{position:relative;margin:0 auto;border-radius:16px;overflow:hidden;border:1px solid var(--glow);box-shadow:0 0 22px rgba(88,184,255,.35)}
+.portrait img{display:block;width:100%;height:auto}
+.portrait.awake{border-color:var(--gold)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}
+.pgrid button{padding:0;border:2px solid var(--line-soft);background:none;border-radius:10px;overflow:hidden;cursor:pointer;aspect-ratio:1}
+.pgrid button img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}
+.pgrid button[aria-pressed="true"]{border-color:var(--glow);box-shadow:0 0 12px rgba(88,184,255,.7)}
+.rank.art{background:center/contain no-repeat;border:0;box-shadow:none;clip-path:none;text-shadow:0 0 8px #000,0 0 4px #000,0 0 2px #000}
+.dg-body img{display:block;width:clamp(150px,42vw,210px);height:auto}
+.dg-actor.boss .dg-body img{width:clamp(200px,56vw,280px)}
+.dg-pic{position:absolute;inset:0;background:center/cover no-repeat;display:none}
+.dg-scene.pic .dg-pic{display:block}
+.dg-scene.pic .dg-floor,.dg-scene.pic .dg-ceil,.dg-scene.pic .dg-wall,.dg-scene.pic .dg-back{display:none}
+.dg-scene.pic.walk .dg-pic{animation:dgZoomIn .75s ease-in-out}
+@keyframes dgZoomIn{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 .dg-room{position:absolute;inset:0;perspective:380px;perspective-origin:var(--po);transition:perspective-origin .7s ease-in-out}
 .dg-box{position:absolute;inset:0;transform-style:preserve-3d;animation:dgBreath 6s ease-in-out infinite}
 .dg-floor,.dg-ceil{position:absolute;left:var(--wx);right:var(--wx);height:1000px;transition:left .5s,right .5s}
@@ -878,15 +894,30 @@ function avatarSVG(look, cls, label){
     <rect x="1" y="1" width="198" height="218" rx="15" fill="none" stroke="${cls ? "#ffc861" : "#3f7fd6"}" stroke-width="2"/>
   </svg>`;
 }
+const ART = window.ORION_ART && typeof window.ORION_ART === "object" ? window.ORION_ART : {};
+const art = k => ART[k] || "";
+const PORTRAITS = Object.keys(ART).filter(k=>/^avatar-\d+$/.test(k)).sort();
+const AURA_GLOW = {azur:"#58b8ff", violette:"#a56bff", doree:"#ffc861", flammes:"#ff7a2f", monarque:"#7b2bff"};
+// Portrait choisi (illustration), ou "" pour l'avatar dessiné personnalisable. Par défaut : le premier portrait.
+function portraitOf(){ const p = (S.avatar || {}).portrait; if(p === "dessin") return ""; return p && ART[p] ? p : (PORTRAITS[0] || ""); }
 function avatarBox(look, width){
-  const c = myClass();
+  const c = myClass(), p = portraitOf();
+  if(p){
+    const glow = AURA_GLOW[look.aura];
+    return `<div class="portrait${c ? " awake" : ""}" style="width:${width}px;max-width:70%;${glow ? `box-shadow:0 0 30px ${glow},0 0 8px ${glow}` : ""}"><img src="${art(p)}" alt="Avatar de ${esc(pn())}"></div>`;
+  }
   return `<div style="width:${width}px;max-width:70%;margin:0 auto">${avatarSVG(look, c, "Avatar de " + pn())}</div>`;
 }
+const roomArt = (k, emo) => art("salle-" + k) ? `<img src="${art("salle-" + k)}" alt="">` : emo;
+const rankArt = r => art("rang-" + String(r).toLowerCase());
+// Monstre illustré : monstre-<rang>-[boss-]<nom sans accents>, par exemple monstre-s-boss-roi-des-abysses.
+const slug = t => String(t).toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+function monsterArt(r, name, boss){ const src = art("monstre-" + String(r).toLowerCase() + "-" + (boss ? "boss-" : "") + slug(name)); return src ? `<img src="${src}" alt="${esc(name)}">` : ""; }
 var avTry = null; // élément verrouillé en cours d'essayage : {cat, id}
 function avPick(cat, id){
   if(!AV[cat] || !avOpt(cat, id)) return;
   if(avOpt(cat, id)[2] < 0 && !avOwns(cat, id)){ toast("Boutique", EXCL_HOW[avKey(cat, id)] || "Récompense exclusive.", "gold"); return; }
-  if(avOwns(cat, id)){ avTry = null; S.avatar = Object.assign(avatarLook(), {[cat]:id}); save(); }
+  if(avOwns(cat, id)){ avTry = null; S.avatar = Object.assign({}, S.avatar, avatarLook(), {[cat]:id}); save(); }
   else avTry = {cat, id};
   render();
 }
@@ -896,7 +927,7 @@ function avBuy(){
   if(sh.gold < o[2]){ toast("Boutique", `Il te manque ${o[2] - sh.gold} or.`, "red"); return; }
   sh.gold -= o[2]; sh.avatarOwned.push(avKey(cat, id));
   sh.log.unshift({d:today(), n:`Avatar : ${o[1]}`, price:o[2]}); sh.log = sh.log.slice(0, 50);
-  S.avatar = Object.assign(avatarLook(), {[cat]:id}); avTry = null;
+  S.avatar = Object.assign({}, S.avatar, avatarLook(), {[cat]:id}); avTry = null;
   toast("Avatar", `${o[1]} débloqué.`, "gold");
   checkTitles(); save(); render();
 }
@@ -916,7 +947,11 @@ function vBoutique(){
   const tryOpt = avTry && avOpt(avTry.cat, avTry.id);
   const tryBar = tryOpt ? `<div class="row" style="flex-wrap:wrap;border-color:var(--gold)"><div class="grow" style="min-width:60%"><div class="lbl">Essayage : ${esc(tryOpt[1])}</div><div class="sub">${tryOpt[2]} or${sh.gold < tryOpt[2] ? " · il te manque " + (tryOpt[2] - sh.gold) : ""}</div></div>
       <button class="btn" type="button" data-act="av-buy" ${sh.gold < tryOpt[2] ? "disabled" : ""}>Acheter</button><button class="btn ghost" type="button" data-act="av-cancel">Retirer</button></div>` : "";
-  const cats = Object.entries(AV).map(([cat, c])=>`<div style="margin-top:10px"><div class="label">${c.n}</div><div class="btns" style="margin-top:6px;flex-wrap:wrap">${c.o.filter(o=>o[2] >= 0 || avOwns(cat, o[0])).map(o=>{
+  const pc = portraitOf();
+  const portraits = PORTRAITS.length ? `<div class="label" style="margin-top:10px">Portrait</div><div class="pgrid" style="margin-top:6px">${PORTRAITS.map(k=>`<button type="button" data-act="portrait" data-k="${k}" aria-pressed="${pc === k}" aria-label="Portrait ${k.slice(7)}"><img src="${art(k)}" alt=""></button>`).join("")}</div>
+    <div class="btns" style="margin-top:8px"><button class="btn ghost" type="button" data-act="portrait" data-k="dessin" aria-pressed="${!pc}" style="${!pc ? "border-color:var(--glow);background:rgba(88,184,255,.18)" : ""}">Avatar dessiné, pièce par pièce</button></div>
+    <p style="margin:6px 0 0;font-size:12px;color:var(--mute)">${pc ? "L'aura s'affiche autour du portrait. Pour changer la coiffure, la tenue ou les accessoires, choisis l'avatar dessiné." : ""}</p>` : "";
+  const cats = Object.entries(AV).filter(([cat])=>!pc || cat === "aura").map(([cat, c])=>`<div style="margin-top:10px"><div class="label">${c.n}</div><div class="btns" style="margin-top:6px;flex-wrap:wrap">${c.o.filter(o=>o[2] >= 0 || avOwns(cat, o[0])).map(o=>{
       const own = avOwns(cat, o[0]), on = shown[cat] === o[0];
       return `<button class="btn ghost" type="button" data-act="av-pick" data-k="${cat}:${o[0]}" aria-pressed="${on}" style="text-transform:none;letter-spacing:0;${on ? "border-color:var(--glow);background:rgba(88,184,255,.18)" : ""}">${o[3] ? `<span aria-hidden="true" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${o[3]};margin-right:6px;vertical-align:-1px"></span>` : ""}${esc(o[1])}${own ? "" : ` <span style="color:var(--gold)">🔒 ${o[2]}</span>`}</button>`; }).join("")}</div></div>`).join("");
   const honors = HONORS.map(h=>{ const own = sh.owned.includes(h.id), can = sh.gold >= h.price;
@@ -926,7 +961,7 @@ function vBoutique(){
     return `<div class="row" style="flex-wrap:wrap"><div class="grow" style="min-width:60%"><div class="lbl" style="font-size:14px">${esc(x.t)}</div><div class="sub">${esc(x.how)}</div></div>${got ? wearBtn(x.t) : `<span class="tag">à débloquer</span>`}</div>`; }).join("");
   const log = sh.log.slice(0, 10).map(l=>`<div class="row"><div class="grow"><div class="lbl" style="font-size:14px">${esc(l.n)}</div><div class="sub">${fmtDate(l.d)}</div></div><span class="xp" style="color:var(--gold)">−${+l.price} or</span></div>`).join("") || `<div class="empty">Aucun achat pour l'instant.</div>`;
   return `<div class="grid">
-    ${win("Mon avatar", `${sh.gold} or`, `${avatarBox(shown, 220)}<p style="text-align:center;margin:6px 0 0"><b>${esc(pn())}</b> · « ${esc(S.player.title)} »</p>${tryBar}${cats}<p style="margin:12px 0 0;font-size:12px;color:var(--mute)">Chaque XP gagné rapporte 1 pièce d'or. Touche un élément verrouillé pour l'essayer avant de l'acheter.</p>`, "", "c12")}
+    ${win("Mon avatar", `${sh.gold} or`, `${avatarBox(shown, 220)}<p style="text-align:center;margin:6px 0 0"><b>${esc(pn())}</b> · « ${esc(S.player.title)} »</p>${tryBar}${portraits}${cats}<p style="margin:12px 0 0;font-size:12px;color:var(--mute)">Chaque XP gagné rapporte 1 pièce d'or. Touche un élément verrouillé pour l'essayer avant de l'acheter.</p>`, "", "c12")}
     ${win("Titres honorifiques", "à acheter avec l'or", `<div class="list">${honors}</div>`, "", "c7")}
     ${win("Achats", "les 10 derniers", `<div class="list">${log}</div>`, "", "c5")}
     ${win("Titres d'exploits", "ils se méritent, sans or", `<div class="list">${feats}</div>`, "", "c12")}
@@ -1306,7 +1341,7 @@ const vary = x => x * (.85 + Math.random() * .3);
 /* --- la scène : un couloir en perspective CSS (sol, plafond, murs, torches) et un monstre au centre --- */
 function dgSceneHTML(){
   const torches = side => [18, 46, 74].map(p=>`<i class="dg-torch" style="left:${p}%"></i>`).join("");
-  return `<div class="dg-scene" id="dgScene"><div class="dg-room"><div class="dg-box" id="dgBox">
+  return `<div class="dg-scene" id="dgScene"><div class="dg-pic" id="dgPic"></div><div class="dg-room"><div class="dg-box" id="dgBox">
       <div class="dg-floor" id="dgFloor"></div><div class="dg-ceil"></div>
       <div class="dg-wall dg-l">${torches("l")}</div><div class="dg-wall dg-r">${torches("r")}</div>
       <div class="dg-back"></div><div class="dg-doors" id="dgDoors"></div></div></div>
@@ -1383,6 +1418,10 @@ function dgLook(type, side){
     }).join("");
   }
   const w = $s("dgWhere"); if(w) w.textContent = `${th.n} · ${ROOMS[type] ? ROOMS[type].n : ""}`;
+  // Décor illustré du rang s'il existe (sinon le couloir dessiné en CSS reste affiché).
+  const dk = Object.keys(ART).find(k=>k.indexOf("decor-" + G.gate.r.toLowerCase() + "-") === 0), pic = $s("dgPic");
+  sc.classList.toggle("pic", !!dk);
+  if(pic) pic.style.backgroundImage = dk ? `url(${art(dk)})` : "";
 }
 function dgTop(){
   const t = $s("dgTop"); if(!t) return;
@@ -1406,15 +1445,15 @@ function dgRoom(type){
   if(type === "combat" || type === "elite" || type === "boss"){ dgFight(type); return; }
   G.phase = "event";
   if(type === "fontaine"){
-    dgSetActor("⛲", "glow-heal");
+    dgSetActor(roomArt("fontaine", "⛲"), "glow-heal");
     const heal = Math.round(G.pvMax * .35); G.pv = Math.min(G.pvMax, G.pv + heal); G.mp = Math.min(G.h.mpMax, G.mp + 6);
     const cured = !!G.poison; G.poison = null; fxHeal(); tone(620, .3);
     dgEvent(`Une fontaine claire. Tu bois : +${heal} PV, +6 mana${cured ? ", le poison disparaît" : ""}.`);
   } else if(type === "coffre"){
-    dgSetActor("🎁", "chest"); dgEvent("Un coffre…", false);
+    dgSetActor(roomArt("coffre", "🎁"), "chest"); dgEvent("Un coffre…", false);
     arcLater(()=>dgLoot(), 700);
   } else if(type === "autel"){
-    dgSetActor("🔮", "glow-mana");
+    dgSetActor(roomArt("autel", "🔮"), "glow-mana");
     dgHud(`<p class="dg-msg">Un autel ancien murmure. Choisis une bénédiction pour la suite du portail.</p>
       <div class="arc-acts">
         <button class="btn" type="button" data-act="arc-bless" data-k="atk">Force · +20 % d'attaque</button>
@@ -1440,7 +1479,7 @@ function dgLoot(){
 }
 function dgTrap(){
   G.phase = "event";
-  dgSetActor("🕳️", "");
+  dgSetActor(roomArt("mystere", "🕳️"), "");
   if(Math.random() < .35 + G.h.crit){ dgEvent("Une dalle s'enfonce sous ton pied… Ta discipline te fait sauter à temps."); return; }
   const d = Math.round(G.pvMax * .15); G.pv = Math.max(1, G.pv - d); fxHitMe(); fxNum("−" + d, "hurt", true); tone(140, .3);
   dgEvent(`Un piège ! Des pointes jaillissent du sol : −${d} PV.`);
@@ -1491,7 +1530,7 @@ function dgFight(type){
   G.foe = {n:(elite ? "Élite : " : "") + base[0], ic:base[1], pv, pvMax:pv, atk:(boss ? 7.5 : 5) * g.m * k, boss, elite, traits, charge:false, stun:false, rage:false};
   G.turn = 0; G.busy = false; G.phase = "fight";
   G.log = [boss ? `Le gardien du portail se dresse : ${base[0]}.` : `${elite ? "Un monstre d'élite" : "Un monstre"} surgit : ${base[0]}.`];
-  dgSetActor(base[1], (boss ? "boss " : "") + (elite ? "elite " : "") + traits.map(t=>"t-" + t).join(" "));
+  dgSetActor(monsterArt(g.r, base[0], boss) || base[1], (boss ? "boss " : "") + (elite ? "elite " : "") + traits.map(t=>"t-" + t).join(" "));
   if(boss) tone(90, .6);
   dgPlate(); dgDraw();
 }
@@ -1608,7 +1647,7 @@ function dgWin(){
   const rest = Math.round(G.pvMax * .1); G.pv = Math.min(G.pvMax, G.pv + rest); G.mp = Math.min(G.h.mpMax, G.mp + 4);
   G.shield = 0; G.busy = false;
   const sh = $s("dgShield"); if(sh) sh.classList.remove("on");
-  if(f.elite){ arcLater(()=>{ dgSetActor("🎁", "chest"); dgEvent(`${f.n.replace("Élite : ", "")} s'effondre et laisse un coffre…`, false); arcLater(dgLoot, 700); }, 700); return; }
+  if(f.elite){ arcLater(()=>{ dgSetActor(roomArt("coffre", "🎁"), "chest"); dgEvent(`${f.n.replace("Élite : ", "")} s'effondre et laisse un coffre…`, false); arcLater(dgLoot, 700); }, 700); return; }
   dgEvent(`${f.n} s'effondre. Tu reprends ton souffle : +${rest} PV, +4 mana.`);
 }
 function dgLose(){
@@ -1627,7 +1666,7 @@ function vArene(){
     return win(g.n, b ? `record ${arcScore(k, b)}` : "pas encore joué", `<p style="margin:0 0 10px;font-size:13px;color:var(--mute)">${g.d}</p>${more || ""}<div class="btns">${play(k)}</div>`, "", "c4"); };
   const themeSel = AI ? `<div class="fld" style="margin-bottom:10px"><label for="qzTheme">Thème (questions d'Orion)</label><select id="qzTheme">${Object.entries(QZ_THEMES).map(([k, t])=>`<option value="${k}" ${k === qzTheme ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div>` : "";
   const gates = GATES.map((g, i)=>{ const cl = arcCleared(g.r), open = dgUnlocked(i);
-    return `<div class="row" style="flex-wrap:wrap"><div class="rank" style="width:34px;height:34px;font-size:16px;flex:0 0 34px">${g.r}</div>
+    return `<div class="row" style="flex-wrap:wrap"><div class="rank${rankArt(g.r) ? " art" : ""}" style="width:40px;height:40px;font-size:16px;flex:0 0 40px;${rankArt(g.r) ? `background-image:url(${rankArt(g.r)})` : ""}">${g.r}</div>
       <div class="grow" style="min-width:50%"><div class="lbl">Portail de rang ${g.r} <span style="font-size:18px">${g.mobs.map(m=>m[1]).join("")}${g.boss[1]}</span></div><div class="sub">Gardien : ${esc(g.boss[0])} · puissance conseillée <b style="color:${hPower(h) >= gatePower(g) ? "var(--ok)" : hPower(h) >= gatePower(g) * .85 ? "var(--gold)" : "var(--red)"}">${gatePower(g)}</b></div></div>
       ${cl ? `<span class="tag ok">fermé</span>` : ""}${open ? `<button class="btn${cl ? " ghost" : ""}" type="button" data-act="arc-play" data-k="donjon" data-r="${g.r}">Entrer · ${arcPriceTxt()}</button>` : `<span class="tag">🔒 rang ${GATES[i - 1].r} d'abord</span>`}</div>`; }).join("");
   const rTitles = TITLES.filter(x=>x.how.startsWith("Arène")).map(x=>{ const got = S.titles.includes(x.t);
@@ -2183,7 +2222,7 @@ function renderView(){
 function renderHud(){
   const p = S.player, n = need(p.level), r = myRank();
   $("#hud").innerHTML = `
-    <div class="rank" title="Rang ${r}" ${myClass() ? 'style="border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px rgba(255,200,97,.55)"' : ""}>${r}</div>
+    <div class="rank${rankArt(r) ? " art" : ""}" title="Rang ${r}" style="${rankArt(r) ? `background-image:url(${rankArt(r)});` : ""}${myClass() ? (rankArt(r) ? "color:var(--gold)" : "border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px rgba(255,200,97,.55)") : ""}">${r}</div>
     <div class="who"><div class="name">Joueur : <span class="pseudo">${p.name ? esc(p.name) : "_______"}</span><button class="pencil" type="button" data-act="pseudo" aria-label="Modifier mon pseudo" title="Modifier mon pseudo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg></button></div><div class="title">« ${esc(p.title)} »${myClass() ? ` · <b style="color:var(--gold)">Classe : ${esc(myClass().n)}</b>` : ""}</div>
       <div class="xpbar"><i style="width:${(p.xp/n*100).toFixed(1)}%"></i></div>
       <div class="xptxt">XP ${p.xp} / ${n} · streak Discipline ${S.streak.dis} j${activePen().length?" (gelée)":""}</div></div>
@@ -3088,6 +3127,7 @@ document.addEventListener("click", e=>{
   }
   else if(act==="honor-buy"){ const id = b.dataset.k; arm("hb-" + id, "Confirmer ?", ()=>{ buyHonor(id); save(); render(); }); return; }
   else if(act==="title-wear"){ wearTitle(b.dataset.k); }
+  else if(act==="portrait"){ S.avatar = Object.assign({}, S.avatar, {portrait:b.dataset.k}); save(); render(); return; }
   else if(act==="av-pick"){ const [cat, id] = String(b.dataset.k).split(":"); avPick(cat, id); return; }
   else if(act==="av-buy"){ avBuy(); return; }
   else if(act==="av-cancel"){ avTry = null; render(); return; }

@@ -38,8 +38,8 @@ if (-not $bt -or -not $plat -or [int]($plat.Name -replace '\D', '') -lt 36) { th
 $jar = Join-Path $plat.FullName "android.jar"
 "Outils : JDK $jdk · build-tools $(Split-Path $bt -Leaf) · $($plat.Name)"
 $out   = Join-Path $root "build"
-$versionCode = "14"
-$versionName = "3.2"
+$versionCode = "15"
+$versionName = "3.3"
 $env:JAVA_HOME = $jdk
 $env:Path = "$jdk\bin;$env:Path"
 $utf8 = New-Object System.Text.UTF8Encoding $false
@@ -66,13 +66,16 @@ Copy-Item (Join-Path $root "web\native.js") "$out\assets\native.js"
 # et ne peut contacter aucun serveur elle-même (tout passe par le pont natif, qui filtre les serveurs).
 $csp = "default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' file: data: blob:; media-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
 $head = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + $csp + '"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark">' +
-        '<script src="config.js"></script><script src="native.js"></script></head><body style="margin:0">'
+        '<script src="config.js"></script><script src="img/art.js"></script><script src="native.js"></script></head><body style="margin:0">'
 [IO.File]::WriteAllText("$out\assets\index.html", $head + $page + "</body></html>", $utf8)
 
+# Images du jeu (avatars, décors, salles…) : dossier graphismes\web\img, préparé par graphismes\preparer-images.ps1.
+$web = Join-Path (Split-Path $root) "graphismes\web"
+if (-not (Test-Path (Join-Path $web "img\art.js"))) { throw "Images introuvables : lance d'abord graphismes\preparer-images.ps1" }
 "2/7 Ressources"
 Run "$bt\aapt2.exe" @("compile", "--dir", "$root\res", "-o", "$out\res.zip")
 Run "$bt\aapt2.exe" @("link", "-o", "$out\base.apk", "-I", $jar, "--manifest", "$root\AndroidManifest.xml",
-  "-A", "$out\assets", "--java", "$out\gen", "--min-sdk-version", "26", "--target-sdk-version", "36",
+  "-A", "$out\assets", "-A", $web, "--java", "$out\gen", "--min-sdk-version", "26", "--target-sdk-version", "36",
   "--version-code", $versionCode, "--version-name", $versionName, "$out\res.zip")
 
 "3/7 Java"
@@ -115,7 +118,7 @@ if ($play) {
   $bundletool = Get-ChildItem (Join-Path $root "outils\bundletool") -Filter "bundletool-all-*.jar" -ErrorAction SilentlyContinue | Select-Object -First 1
   if (-not $bundletool) { throw "bundletool introuvable : télécharge bundletool-all-*.jar dans app-android\outils\bundletool\" }
   Run "$bt\aapt2.exe" @("link", "--proto-format", "-o", "$out\proto.apk", "-I", $jar, "--manifest", "$root\AndroidManifest.xml",
-    "-A", "$out\assets", "--min-sdk-version", "26", "--target-sdk-version", "36",
+    "-A", "$out\assets", "-A", $web, "--min-sdk-version", "26", "--target-sdk-version", "36",
     "--version-code", $versionCode, "--version-name", $versionName, "$out\res.zip")
   # Module « base » au format attendu par bundletool (chemins avec des barres obliques).
   $lu = [System.IO.Compression.ZipFile]::OpenRead("$out\proto.apk")

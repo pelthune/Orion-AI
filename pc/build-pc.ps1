@@ -19,7 +19,7 @@ if (-not $runtime) { throw "Moteur Electron introuvable. Dans le dossier pc, lan
 "Moteur : $runtime"
 
 "1/5 Moteur Electron (copie locale)"
-if (Test-Path $out) { Remove-Item -Recurse -Force $out }
+if (Test-Path $out) { python -I -c "import shutil, sys; shutil.rmtree(sys.argv[1])" $out; if (Test-Path $out) { throw "Impossible d'effacer $out : ferme le logiciel s'il est ouvert." } }
 New-Item -ItemType Directory -Force $out | Out-Null
 robocopy $runtime $out /E /XD (Join-Path $runtime "resources\app") (Join-Path $runtime ".vs") /NFL /NDL /NJH /NJS /NP | Out-Null
 Get-ChildItem (Join-Path $out "locales") -File | Where-Object { $_.Name -notin @("fr.pak", "en-US.pak") } | Remove-Item -Force
@@ -43,8 +43,12 @@ $page = [IO.File]::ReadAllText((Join-Path $proj "systeme.html"), $utf8)
 # Politique de sécurité (CSP) : mêmes règles que l'app Android (aucune connexion directe depuis la page).
 $csp = "default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' file: data: blob:; media-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
 $head = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + $csp + '"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">' +
-        '<script src="config.js"></script><script src="native.js"></script></head><body style="margin:0">'
+        '<script src="config.js"></script><script src="img/art.js"></script><script src="native.js"></script></head><body style="margin:0">'
 [IO.File]::WriteAllText((Join-Path $appDir "index.html"), $head + $page + "</body></html>", $utf8)
+# Images du jeu (avatars, décors, salles…), copiées par Python.
+$web = Join-Path $proj "graphismes\web\img"
+python -I -c "import shutil, sys; shutil.copytree(sys.argv[1], sys.argv[2])" $web (Join-Path $appDir "img")
+if (-not (Test-Path (Join-Path $appDir "img\art.js"))) { throw "Images introuvables : lance d'abord graphismes\preparer-images.ps1" }
 
 "3/5 Icône"
 Add-Type -AssemblyName System.Drawing

@@ -47,6 +47,9 @@ Synchro avec ton propre serveur (gratuit)
 
 Fichiers du projet
 - Interface (commune à toutes les versions) : systeme.html.
+- Images du jeu (avatars, décors, salles, insignes) : graphismes/web/img. Pour en ajouter, mets les images
+  générées dans graphismes/a-integrer (noms dans graphismes/PROMPTS-DALLE3.md), puis lance
+  powershell -ExecutionPolicy Bypass -File graphismes\preparer-images.ps1 (Python nécessaire).
 - Version iPhone : dossier app-ios/ (se compile sur un Mac avec Xcode) : voir app-ios/LISEZMOI-IPHONE.md.
 - Version Android : dossier app-android/.
   Prérequis (Windows) : JDK 17+ et SDK Android (build-tools 35+, platforms;android-35), trouvés automatiquement.
