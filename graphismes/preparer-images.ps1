@@ -10,13 +10,29 @@ using System;
 using System.Collections.Generic;
 public static class Detourage {
     // Rend transparent le fond uni relié aux bords (flood fill), avec un bord adouci.
+    static double Dist(byte[] px, int i, double bb, double bg, double br) {
+        double db = px[i * 4] - bb, dg = px[i * 4 + 1] - bg, dr = px[i * 4 + 2] - br;
+        return Math.Sqrt(db * db + dg * dg + dr * dr);
+    }
     public static void Retirer(byte[] px, int w, int h, double fort, double doux, double poches) {
         int n = w * h;
-        // couleur du fond : moyenne des pixels des 4 coins
-        int[] coins = { 0, w - 1, (h - 1) * w, n - 1 };
-        double br = 0, bg = 0, bb = 0;
-        foreach (int c in coins) { bb += px[c * 4]; bg += px[c * 4 + 1]; br += px[c * 4 + 2]; }
-        bb /= 4; bg /= 4; br /= 4;
+        // couleur du fond : médiane des pixels du bord (les coins peuvent toucher le personnage, ex. vues de dos coupées en bas)
+        var cb = new List<int>(); var cg = new List<int>(); var cr = new List<int>();
+        for (int x = 0; x < w; x++) { foreach (int i in new[] { x, (h - 1) * w + x }) { cb.Add(px[i * 4]); cg.Add(px[i * 4 + 1]); cr.Add(px[i * 4 + 2]); } }
+        for (int y = 0; y < h; y++) { foreach (int i in new[] { y * w, y * w + w - 1 }) { cb.Add(px[i * 4]); cg.Add(px[i * 4 + 1]); cr.Add(px[i * 4 + 2]); } }
+        cb.Sort(); cg.Sort(); cr.Sort();
+        double bb = cb[cb.Count / 2], bg = cg[cg.Count / 2], br = cr[cr.Count / 2];
+        // Seuil adapté au fond de chaque image : un fond un peu irrégulier (planches) demande plus de marge.
+        if (fort < 0) {
+            var bords = new List<double>();
+            for (int x = 0; x < w; x += 2) { bords.Add(Dist(px, x, bb, bg, br)); bords.Add(Dist(px, (h - 1) * w + x, bb, bg, br)); }
+            for (int y = 0; y < h; y += 2) { bords.Add(Dist(px, y * w, bb, bg, br)); bords.Add(Dist(px, y * w + w - 1, bb, bg, br)); }
+            bords.Sort();
+            double p = bords[(int)(bords.Count * 0.6)];
+            fort = Math.Max(20, Math.Min(48, p * 1.6 + 12));
+            doux = fort * 0.35;
+            poches = Math.Max(poches, Math.Min(18, p + 8));
+        }
         bool[] vu = new bool[n];
         var file = new Queue<int>();
         for (int x = 0; x < w; x++) { file.Enqueue(x); file.Enqueue((h - 1) * w + x); }
@@ -91,7 +107,7 @@ foreach ($f in Get-ChildItem $entree -File | Where-Object { $_.Extension -match 
         $px = New-Object byte[] ($stride * $h)
         $img.CopyPixels($px, $stride, 0)
         # Seuil strict pour les monstres et les dos (souvent sombres, proches du fond), plus large pour les objets lumineux.
-        if ($nom -match '^(monstre|avatar)-') { [Detourage]::Retirer($px, $w, $h, 20, 7, 12) } else { [Detourage]::Retirer($px, $w, $h, 64, 22, 0) }
+        if ($nom -match '^(monstre|avatar)-') { [Detourage]::Retirer($px, $w, $h, -1, 0, 12) } else { [Detourage]::Retirer($px, $w, $h, 64, 22, 0) }
         $bmp = [System.Windows.Media.Imaging.BitmapSource]::Create($w, $h, 96, 96, [System.Windows.Media.PixelFormats]::Bgra32, $null, $px, $stride)
         $fichier = "$nom.png"; Ecrire $bmp (Join-Path $sortie $fichier) $false
     }

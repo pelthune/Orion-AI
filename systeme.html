@@ -271,6 +271,21 @@ svg text{fill:var(--mute);font-family:var(--f-mono);font-size:10px}
 .rank.art{background:center/contain no-repeat;border:0;box-shadow:none;clip-path:none;text-shadow:0 0 8px #000,0 0 4px #000,0 0 2px #000}
 .dg-body img{display:block;width:clamp(150px,42vw,210px);height:auto}
 .dg-actor.boss .dg-body img{width:clamp(200px,56vw,280px)}
+/* Combat à la Pokémon : ton avatar de dos en bas à gauche, le monstre en face, en haut à droite */
+.dg-hero{position:absolute;left:-3%;bottom:-8%;width:50%;max-width:250px;pointer-events:none;display:none}
+.dg-hero img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 14px rgba(88,184,255,.45))}
+.dg-scene.duel .dg-hero{display:block;animation:heroIn .55s cubic-bezier(.2,1,.4,1)}
+.dg-scene.duel .dg-actor{left:66%;bottom:30%}
+.dg-scene.duel .dg-body img{width:clamp(120px,33vw,175px)}
+.dg-scene.duel .dg-actor.boss .dg-body img{width:clamp(160px,44vw,230px)}
+.dg-hero.atk{animation:heroAtk .42s ease-in-out}
+.dg-hero.cast img{animation:heroCast .6s ease-in-out}
+.dg-hero.hit{animation:heroHit .45s ease-out}
+.dg-hero.heal img{filter:drop-shadow(0 0 22px rgba(79,227,161,.9))}
+@keyframes heroIn{from{transform:translateX(-45%);opacity:0}to{transform:none;opacity:1}}
+@keyframes heroAtk{0%,100%{transform:none}45%{transform:translate(16%,-12%) scale(1.05)}}
+@keyframes heroCast{0%,100%{filter:drop-shadow(0 0 14px rgba(88,184,255,.45))}50%{filter:drop-shadow(0 0 30px rgba(165,107,255,1)) brightness(1.25)}}
+@keyframes heroHit{0%,100%{transform:none;filter:none}25%{transform:translateX(-7%);filter:brightness(2.2) saturate(0)}55%{transform:translateX(4%)}}
 .dg-pic{position:absolute;inset:0;background:center/cover no-repeat;display:none}
 .dg-scene.pic .dg-pic{display:block}
 .dg-scene.pic .dg-floor,.dg-scene.pic .dg-ceil,.dg-scene.pic .dg-wall,.dg-scene.pic .dg-back{display:none}
@@ -897,9 +912,16 @@ function avatarSVG(look, cls, label){
 const ART = window.ORION_ART && typeof window.ORION_ART === "object" ? window.ORION_ART : {};
 const art = k => ART[k] || "";
 const PORTRAITS = Object.keys(ART).filter(k=>/^avatar-\d+$/.test(k)).sort();
+// Portraits exclusifs : jamais en vente, gagnés par des exploits.
+const PORTRAIT_EXCL = [
+  {k:"avatar-monarque", n:"Monarque", how:"Réussir une quête spéciale de la semaine (Défi ×2)", ok:()=>shop().avatarOwned.includes("aura:monarque")},
+  {k:"avatar-conquerant", n:"Conquérant des abysses", how:"Fermer un portail de rang S dans l'Arène", ok:()=>typeof arcCleared === "function" && arcCleared("S")},
+  {k:"avatar-erudit", n:"Érudit", how:"8 bonnes réponses sur 10 au quiz de l'Arène", ok:()=>typeof arcBest === "function" && arcBest("quiz") >= 8}
+].filter(x=>ART[x.k]);
+const portraitOk = k => PORTRAITS.includes(k) || PORTRAIT_EXCL.some(x=>x.k === k && x.ok());
 const AURA_GLOW = {azur:"#58b8ff", violette:"#a56bff", doree:"#ffc861", flammes:"#ff7a2f", monarque:"#7b2bff"};
 // Portrait choisi (illustration), ou "" pour l'avatar dessiné personnalisable. Par défaut : le premier portrait.
-function portraitOf(){ const p = (S.avatar || {}).portrait; if(p === "dessin") return ""; return p && ART[p] ? p : (PORTRAITS[0] || ""); }
+function portraitOf(){ const p = (S.avatar || {}).portrait; if(p === "dessin") return ""; return p && ART[p] && portraitOk(p) ? p : (PORTRAITS[0] || ""); }
 function avatarBox(look, width){
   const c = myClass(), p = portraitOf();
   if(p){
@@ -948,7 +970,8 @@ function vBoutique(){
   const tryBar = tryOpt ? `<div class="row" style="flex-wrap:wrap;border-color:var(--gold)"><div class="grow" style="min-width:60%"><div class="lbl">Essayage : ${esc(tryOpt[1])}</div><div class="sub">${tryOpt[2]} or${sh.gold < tryOpt[2] ? " · il te manque " + (tryOpt[2] - sh.gold) : ""}</div></div>
       <button class="btn" type="button" data-act="av-buy" ${sh.gold < tryOpt[2] ? "disabled" : ""}>Acheter</button><button class="btn ghost" type="button" data-act="av-cancel">Retirer</button></div>` : "";
   const pc = portraitOf();
-  const portraits = PORTRAITS.length ? `<div class="label" style="margin-top:10px">Portrait</div><div class="pgrid" style="margin-top:6px">${PORTRAITS.map(k=>`<button type="button" data-act="portrait" data-k="${k}" aria-pressed="${pc === k}" aria-label="Portrait ${k.slice(7)}"><img src="${art(k)}" alt=""></button>`).join("")}</div>
+  const portraits = PORTRAITS.length ? `<div class="label" style="margin-top:10px">Portrait</div><div class="pgrid" style="margin-top:6px">${PORTRAITS.map(k=>`<button type="button" data-act="portrait" data-k="${k}" aria-pressed="${pc === k}" aria-label="Portrait ${k.slice(7)}"><img src="${art(k)}" alt=""></button>`).join("")}${PORTRAIT_EXCL.map(x=>{ const ok = x.ok();
+      return `<button type="button" data-act="portrait" data-k="${x.k}" aria-pressed="${pc === x.k}" aria-label="${esc(x.n)}${ok ? "" : " (verrouillé)"}" title="${esc(x.n + " · " + (ok ? "exclusif" : x.how))}" style="position:relative;${ok ? "border-color:var(--gold)" : ""}"><img src="${art(x.k)}" alt="" style="${ok ? "" : "filter:grayscale(1) brightness(.35)"}">${ok ? "" : `<span style="position:absolute;inset:0;display:grid;place-items:center;font-size:22px">🔒</span>`}</button>`; }).join("")}</div>
     <div class="btns" style="margin-top:8px"><button class="btn ghost" type="button" data-act="portrait" data-k="dessin" aria-pressed="${!pc}" style="${!pc ? "border-color:var(--glow);background:rgba(88,184,255,.18)" : ""}">Avatar dessiné, pièce par pièce</button></div>
     <p style="margin:6px 0 0;font-size:12px;color:var(--mute)">${pc ? "L'aura s'affiche autour du portrait. Pour changer la coiffure, la tenue ou les accessoires, choisis l'avatar dessiné." : ""}</p>` : "";
   const cats = Object.entries(AV).filter(([cat])=>!pc || cat === "aura").map(([cat, c])=>`<div style="margin-top:10px"><div class="label">${c.n}</div><div class="btns" style="margin-top:6px;flex-wrap:wrap">${c.o.filter(o=>o[2] >= 0 || avOwns(cat, o[0])).map(o=>{
@@ -1345,7 +1368,7 @@ function dgSceneHTML(){
       <div class="dg-floor" id="dgFloor"></div><div class="dg-ceil"></div>
       <div class="dg-wall dg-l">${torches("l")}</div><div class="dg-wall dg-r">${torches("r")}</div>
       <div class="dg-back"></div><div class="dg-doors" id="dgDoors"></div></div></div>
-    <div class="dg-fog"></div><div class="dg-stage" id="dgStage"></div><div class="dg-plate" id="dgPlate"></div>
+    <div class="dg-fog"></div><div class="dg-stage" id="dgStage"></div><div class="dg-hero" id="dgHero"></div><div class="dg-plate" id="dgPlate"></div>
     <div class="dg-fx" id="dgFx"></div><div class="dg-shield" id="dgShield"></div><div class="dg-vig" id="dgVig"></div></div>
     <div id="dgHud"></div>`;
 }
@@ -1357,7 +1380,7 @@ function fxSlash(crit){ fx(`<svg class="fx-slash${crit ? " crit" : ""}" viewBox=
 function fxBeam(){ fx(`<div class="fx-beam"></div>`, 650); fx(`<div class="fx-burst"></div>`, 700); }
 function fxStars(){ fx(`<div class="fx-stars" aria-hidden="true">💫</div>`, 1300); }
 function fxHeal(){ for(let i = 0; i < 6; i++) fx(`<div class="fx-heal" style="left:${20 + Math.random() * 60}%;animation-delay:${i * .08}s">+</div>`, 1200); }
-function fxHitMe(){ replay($s("dgScene"), "shake"); replay($s("dgVig"), "on"); }
+function fxHitMe(){ replay($s("dgScene"), "shake"); replay($s("dgVig"), "on"); hero("hit"); }
 // Une seule animation à la fois sur le monstre : on retire les autres pour que la nouvelle reparte de zéro.
 function actor(cls){ const el = $s("dgActor"); if(!el) return; el.classList.remove("enter", "lunge", "hurt", "charge", "chest", "loot"); replay(el, cls); }
 function dgSetActor(ic, cls){
@@ -1365,6 +1388,15 @@ function dgSetActor(ic, cls){
   const anim = /chest|loot/.test(cls || "") ? "" : " enter";
   st.innerHTML = ic ? `<div class="dg-actor ${cls || ""}${anim}" id="dgActor"><div class="dg-shadow"></div><div class="dg-body">${ic}</div></div>` : "";
 }
+// Ton avatar vu de dos (portrait choisi + « -dos »), affiché pendant les combats.
+function heroArt(){ const p = portraitOf(); return p ? art(p + "-dos") : ""; }
+function heroShow(on){
+  const sc = $s("dgScene"), el = $s("dgHero"); if(!sc || !el) return;
+  const src = on ? heroArt() : "";
+  sc.classList.toggle("duel", !!src);
+  el.innerHTML = src ? `<img src="${src}" alt="">` : "";
+}
+function hero(cls){ const el = $s("dgHero"); if(!el || !el.firstChild) return; el.classList.remove("atk", "cast", "hit", "heal"); replay(el, cls); }
 function dgWalk(then){
   const sc = $s("dgScene"); if(!sc){ then(); return; }
   G.busy = true; replay(sc, "walk"); tone(110, .25);
@@ -1428,7 +1460,7 @@ function dgTop(){
   t.innerHTML = `<span>Salle <b>${G.room}</b> / ${GATE_ROOMS}</span><span>Rang <b>${G.gate.r}</b></span><span>Potions <b>${G.pots}</b></span>`;
 }
 function dgEnter(type, side){
-  G.room++; G.phase = "walk"; G.foe = null;
+  G.room++; G.phase = "walk"; G.foe = null; heroShow(false);
   const pl = $s("dgPlate"); if(pl) pl.innerHTML = "";
   const dr = $s("dgDoors"); if(dr) dr.innerHTML = "";
   dgSetActor(""); dgHud(`<p class="dg-msg">${G.room === 1 ? "Tu franchis le portail…" : side === 0 ? "Tu prends à gauche…" : side === 1 ? "Tu prends à droite…" : "Tu avances dans le couloir…"}</p>`);
@@ -1532,6 +1564,7 @@ function dgFight(type){
   G.log = [boss ? `Le gardien du portail se dresse : ${base[0]}.` : `${elite ? "Un monstre d'élite" : "Un monstre"} surgit : ${base[0]}.`];
   dgSetActor(monsterArt(g.r, base[0], boss) || base[1], (boss ? "boss " : "") + (elite ? "elite " : "") + traits.map(t=>"t-" + t).join(" "));
   if(boss) tone(90, .6);
+  heroShow(true);
   dgPlate(); dgDraw();
 }
 function dgPlate(){
@@ -1576,27 +1609,27 @@ function dgAction(k){
   if(!G || G.kind !== "donjon" || G.phase !== "fight" || G.busy || !G.foe) return;
   const h = G.h, f = G.foe; let def = false;
   if(k === "atk"){
-    const {d, crit} = physDmg(1); fxSlash(crit); hitFoe(d, crit);
+    const {d, crit} = physDmg(1); hero("atk"); fxSlash(crit); hitFoe(d, crit);
     G.log.unshift(crit ? `Coup critique ! ${d} dégâts.` : `Tu frappes : ${d} dégâts.`); tone(crit ? 990 : 720, .1);
   } else if(k === "mana"){
     if(G.mp < SK.mana) return; G.mp -= SK.mana;
-    const d = Math.round(vary(h.skill) * G.atkB); fxBeam(); hitFoe(d, false);
+    const d = Math.round(vary(h.skill) * G.atkB); hero("cast"); fxBeam(); hitFoe(d, false);
     G.log.unshift(`Lame de mana : ${d} dégâts.`); tone(1180, .18);
   } else if(k === "stun"){
     if(G.mp < SK.stun) return; G.mp -= SK.stun;
-    const {d, crit} = physDmg(.6); fxSlash(crit); hitFoe(d, crit);
+    const {d, crit} = physDmg(.6); hero("atk"); fxSlash(crit); hitFoe(d, crit);
     const ok = !f.boss || Math.random() < .5;
     if(ok){ f.stun = true; f.charge = false; fxStars(); }
     G.log.unshift(ok ? `Coup étourdissant : ${d} dégâts, ${f.n} est sonné.` : `Coup étourdissant : ${d} dégâts, mais ${f.n} résiste.`); tone(500, .15);
   } else if(k === "shield"){
     if(G.mp < SK.shield || G.shield) return; G.mp -= SK.shield;
-    G.shield = h.shield; G.log.unshift(`Bouclier de mana : il absorbera ${h.shield} dégâts.`); tone(760, .25);
+    G.shield = h.shield; hero("cast"); G.log.unshift(`Bouclier de mana : il absorbera ${h.shield} dégâts.`); tone(760, .25);
   } else if(k === "def"){
     def = true; G.mp = Math.min(h.mpMax, G.mp + 4); G.log.unshift("Tu te mets en garde (+4 mana).");
   } else if(k === "pot"){
     if(!G.pots || G.pv >= G.pvMax) return;
     G.pots--; const heal = Math.round(G.pvMax * .4); G.pv = Math.min(G.pvMax, G.pv + heal);
-    fxHeal(); fxNum("+" + heal, "heal", true); G.log.unshift(`Potion : +${heal} PV.`); tone(520, .2);
+    fxHeal(); hero("heal"); fxNum("+" + heal, "heal", true); G.log.unshift(`Potion : +${heal} PV.`); tone(520, .2);
   } else return;
   G.mp = Math.min(h.mpMax, G.mp + 2);
   G.busy = true; dgDraw();
@@ -3127,7 +3160,10 @@ document.addEventListener("click", e=>{
   }
   else if(act==="honor-buy"){ const id = b.dataset.k; arm("hb-" + id, "Confirmer ?", ()=>{ buyHonor(id); save(); render(); }); return; }
   else if(act==="title-wear"){ wearTitle(b.dataset.k); }
-  else if(act==="portrait"){ S.avatar = Object.assign({}, S.avatar, {portrait:b.dataset.k}); save(); render(); return; }
+  else if(act==="portrait"){
+    const k = b.dataset.k, ex = PORTRAIT_EXCL.find(x=>x.k === k);
+    if(ex && !ex.ok()){ toast("Portrait exclusif", `${ex.n} : ${ex.how}.`, "gold"); return; }
+    S.avatar = Object.assign({}, S.avatar, {portrait:k}); save(); render(); return; }
   else if(act==="av-pick"){ const [cat, id] = String(b.dataset.k).split(":"); avPick(cat, id); return; }
   else if(act==="av-buy"){ avBuy(); return; }
   else if(act==="av-cancel"){ avTry = null; render(); return; }
