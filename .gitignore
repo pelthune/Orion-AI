@@ -36,3 +36,6 @@ app-ios/build/
 
 # Images brutes de DALL·E (seules les images préparées de graphismes/web/img sont publiées)
 graphismes/a-integrer/
+
+# Dossiers de publication (APK et zip à joindre aux versions GitHub, pas au code)
+publier-*/
