@@ -12,6 +12,12 @@ app.setAppUserModelId("app.lesysteme.pc");
 // L'application a changé de nom : les données restent dans leur dossier d'origine pour ne rien perdre.
 // (Un dossier demandé au lancement avec --user-data-dir reste prioritaire.)
 if (!app.commandLine.hasSwitch("user-data-dir")) app.setPath("userData", path.join(app.getPath("appData"), "Le Système"));
+// Version publique : refuse le « pilotage à distance » (débogage), qui permettrait de lire et modifier la page en direct.
+const PUBLIQUE = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, "build.json"), "utf8")).public === true; } catch (e) { return false; } })();
+if (PUBLIQUE && ["remote-debugging-port", "remote-debugging-pipe", "remote-debugging-address", "inspect", "inspect-brk", "js-flags"].some(s => app.commandLine.hasSwitch(s))) {
+  for (const s of ["remote-debugging-port", "remote-debugging-pipe", "remote-debugging-address"]) app.commandLine.removeSwitch(s);
+  app.exit(1);
+}
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 
 const ICON = path.join(__dirname, "icon.png");

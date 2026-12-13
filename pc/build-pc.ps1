@@ -2,8 +2,8 @@
 # Moteur Electron (Windows x64), cherché dans cet ordre :
 #   1. le paramètre -runtime "C:\chemin\vers\un\dossier\Electron"
 #   2. la variable d'environnement SYSTEME_ELECTRON
-#   3. pc\runtime\              (copie locale, non publiée)
-#   4. pc\node_modules\electron\dist   (après « npm install » dans le dossier pc)
+#   3. pc\node_modules\electron\dist   (après « npm install » dans le dossier pc : version tenue à jour)
+#   4. pc\runtime\              (ancienne copie locale, non publiée)
 # -public : version à partager, SANS le serveur de supabase.json (résultat : pc\public\OrionAI-Windows.zip)
 param([string]$runtime = "", [switch]$public)
 $ErrorActionPreference = "Stop"
@@ -13,9 +13,9 @@ $out  = if ($public) { Join-Path $root "public\Orion AI" } else { Join-Path $roo
 $appDir = Join-Path $out "resources\app"
 $utf8 = New-Object System.Text.UTF8Encoding $false
 
-$candidats = @($runtime, $env:SYSTEME_ELECTRON, (Join-Path $root "runtime"), (Join-Path $root "node_modules\electron\dist")) | Where-Object { $_ }
+$candidats = @($runtime, $env:SYSTEME_ELECTRON, (Join-Path $root "node_modules\electron\dist"), (Join-Path $root "runtime")) | Where-Object { $_ }
 $runtime = $candidats | Where-Object { (Test-Path (Join-Path $_ "resources")) -and (Get-ChildItem $_ -Filter *.exe -ErrorAction SilentlyContinue) } | Select-Object -First 1
-if (-not $runtime) { throw "Moteur Electron introuvable. Dans le dossier pc, lance « npm install » (Electron 44.5.1), ou indique un dossier avec -runtime." }
+if (-not $runtime) { throw "Moteur Electron introuvable. Dans le dossier pc, lance « npm install » (Electron 44.12.2), ou indique un dossier avec -runtime." }
 "Moteur : $runtime"
 
 "1/5 Moteur Electron (copie locale)"
@@ -40,6 +40,8 @@ if ((Test-Path $cfgFile) -and -not $public) {
 } else { $cfgJs = "window.SYSTEME_CONFIG = {};"; "   synchro : aucun serveur par défaut" }
 $cfgJs += ' window.ORION_VERSION = "3.6";'
 [IO.File]::WriteAllText((Join-Path $appDir "config.js"), $cfgJs, $utf8)
+# Marque la version publique : main.js y refuse alors le débogage à distance.
+[IO.File]::WriteAllText((Join-Path $appDir "build.json"), $(if ($public) { '{"public":true}' } else { '{"public":false}' }), $utf8)
 $page = [IO.File]::ReadAllText((Join-Path $proj "systeme.html"), $utf8)
 # Politique de sécurité (CSP) : mêmes règles que l'app Android (aucune connexion directe depuis la page).
 $csp = "default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' file: data: blob:; media-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
@@ -104,6 +106,12 @@ public static class IconeExe {
 }
 "@
 "   icône du .exe : " + [IconeExe]::Poser($exe, $ico)
+
+# Interrupteurs d'Electron (« fuses ») : l'exe ne peut plus servir à lancer du code Node ni s'ouvrir en mode inspection.
+$fuses = Join-Path $root "node_modules\@electron\fuses"
+if (-not (Test-Path $fuses)) { throw "Outil @electron/fuses introuvable : lance « npm install » dans le dossier pc." }
+node (Join-Path $root "fuses.js") $exe
+if ($LASTEXITCODE -ne 0) { throw "Échec du réglage des interrupteurs Electron." }
 
 "4/5 Raccourci"
 $sh = New-Object -ComObject WScript.Shell
