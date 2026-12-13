@@ -1,0 +1,240 @@
+500	1 day
+501	Which organ produces insulin?
+502	The pancreas
+503	The liver
+504	The kidneys
+505	The spleen
+506	In which city is the Colosseum?
+507	Rome
+508	Athens
+509	Naples
+510	Istanbul
+511	What is the smallest country in the world?
+512	Vatican City
+513	Monaco
+514	Liechtenstein
+515	How many strings does a classical guitar have?
+516	Which metal is liquid at room temperature?
+517	Mercury
+518	Lead
+519	Tin
+520	Zinc
+521	In which year did a human first walk on the Moon?
+522	What is the capital of Canada?
+523	Ottawa
+524	Toronto
+525	Montreal
+526	Vancouver
+527	How many legs does a spider have?
+528	Which gas is the most abundant in the air?
+529	Argon
+530	What is the largest country in the world by area?
+531	Russia
+532	Canada
+533	China
+534	The United States
+535	Who was the first Emperor of the French?
+536	Napoleon I
+537	Louis XIV
+538	Charlemagne
+539	Napoleon III
+540	How long is a marathon?
+541	42.195 km
+542	40 km
+543	21.1 km
+544	50 km
+545	Roughly what is the speed of light?
+546	300,000 km/s
+547	30,000 km/s
+548	3,000 km/s
+549	3 million km/s
+550	Which instrument measures atmospheric pressure?
+551	The barometer
+552	The thermometer
+553	The hygrometer
+554	The anemometer
+555	In which country were the ancient Olympic Games born?
+556	Greece
+557	Italy
+558	Egypt
+559	Turkey
+560	How many hearts does an octopus have?
+561	What is the capital of Spain?
+562	Madrid
+563	Barcelona
+564	Seville
+565	Valencia
+566	What is the largest hot desert in the world?
+567	The Sahara
+568	The Gobi Desert
+569	The Kalahari
+570	The Arabian Desert
+571	How many teeth does a full adult set have?
+572	Which painter cut off part of his ear?
+573	Vincent van Gogh
+574	Paul Gauguin
+575	Claude Monet
+576	Pablo Picasso
+577	Which vitamin does the skin make thanks to the sun?
+578	Vitamin D
+579	Vitamin C
+580	Vitamin A
+581	Vitamin B12
+582	Who wrote « The Little Prince »?
+583	Antoine de Saint-Exupéry
+584	Jules Verne
+585	Albert Camus
+586	Marcel Pagnol
+588	incomplete quiz
+589	Orion is preparing the questions…
+590	Preparing…
+591	Orion couldn't prepare the questions: here are the Arena's questions.
+592	Orion's questions ·
+593	Arena questions
+594	Question
+597	Time's up
+598	Orion's questions · {0}
+599	can strike twice
+600	armoured
+601	absorbs physical blows, not the Mana blade
+602	heals by striking
+603	enraged
+604	hits harder below half HP
+605	Goblin
+606	Grey wolf
+607	Acid slime
+608	Goblin chief
+609	Skeleton
+610	Giant spider
+611	Scorpion
+612	Lesser vampire
+613	Cave ogre
+614	Lizardman
+615	War boar
+616	Giant serpent
+617	Haunted armour
+618	Cursed knight
+619	Stone golem
+620	Spectre
+621	Giant mantis
+622	Toxic mushroom
+623	Lich
+624	Wyvern
+625	Horned demon
+626	Fire elemental
+627	Kraken
+628	Demon lord
+629	Living shadow
+630	Ice titan
+631	Eye of the void
+632	Chimera
+633	King of the abyss
+634	Fight
+635	A portal monster
+636	Stronger monster, guaranteed chest
+637	Fountain
+638	Heals and cures poison
+639	Chest
+640	A useful item
+641	Altar
+642	A blessing of your choice
+643	Mystery
+644	Anything can happen
+645	Guardian
+646	The master of the portal
+647	Caves
+649	Crypt
+651	Underground swamp
+653	Ancient ruins
+655	Volcanic forge
+657	Abyss
+659	First close a rank {0} portal.
+660	Rank {0} portal
+661	Portal map
+662	right door
+663	left door
+664	Unknown room
+666	Room
+667	Rank
+668	Potions
+669	You step through the portal…
+670	You go left…
+671	You go right…
+672	You move down the corridor…
+673	The mystery room was hiding:
+674	, the poison is gone
+675	A clear fountain. You drink: +{0} HP, +6 mana{1}.
+676	A chest…
+677	An ancient altar whispers. Choose a blessing for the rest of the portal.
+678	Strength · +20 % attack
+679	Vigour · +20 % max HP
+680	Precision · +10 % critical
+681	Wisdom · full mana
+682	A potion
+683	A mana crystal: full mana
+684	A whetstone: +15 % attack
+685	An amulet: +8 % critical
+686	A crystal heart: +15 % max HP
+687	A tile sinks under your foot… Your discipline makes you jump in time.
+688	A trap! Spikes shoot up from the floor: −{0} HP.
+689	The altar's power flows into your arms.
+690	Your body grows stronger.
+691	Your gaze sharpens.
+692	Your mana overflows.
+693	Two doors. Which one do you open?
+694	A heavy door. Behind it, the portal's guardian.
+695	Right →
+696	← Left
+697	Elite:
+698	The portal's guardian rises: {0}.
+699	An elite monster
+700	A monster
+701	{0} appears: {1}.
+702	· stunned
+703	is preparing a powerful attack!
+704	{5} / {6} HP{7}{8}
+705	poison {0}
+706	shield {0}
+707	attack +{0} %
+708	critical +{0} %
+709	{3} / {4} HP
+710	{6} / {7} mana
+711	Attack
+712	Mana blade · {10}
+713	Stunning blow · {12}
+714	Shield · {14}
+715	Defend
+716	Potion ({17})
+717	CRITICAL −
+718	{0} flies into a rage!
+719	Critical hit! {0} damage.
+720	You strike: {0} damage.
+721	Mana blade: {0} damage.
+722	Stunning blow: {0} damage, {1} is dazed.
+723	Stunning blow: {0} damage, but {1} resists.
+724	Mana shield: it will absorb {0} damage.
+725	You take a defensive stance (+4 mana).
+726	Potion: +{0} HP.
+727	You dodge {0}'s attack.
+728	shield −
+729	(parried)
+730	(shield)
+731	{0} {1}: −{2} HP{3}{4}.
+732	You are poisoned.
+733	{0} is stunned and doesn't move.
+734	{0} gathers its strength…
+735	unleashes a powerful attack
+736	strikes again
+737	poison −
+738	{0} collapses. The rank {1} portal closes.
+739	The rank {0} portal opens.
+740	You have closed every portal.
+741	You had already closed this portal.
+742	{0} collapses and leaves a chest…
+743	{0} collapses. You catch your breath: +{1} HP, +4 mana.
+744	{0} knocked you out (room {1} of {2}).
+745	Your strength comes from your real stats: progress in your quests to come back stronger.
+746	A game costs {0} gold.
+747	Daily quests done:
+748	{0} free ticket{1}{2}
+749	today.

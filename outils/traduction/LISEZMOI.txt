@@ -1,0 +1,9 @@
+Traduction anglaise d'Orion AI
+==============================
+systeme.html contient le dictionnaire français -> anglais dans <script id="orion-en">.
+En anglais, l'appli remplace chaque texte affiché par sa traduction (les {0}, {1}… sont les parties variables).
+
+Pour traduire de nouveaux textes :
+1. node extract.js ../../systeme.html nouveaux.json   (liste les textes français de la page)
+2. Ajoute les nouvelles traductions à la fin de en9.txt, une par ligne : texte français <TAB> texte anglais
+3. node merge.js . ../../systeme.html                  (réécrit le dictionnaire dans la page)

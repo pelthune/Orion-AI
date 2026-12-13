@@ -39,8 +39,8 @@ if (-not $bt -or -not $plat -or [int]($plat.Name -replace '\D', '') -lt 36) { th
 $jar = Join-Path $plat.FullName "android.jar"
 "Outils : JDK $jdk · build-tools $(Split-Path $bt -Leaf) · $($plat.Name)"
 $out   = Join-Path $root "build"
-$versionCode = "20"
-$versionName = "3.5"
+$versionCode = "23"
+$versionName = "3.6"
 $env:JAVA_HOME = $jdk
 $env:Path = "$jdk\bin;$env:Path"
 $utf8 = New-Object System.Text.UTF8Encoding $false
@@ -79,16 +79,44 @@ $head = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-e
 "2/7 Ressources"
 Run "$bt\aapt2.exe" @("compile", "--dir", "$root\res", "-o", "$out\res.zip")
 Run "$bt\aapt2.exe" @("link", "-o", "$out\base.apk", "-I", $jar, "--manifest", "$root\AndroidManifest.xml",
-  "-A", "$out\assets", "--java", "$out\gen", "--min-sdk-version", "26", "--target-sdk-version", "36",
+  "-A", "$out\assets", "--java", "$out\gen", "--proguard", "$out\aapt-rules.pro", "--min-sdk-version", "26", "--target-sdk-version", "36",
   "--version-code", $versionCode, "--version-name", $versionName, "$out\res.zip")
+
+"Clé de signature"
+$ks = Join-Path $root "signature\le-systeme.jks"
+$pwFile = Join-Path $root "signature\mot-de-passe.txt"
+if (-not (Test-Path $ks)) {
+  New-Item -ItemType Directory -Force (Split-Path $ks) | Out-Null
+  $pw = -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 24 | ForEach-Object { [char]$_ })
+  Set-Content -Path $pwFile -Value $pw -Encoding ascii -NoNewline
+  Run "$jdk\bin\keytool.exe" @("-genkeypair", "-keystore", $ks, "-alias", "systeme", "-keyalg", "RSA", "-keysize", "2048",
+    "-validity", "10000", "-storepass", $pw, "-keypass", $pw, "-dname", "CN=Le Systeme")
+}
+$pw = (Get-Content $pwFile -Raw).Trim()
+
+# Empreinte du certificat : l'app vérifie au démarrage qu'elle n'a pas été re-signée par quelqu'un d'autre.
+$liste = & "$jdk\bin\keytool.exe" -list -v -keystore $ks -alias systeme -storepass $pw 2>$null
+$emp = (($liste | Select-String "SHA[ -]?256\s*:\s*([0-9A-F:]+)").Matches[0].Groups[1].Value) -replace ":", ""
+if ($emp.Length -ne 64) { throw "Empreinte du certificat introuvable." }
+New-Item -ItemType Directory -Force "$out\gen\app\lesysteme" | Out-Null
+[IO.File]::WriteAllText("$out\gen\app\lesysteme\Cle.java", "package app.lesysteme;`nfinal class Cle { static final String EMPREINTE = `"$emp`"; static final boolean DIAG = $(if ($diag) { 'true' } else { 'false' }); }`n", $utf8)
 
 "3/7 Java"
 $src = @(Get-ChildItem "$root\src" -Recurse -Filter *.java | ForEach-Object FullName) + @(Get-ChildItem "$out\gen" -Recurse -Filter *.java | ForEach-Object FullName)
 Run "$jdk\bin\javac.exe" (@("--release", "11", "-classpath", $jar, "-d", "$out\classes", "-encoding", "UTF-8", "-Xlint:-options") + $src)
 
-"4/7 Dex"
+"4/7 Dex (R8 : code Java brouillé)"
 $classes = Get-ChildItem "$out\classes" -Recurse -Filter *.class | ForEach-Object FullName
-Run "$bt\d8.bat" (@("--release", "--min-api", "26", "--lib", $jar, "--output", "$out\dex") + $classes)
+@"
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
+-keepattributes JavascriptInterface,*Annotation*
+-repackageclasses ''
+-allowaccessmodification
+-dontwarn **
+"@ | Set-Content "$out\orion-rules.pro" -Encoding ascii
+New-Item -ItemType Directory -Force "$out\dex" | Out-Null
+Run "$jdk\bin\java.exe" (@("-cp", "$bt\lib\d8.jar", "com.android.tools.r8.R8", "--release", "--min-api", "26", "--lib", $jar, "--output", "$out\dex",
+  "--pg-conf", "$out\aapt-rules.pro", "--pg-conf", "$root\proguard.pro", "--pg-conf", "$out\orion-rules.pro", "--pg-map-output", "$out\mapping.txt") + $classes)
 
 "5/7 Assemblage"
 Copy-Item "$out\base.apk" "$out\unsigned.apk"
@@ -102,18 +130,6 @@ foreach ($f in Get-ChildItem (Join-Path $web "img") -File) {
 }
 $z.Dispose()
 Run "$bt\zipalign.exe" @("-f", "-p", "4", "$out\unsigned.apk", "$out\aligned.apk")
-
-"6/7 Clé de signature"
-$ks = Join-Path $root "signature\le-systeme.jks"
-$pwFile = Join-Path $root "signature\mot-de-passe.txt"
-if (-not (Test-Path $ks)) {
-  New-Item -ItemType Directory -Force (Split-Path $ks) | Out-Null
-  $pw = -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 24 | ForEach-Object { [char]$_ })
-  Set-Content -Path $pwFile -Value $pw -Encoding ascii -NoNewline
-  Run "$jdk\bin\keytool.exe" @("-genkeypair", "-keystore", $ks, "-alias", "systeme", "-keyalg", "RSA", "-keysize", "2048",
-    "-validity", "10000", "-storepass", $pw, "-keypass", $pw, "-dname", "CN=Le Systeme")
-}
-$pw = (Get-Content $pwFile -Raw).Trim()
 
 "7/7 Signature"
 $apk = Join-Path $root "orionai-perso.apk"

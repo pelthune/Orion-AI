@@ -11,6 +11,9 @@ const N = window.SystemeNative;
 if(!N) return;
 const CFG = window.SYSTEME_CONFIG || {};
 const parse = s => { try{ return JSON.parse(s); }catch(e){ return null; } };
+// Langue choisie dans l'app (bouton Français / English) : Orion répond, parle et écoute dans cette langue.
+const EN = (() => { try{ return localStorage.getItem("orion-langue") === "en"; }catch(e){ return false; } })();
+try{ if(N.setLangue) N.setLangue(EN ? "en" : "fr"); }catch(e){}
 let seq = 0;
 const nid = () => "n" + (++seq) + "-" + Date.now();
 
@@ -234,8 +237,9 @@ async function sampleCompat(model, input, opts){
   let modelId = opts.forceModel || orModel(p);
   // « Gratuit (automatique) » peut tomber sur un modèle qui ne sait pas utiliser l'agenda ni les stats :
   // quand Orion a des outils, on prend nous-mêmes le meilleur modèle gratuit qui les gère (⚙), hors modèles saturés.
-  if(p === "openrouter" && !opts.forceModel && modelId === "openrouter/free" && (opts.tools || []).length){
-    try{ const c = await raceAbort(orCandidates(true), signal, ""); if(c[0]) modelId = c[0]; }
+  // Même sans outils, on prend nous-mêmes le modèle gratuit le plus rapide plutôt qu'un modèle au hasard.
+  if(p === "openrouter" && !opts.forceModel && modelId === "openrouter/free"){
+    try{ const c = await raceAbort(orCandidates((opts.tools || []).length > 0), signal, ""); if(c[0]) modelId = c[0]; }
     catch(e){ if(e && e.code === "cancelled") throw e; }
   }
   const client = opts.tools || [];
@@ -244,25 +248,36 @@ async function sampleCompat(model, input, opts){
   // Les petits modèles gratuits suivent mieux des consignes « système » et oublient vite la langue :
   // les règles d'Orion (1er message) deviennent le message système, et le français est rappelé à chaque tour.
   const turns = toTurns(input);
-  const FR = "Réponds toujours et uniquement en français, quelle que soit la langue de tes instructions, des outils ou des sources. N'écris jamais en anglais.";
+  const FR = EN ? "Always answer in English only, whatever the language of your instructions, tools or sources. Never answer in French."
+    : "Réponds toujours et uniquement en français, quelle que soit la langue de tes instructions, des outils ou des sources. N'écris jamais en anglais.";
   const messages = [];
   if(turns.length > 1 && turns[0].role === "user") messages.push({role:"system", content:FR + "\n\n" + turns.shift().content});
   else messages.push({role:"system", content:FR});
   if(turns.length && turns[0].role === "assistant") turns.unshift({role:"user", content:"Bonjour."}); // certains modèles exigent que la conversation commence par l'utilisateur
   messages.push(...turns);
   const last = messages[messages.length - 1];
-  if(last && last.role === "user") last.content += "\n\n(Réponds en français.)";
-  let text = "", truncated = false, noTools = false, needParams = p === "openrouter", ran = false;
+  if(last && last.role === "user") last.content += EN ? "\n\n(Answer in English.)" : "\n\n(Réponds en français.)";
+  let text = "", truncated = false, noTools = false, needParams = p === "openrouter", ran = false, noReason = false;
   for(let round = 0; round < 10; round++){
     const body = {model:modelId, messages, max_tokens:C.maxTokens};
-    if(needParams && tools.length) body.provider = {require_parameters:true}; // seulement des hébergeurs qui gèrent les outils
+    if(p === "openrouter"){
+      // Les modèles gratuits « réfléchissent » longtemps avant de répondre : on leur demande une réflexion courte,
+      // et OpenRouter choisit l'hébergeur qui répond le plus vite.
+      if(!noReason) body.reasoning = {effort:"low", exclude:true};
+      body.provider = {sort:"latency"};
+      if(needParams && tools.length) body.provider.require_parameters = true; // seulement des hébergeurs qui gèrent les outils
+    }
+    const t0 = Date.now(), limit = p === "openrouter" && !ran && !text ? 30000 : 90000;
     if(tools.length) body.tools = tools;
     // Un modèle gratuit peut rester bloqué très longtemps : au-delà de 90 s, on abandonne avec un message clair.
     const r = await raceAbort(Promise.race([http("POST", C.base + "/chat/completions", headers, body, kp(p)),
-      new Promise((res, rej) => setTimeout(() => rej({code:"upstream_error", message:"trop lent", text:(text ? text + "\n" : "") + `Le modèle gratuit (${modelId}) met trop de temps à répondre. Réessaie, ou choisis un autre modèle marqué ⚙ dans Réglages.`}), 90000))]), signal, text);
+      new Promise((res, rej) => setTimeout(() => rej({code:"upstream_error", slow:true, ran, model:modelId, message:"trop lent", text:(text ? text + "\n" : "") + `Le modèle gratuit (${modelId}) met trop de temps à répondre. Réessaie, ou choisis un autre modèle marqué ⚙ dans Réglages.`}), limit))]), signal, text);
     const res = parse(r.body);
+    if(p === "openrouter" && r.status === 200) speed(modelId, Date.now() - t0);
     // Aucun hébergeur ne gère tous les paramètres : on réessaie une fois sans cette exigence.
-    if(body.provider && r.status === 404){ needParams = false; round--; continue; }
+    if(body.provider && body.provider.require_parameters && r.status === 404){ needParams = false; round--; continue; }
+    // Modèle qui refuse le réglage de réflexion : on réessaie sans.
+    if(body.reasoning && r.status === 400 && /reason/i.test(String(r.body))){ noReason = true; round--; continue; }
     // Modèle sans outils (agenda, stats…) : on réessaie sans, et on le signale.
     if(tools.length && (r.status === 404 || r.status === 400 || r.status === 422) && /tool|function/i.test(String(r.body))){ tools = []; noTools = true; round--; continue; }
     if(r.status !== 200 || !res || res.error){
@@ -363,12 +378,19 @@ function saturated(){ try{ const o = JSON.parse(localStorage.getItem(SAT_KEY) ||
 function saturate(id){ if(!id) return; const o = saturated(); o[id] = Date.now() + 10 * 60000; try{ localStorage.setItem(SAT_KEY, JSON.stringify(o)); }catch(e){} }
 const isSaturation = e => e && e.code === "rate_limited" && /upstream|provider returned|temporar|saturé/i.test(String(e.text || e.message || ""));
 // Modèles gratuits proposés, les plus solides d'abord (ceux qui gèrent les outils si besoin), hors modèles saturés.
+/* Temps de réponse mesuré de chaque modèle gratuit (moyenne glissante) : Orion prend d'abord les plus rapides. */
+const SPEED_KEY = "systeme-or-vitesse";
+function speeds(){ try{ return JSON.parse(localStorage.getItem(SPEED_KEY) || "{}") || {}; }catch(e){ return {}; } }
+function speed(id, ms){ if(!id) return; const o = speeds(); o[id] = o[id] ? Math.round(o[id] * 0.6 + ms * 0.4) : ms; try{ localStorage.setItem(SPEED_KEY, JSON.stringify(o)); }catch(e){} }
 async function orCandidates(needTools){
-  const sat = saturated();
+  const sat = saturated(), sp = speeds();
   const list = (await freeModelsCached()).filter(m => m.id !== "openrouter/free" && !sat[m.id] && (!needTools || m.tools));
-  const best = [/gpt-oss-120b/i, /qwen.*(235b|480b|coder)/i, /llama-3\.3-70b/i, /deepseek/i, /gemini|gemma/i, /mistral|nemotron|glm|kimi/i, /gpt-oss/i, /qwen/i, /llama/i];
-  const rank = id => { const i = best.findIndex(re => re.test(id)); return i < 0 ? 99 : i; };
-  return list.map(m => m.id).sort((a, b) => rank(a) - rank(b));
+  // Sans mesure, on part des modèles réputés rapides (petits ou « lightning »), puis des plus solides.
+  const best = [/lightning|flash|turbo|mini/i, /a3b|a4b|a10b|26b/i, /gpt-oss-120b/i, /qwen.*(235b|480b|coder)/i, /llama-3\.3-70b/i, /deepseek/i, /gemini|gemma/i, /mistral|nemotron|glm|kimi/i, /gpt-oss/i, /qwen/i, /llama/i];
+  const bad = /lyria|audio|image|vl\b|-vl|omni|1\.7b|toolcall/i;
+  const rank = id => { const i = best.findIndex(re => re.test(id)); return (i < 0 ? 99 : i) + (bad.test(id) ? 50 : 0); };
+  const cost = id => sp[id] ? sp[id] / 1000 : 8 + rank(id) * 0.5; // secondes mesurées, ou estimation
+  return list.map(m => m.id).sort((a, b) => cost(a) - cost(b));
 }
 // OpenRouter : si le modèle est saturé chez son hébergeur, on essaie jusqu'à 2 autres modèles gratuits.
 async function sampleOpenRouter(m, input, opts){
@@ -376,11 +398,12 @@ async function sampleOpenRouter(m, input, opts){
   while(true){
     try{
       const r = await sampleCompat(m, input, Object.assign({}, opts, force ? {forceModel:force} : {}));
-      if(force) r.text += `\n\n(Le modèle gratuit habituel était saturé : réponse via ${force}.)`;
+      if(force && orModel("openrouter") !== "openrouter/free") r.text += `\n\n(Le modèle gratuit habituel était saturé ou trop lent : réponse via ${force}.)`;
       return r;
     }catch(e){
-      if(!isSaturation(e) || e.ran || tried >= 2) throw (e0 && isSaturation(e) ? e0 : e);
-      e0 = e0 || e; saturate(e.model); tried++;
+      if(e && e.slow && !e.ran) speed(e.model, 60000); // trop lent : il passe en fin de liste
+      if(!(isSaturation(e) || (e && e.slow)) || e.ran || tried >= 2) throw (e0 && (isSaturation(e) || e.slow) ? e0 : e);
+      e0 = e0 || e; if(!e.slow) saturate(e.model); tried++;
       let next = null; try{ next = (await orCandidates((opts.tools || []).length > 0))[0]; }catch(err){}
       if(!next) throw e0;
       force = next;
@@ -471,7 +494,7 @@ window.__nativeSpeak = (id, ev) => {
   if(ev === "start"){ synth.speaking = true; if(u.onstart) u.onstart(); }
   else { delete speaking[id]; synth.speaking = Object.keys(speaking).length > 0; if(u.onend) u.onend(); }
 };
-function Utter(text){ this.text = text; this.lang = "fr-FR"; this.rate = 1; this.pitch = 1; this.voice = null; this.onstart = null; this.onend = null; this.onerror = null; }
+function Utter(text){ this.text = text; this.lang = EN ? "en-GB" : "fr-FR"; this.rate = 1; this.pitch = 1; this.voice = null; this.onstart = null; this.onend = null; this.onerror = null; }
 if(!DESKTOP){ // sur PC, la voix de Windows est déjà disponible dans la page
   try{ Object.defineProperty(window, "speechSynthesis", {value:synth, configurable:true}); }catch(e){ window.speechSynthesis = synth; }
   try{ Object.defineProperty(window, "SpeechSynthesisUtterance", {value:Utter, configurable:true}); }catch(e){ window.SpeechSynthesisUtterance = Utter; }

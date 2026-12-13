@@ -1,0 +1,182 @@
+1500	at {0} kg
+1501	at body weight
+1502	{0} {1}×{2}{3} logged.
+1503	New record
+1504	Record broken
+1505	New personal record.
+1506	Workout logged: workout penalty lifted.
+1507	Workout penalty lifted.
+1508	Weight logged: {0} kg
+1509	Weight of {0} kg logged.
+1510	Hours expected in HH:MM format, for example 23:30.
+1511	{0} h night
+1512	{0} h night logged, goal reached.
+1513	Night logged
+1514	Screens off 1h before bed tonight
+1515	Night too short ({0} h)
+1516	Bedtime too late ({0})
+1517	That's under the minimum of {0} h
+1518	Bedtime after {0}
+1519	{0} h night logged. {1}: penalty quest generated.
+1520	This consumption isn't tracked. Tracked:
+1521	« {0} » quota reached for today.
+1522	« {0} » quota exceeded. A penalty quest will be generated tonight.
+1523	out of a quota of {0}
+1524	(measuring week, no quota yet)
+1525	{0} today: {1}{2}.
+1526	The journal text is empty.
+1527	Journal entry · {0}
+1528	Added to the journal: {0}, area {1}.
+1529	Session duration missing (in minutes).
+1530	Skill tree
+1531	New branch: {0}
+1532	{0} session of {1} min logged.
+1533	Skill improved
+1534	{0}: level {1}
+1535	{0} moves up to level {1}.
+1536	Session logged: code penalty lifted.
+1537	Code penalty lifted.
+1538	Book not found. Tracked books:
+1539	{0} pages read
+1540	page {0} of {1}
+1541	Book finished: {0}
+1542	Book finished
+1543	book finished
+1544	Key idea logged
+1545	key idea logged
+1546	nothing changed
+1547	Book title missing.
+1548	Library
+1549	Added: {0}
+1550	{0} added to the library.
+1551	Book not found.
+1552	Book idea applied
+1553	Applied idea logged for {0}.
+1554	Goal name and amount required.
+1555	Goal created: {0}
+1556	Goal « {0} » of {1} created.
+1557	Invalid deposit amount.
+1558	Goal not found. Goals:
+1559	Deposit {0}
+1560	Milestone reached
+1561	{0} deposited on « {1} »: {2} of {3}.
+1562	Unknown social quest. Quests:
+1563	didn't dare
+1564	Honesty with yourself
+1565	Social quest succeeded
+1566	You dared, that counts
+1567	New social quests unlocked.
+1568	Interaction logged: {0} ({1}).
+1569	Web search goes through the built-in browser of the Claude desktop app: open this page in the app to use it.
+1572	Browser access wasn't allowed for this page.
+1573	Navigation refused or cancelled.
+1574	Can't read (
+1577	Search: {0}
+1582	Only https addresses are accepted.
+1583	Reading: {0}
+1584	Updating Orion AI…
+1585	(YYYY-MM-DD)
+1586	(HH:MM)
+1587	Shall I delete it? Confirm in the app.
+1590	Unknown type. Types:
+1593	Unknown type.
+1594	Entry not found: read the list again with entrees_lister.
+1595	Unknown fields:
+1596	. Possible fields:
+1597	Nothing to change.
+1598	Correcting…
+1599	{0} corrected{1}.
+1600	Corrected:
+1602	Waiting for your confirmation…
+1603	Delete: {0}?
+1604	The player didn't confirm: nothing was deleted.
+1605	Deleted.
+1643	French
+1644	English
+1645	Spanish
+1646	German
+1647	Italian
+1648	Portuguese
+1649	France
+1650	Canada
+1651	Belgium
+1652	Switzerland
+1653	American
+1654	· male
+1655	· female
+1656	· online
+1657	{0} ({1}) · voice {2}{3}{4}
+1659	Orion is thinking…
+1661	(answer cut off)
+1662	AI access isn't allowed in this view. Switching back to prepared answers.
+1663	Usage limit reached. Try again a little later.
+1664	I can't answer that. Rephrase it differently.
+1665	Connection interrupted. Send your message again to retry.
+1666	Orion answered
+1669	Listening…
+1670	Speak
+1672	Mic
+1673	Press the microphone on your keyboard and speak. Orion gets your message when you stop talking.
+1674	Press Win+H to open Windows dictation, then speak. Orion gets your message when you stop talking.
+1675	Access enabled. Click Speak once more to dictate.
+1677	Speak: your text is written in the chat box, and Orion gets it when you stop talking.
+1678	Press Win+H to open Windows dictation, then speak.
+1680	The mic isn't available in this view. Open the page in the main window of the Claude app, or on claude.ai in Chrome or Edge.
+1681	The mic is getting ready, try again in a few seconds.
+1682	Mic refused. You can still write to Orion.
+1683	Allow the mic to talk to Orion.
+1684	Dictation isn't available here.
+1685	Mic busy, try again in a moment.
+1686	The mic didn't respond, try again.
+1687	Deep and calm
+1688	Clear and crisp
+1689	Soft
+1690	Light
+1691	Add voices
+1692	Tap « Add voices », then download English in the Google engine.
+1693	No voice installed for this language on {0}.{1}
+1694	Phone voice
+1695	Windows voice
+1696	Loading voices…
+1697	French Orion
+1698	English butler
+1699	Deep ↔ high ({4})
+1700	« French Orion » picks a deep, calm French male voice. « English butler » picks a British male voice. In English, Orion uses an English voice. Paul and George are Windows voices; on Android, « Add voices » › Google engine › Install voice data › English (United Kingdom). The « male » / « female » labels are indicative: use « Test ».
+1701	For a more convincing Orion: a male voice (George in British English), deep and a little slow. More voices can be added in Windows Settings › Time & language › Speech.
+1702	Voice settings
+1703	Slow ↔ fast ({2})
+1704	Test
+1705	AI connected
+1706	AI connected, no tools
+1707	prepared answers
+1708	Talk to Orion
+1709	Windows dictation (Win+H)
+1710	Mic unavailable in this view
+1711	Send
+1712	Stop
+1713	on
+1714	off
+1715	Orion's voice: {0}
+1716	Stop speaking
+1717	Clear the conversation
+1718	Tools
+1719	Web
+1720	Windows
+1721	Connecting to features…
+1722	Orion's voice doesn't work in this view: its answers stay displayed as text.
+1723	click Speak then the microphone on your keyboard
+1724	click Speak (or Win+H)
+1725	Mic: {0}, speak, and Orion gets your message when you stop.
+1726	Orion answers with prepared sentences: add your API key so it can think and fill in Orion AI itself.
+1727	Orion answers with prepared sentences in this view. Open the page on claude.ai or in the Claude app, logged in to your account, so it can think and fill in Orion AI itself.
+1728	e.g. I did 4×8 on the bench press at 75 kg
+1729	Briefing of {0}
+1730	The whole web
+1731	Google
+1735	Wikipedia
+1746	First type what you're looking for.
+1747	Orion isn't connected: add your API key in Settings so it can search and summarise. Meanwhile, the buttons below start the search.
+1748	The AI can't be reached in this view. The buttons below start the search.
+1749	Orion is preparing the search…
+1741	News
+1742	Google News

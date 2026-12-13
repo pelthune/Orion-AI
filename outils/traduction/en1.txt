@@ -1,0 +1,195 @@
+250	Brown
+251	Blue
+252	Green
+253	Azure glow
+255	Ember glow
+257	Strategist's eye
+259	Outfit
+260	Hoodie
+261	Suit
+262	Travel cloak
+263	Armour
+264	Accessory
+265	None
+266	Glasses
+267	Headphones
+268	Headband
+269	Crown
+270	Aura
+271	None
+272	Azure aura
+273	Purple aura
+274	Flames
+275	Golden aura
+276	Monarch's aura
+277	Aura of the abyss
+303	Player avatar
+306	images not loaded
+307	with errors
+308	Monarch
+309	Complete a special quest of the week (×2 Challenge)
+311	Close a rank S portal in the Arena
+312	8 correct answers out of 10 in the Arena quiz
+314	Avatar of {4}
+315	Avatar of
+316	Exclusive reward.
+317	You need {0} more gold.
+318	Avatar: {0}
+319	Avatar
+320	{0} unlocked.
+321	Title: {0}
+322	Title
+323	You now wear « {0} ».
+324	worn
+325	Wear
+326	· you need
+327	Trying on: {0}
+328	{1} gold{2}
+329	Buy
+330	Portrait {2}
+331	(locked)
+335	The aura shows around the portrait. Accessories sit on the portrait and on your back view in combat.
+336	Portrait
+337	Drawn avatar, piece by piece
+338	title earned
+339	Awakened
+340	Starting title
+341	to unlock
+342	−{2} gold
+343	No purchases yet.
+344	My avatar
+345	{0} gold
+346	Every XP earned gives 1 gold coin. Tap a locked item to try it on before buying it.
+347	Honorary titles
+348	to buy with gold
+349	Purchases
+350	the last 10
+351	Feat titles
+352	earned, not bought
+353	Reflexes
+354	Tap the blue runes before they vanish, avoid the red ones. 30 seconds.
+355	The runes light up in an order: repeat it. The sequence gets longer each round.
+356	Quiz
+357	10 questions, 15 seconds each.
+358	Portals
+359	free ticket
+360	35 points in one game of Reflexes
+361	sequence of 12 runes in Runic memory
+362	close a rank S portal
+363	Exclusive reward of the special quest of the week.
+364	Arena reward:
+365	Exclusive item unlocked: {0}. Equip it in the Shop.
+366	Finish your daily quests to earn {0} tickets.
+367	You need {0} more gold.{1}
+368	Arena: {0}
+369	Quit
+370	[ Arena ] · {1}
+372	Portal closed
+373	Defeat
+374	Rank {1} portal · {2}
+375	Redo
+376	Try again
+377	New record!
+378	Record: {0}
+379	Play again · {1}
+382	Back to the Arena
+386	Score
+387	Combo
+388	Tap the blue runes. A red one costs 2 points and breaks the combo. From an 8 combo, each rune is worth 2 points.
+390	{0} runes hit
+391	{0} runes missed
+392	{0} traps hit
+395	Trapped rune
+396	Rune
+405	Rune {4}
+406	Sequence
+407	Watch…
+408	Remember the order in which the runes light up, then tap them in the same order.
+412	Your turn!
+413	Missed!
+414	The expected rune was {0}.
+415	Longest sequence completed: {0} rune{1}.
+416	Well played
+417	General knowledge
+418	History
+419	Science and nature
+420	Geography
+421	Video games, manga and anime
+422	What is the capital of Australia?
+423	Canberra
+424	Sydney
+425	Melbourne
+426	Perth
+427	How many sides does a hexagon have?
+428	Which planet is closest to the Sun?
+429	Mercury
+430	Venus
+431	Mars
+432	Earth
+433	Who painted the « Mona Lisa »?
+434	Leonardo da Vinci
+435	Raphael
+436	Botticelli
+437	In which year was the storming of the Bastille?
+438	What is the largest ocean in the world?
+439	The Pacific Ocean
+440	The Atlantic Ocean
+441	The Indian Ocean
+442	The Arctic Ocean
+443	What is the chemical symbol for gold?
+444	Au
+445	Ag
+446	Gold
+447	Go
+448	How many bones are in an adult skeleton?
+449	What is the longest river in France?
+450	The Loire
+451	The Seine
+452	The Rhône
+453	The Garonne
+454	Who wrote « Les Misérables »?
+455	Victor Hugo
+456	Émile Zola
+457	Honoré de Balzac
+458	Gustave Flaubert
+459	Which language is mainly spoken in Brazil?
+460	Portuguese
+461	Spanish
+462	Brazilian
+463	English
+464	How many players does a football team have on the pitch?
+465	Which gas do plants absorb for photosynthesis?
+466	Carbon dioxide
+467	Oxygen
+468	Nitrogen
+469	Hydrogen
+470	What is the highest mountain in the world?
+471	Everest
+472	K2
+473	Mont Blanc
+474	Kilimanjaro
+475	In which country is Machu Picchu?
+476	Peru
+477	Mexico
+478	Bolivia
+479	Chile
+480	How many minutes are there in a day?
+481	What is the largest animal in the world?
+482	The blue whale
+483	The African elephant
+484	The sperm whale
+485	The whale shark
+486	What is the currency of Japan?
+487	The yen
+488	The won
+489	The yuan
+490	The baht
+491	Who formulated the theory of relativity?
+492	Albert Einstein
+493	Isaac Newton
+494	Niels Bohr
+495	Galileo
+496	Roughly how long does sunlight take to reach Earth?
+497	8 minutes
+498	8 seconds
+499	1 hour

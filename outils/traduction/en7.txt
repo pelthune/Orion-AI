@@ -1,0 +1,103 @@
+1754	(interrupted)
+1755	The search didn't succeed
+1756	The buttons below start the search directly.
+1757	Usage limit reached, try again later.
+1758	AI access was refused for this page.
+1759	Add your API key in Settings so Orion can search and summarise. The « Open » button already works.
+1760	The AI can't be reached in this view. Open the page on claude.ai or in the Claude app, logged in to your account.
+1761	Simplified search: here, Orion answers with what it knows (it may be outdated) and gives you search buttons. Full search works in the Claude app on PC.
+1762	Stop
+1763	No search yet. Ask a question above.
+1764	Web search
+1765	Orion searches, reads and summarises
+1766	simplified search
+1767	Orion searches
+1768	Open in {0}
+1769	e.g. best programme to improve at pull-ups
+1770	What do you want to know?
+1771	Where to search
+1772	« Orion searches »: it searches the chosen source, reads and gives you a summary with its sources. « Open »: starts the search directly in {4}.
+1773	Results
+1774	{0} search{1}
+1776	Sleep goals set.
+1777	Price updated.
+1778	Logged: {0}. I'll spot your risky moments.
+1782	Orion AI is connected. Your reminders and alerts will arrive here.
+1783	Notifications refused. You can turn them back on in the app's Permissions menu.
+1784	Can't allow it for now:
+1789	A title is needed.
+1790	Unreadable start date: use YYYY-MM-DDTHH:MM:SS.
+1791	Add « {0} » to Google Calendar
+1792	Button ready under your answer. Tell the player to tap it, then press Save in Google Calendar.
+1794	Empty query.
+1795	Search buttons added under your answer.
+1802	Orion couldn't answer. Use the search buttons below.
+1803	Orion couldn't answer, but your search buttons are ready.
+1804	Google Calendar
+1805	Google Calendar isn't connected to your Claude account: add it in claude.ai › Settings › Connectors.
+1806	The Google Calendar connection expired: reconnect it in claude.ai › Settings › Connectors.
+1807	You didn't allow this page to use Google Calendar.
+1808	You need to allow this page to read your calendar.
+1809	Choose the Google Calendar account to use in the Claude window.
+1810	Google Calendar isn't responding right now. Try again in a moment.
+1811	Google Calendar is blocked for your account.
+1812	Google Calendar isn't available in this view.
+1813	Google Calendar refused the request:
+1814	Google Calendar didn't respond.
+1815	(untitled)
+1816	Calendar
+1817	all day
+1818	· all day
+1819	Here, Orion can't read your calendar. To add an appointment, ask it: it prepares a button that opens Google Calendar with the appointment already filled in.
+1820	Nothing planned today or in the next 2 days.
+1821	Show my calendar
+1822	phone calendar · 3 days
+1823	Google Calendar · 3 days
+1824	Ask Orion to add, move or delete an appointment, for example: « add dentist Thursday at 2pm » or « move tomorrow's appointment to 4pm ».
+1825	Shall I delete it from your calendar? Confirm in the app.
+1826	Shall I change this appointment? Confirm in the app.
+1827	Shall I add it to your calendar? Confirm in the app.
+1828	Delete this appointment from Google Calendar?
+1829	Change this appointment in Google Calendar?
+1830	Add to Google Calendar?
+1831	Before:
+1832	After:
+1835	Reading the calendar…
+1839	A title, a start and an end are needed.
+1840	The player didn't confirm: nothing was added.
+1841	Adding to Google Calendar…
+1842	Calendar: « {0} » added.
+1843	Appointment « {0} » added to Google Calendar.
+1848	Unknown ID: read the calendar first with agenda_lire.
+1849	This appointment can't be changed by the app (read-only calendar or recurring appointment): tell the player to do it in Google Calendar.
+1850	Nothing to change: say what changes.
+1851	Appointment no.
+1852	The player didn't confirm: nothing changed.
+1853	Deleting from Google Calendar…
+1854	Changing in Google Calendar…
+1855	Deleted: {0}
+1856	Changed: {0}
+1857	Appointment « {0} » deleted from Google Calendar.
+1858	Appointment « {0} » changed in Google Calendar.
+1859	Part of your data is too large for sync. It stays saved on this device.
+1862	Sync: connecting…
+1863	· up to date at
+1864	PC ↔ mobile sync active{0}
+1865	Sync: trying again in a few seconds
+1866	Sync: network unreachable, your data stays on this device for now
+1867	Sync: data too large
+1868	Sync interrupted: close and reopen the page
+1869	Data on
+1870	· log in in Settings to sync
+1871	Data saved on
+1872	Sync unavailable here: data kept on this device
+1873	Data saved on this device
+1874	penalt(ies) await you.
+1875	Your daily quests are ready.
+1876	Welcome back{0}. {1}
+1877	Sections
+1879	Minimise
+1882	Sound: on
+1883	Settings & profiles
+1884	Redo the questionnaire
+1885	Reset this tab

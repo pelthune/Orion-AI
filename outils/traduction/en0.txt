@@ -1,0 +1,238 @@
+1	Strength
+2	Sport
+3	Vitality
+4	Hygiene, meals, sleep, consumption
+5	Intelligence
+6	Learning, reading
+7	Fortune
+8	Savings, reading
+9	Charisma
+10	Social quests
+11	Mental
+12	Journal
+13	Discipline
+14	Overall consistency
+15	Status
+16	Quests
+17	Shop
+18	Arena
+19	Body
+20	Mind
+21	Social
+22	Research
+23	this PC
+24	this phone
+25	Workouts, records, body weight
+26	Hygiene
+27	Shower, teeth, daily care
+28	Meals
+29	Reminders to eat at regular times
+30	Sleep
+31	Bedtime, wake-up, hours per night goal
+32	Cut down a habit
+33	Tobacco, alcohol, sugar, social media…
+34	Learn a skill
+35	Code, language, music or other
+36	Reading
+37	Books, key ideas, applied ideas
+38	Savings
+39	Goals and deposits
+40	Confidence & social
+41	Quests to dare, sorted by rank
+42	Wins, failures and doubts
+43	Shower
+44	2-min cold shower tomorrow morning
+45	Teeth in the morning
+46	3-min brushing + floss next time
+47	Teeth after lunch
+48	Teeth in the evening
+49	Floss
+50	Floss + mouthwash tonight
+51	Skincare
+52	Full skincare routine tonight
+53	Drink 1.5 L of water
+54	A bottle of water to finish before noon tomorrow
+55	Breakfast
+56	Lunch
+57	Dinner
+58	Cigarettes
+59	Alcohol
+60	Sodas & sweets
+61	Coffee
+62	Social media
+63	Code & AI
+64	Python
+65	APIs & HTTP
+66	Prompting
+67	Embeddings & RAG
+68	Agents & tools
+69	Foreign language
+70	Vocabulary
+71	Grammar
+72	Listening
+73	Speaking
+74	Writing
+75	Music
+76	Theory
+77	Technique
+78	Repertoire
+79	Ear
+80	Composition
+81	Money & entrepreneurship
+82	Personal development
+83	Novels
+84	Reading
+85	Weight training
+86	Running & cardio
+87	Team sports
+88	Self-confidence
+89	Say hello and smile at a shopkeeper
+90	Ask a stranger for information
+91	Give someone a sincere compliment
+92	Start a 2-minute conversation
+93	Give your opinion in a group
+94	Speak up in front of a group
+95	Organise an outing with people
+96	Dating
+97	Hold eye contact and smile
+98	Naturally say hello to someone you like
+99	Start a 2-minute conversation
+100	Give a sincere compliment
+101	Ask for a number or social media
+102	Suggest a date
+103	Go on a date
+104	Professional network
+105	Reconnect with an old acquaintance
+106	Comment on the work of someone you admire
+107	Go to an event or a meetup
+108	Ask a professional for advice
+109	Invite a pro in your field for a coffee
+110	Pitch your project to someone
+111	Get a recommendation or an opportunity
+112	Plan tomorrow's meals
+113	My skill
+118	Rank S reached · {0} stat points
+119	{0} / {1} stat points towards rank {2}
+120	Orion AI Apprentice
+121	Reach rank D
+122	Tenacious adventurer
+123	Reach rank C
+124	Veteran
+125	Reach rank B
+126	Elite
+127	Reach rank A
+128	Living legend
+129	Reach rank S
+130	Steady
+131	7 perfect days
+132	The one who never gives up
+133	30 perfect days
+134	Unshakeable
+135	100 perfect days
+136	Body in motion
+137	10 exercises logged
+138	Body of steel
+139	100 exercises logged
+140	Reader
+141	Finish 1 book
+142	Scholar
+143	Finish 10 books
+144	Phoenix
+145	Make up 10 penalties
+146	Always ready
+147	Complete 5 surprise quests
+148	Called by Orion AI
+149	Complete a rare quest
+150	Treasure builder
+151	Reach a savings goal
+152	Collector
+153	Make a first purchase in the shop
+154	Hunter's reflexes
+155	Arena · 25 points in one game of Reflexes
+156	Runic memory
+157	Arena · remember a sequence of 10 runes
+158	Arena scholar
+159	Arena · 8 correct answers out of 10 in the quiz
+160	Encyclopedic mind
+161	Arena · 10 correct answers out of 10 in the quiz
+162	Portal breaker
+163	Arena · close a rank C portal
+164	Conqueror of the abyss
+165	Arena · close a rank S portal
+166	Apprentice of the
+167	System
+168	Called by the
+169	Give your class a name.
+170	Describe the real event that will unlock it.
+171	Choose a stat.
+172	A class already has this name.
+173	20 classes maximum.
+174	Class sealed
+175	{0} will awaken when the event happens.
+177	Your class « {0} » will step aside and remain in your history.
+178	[ Orion AI ] · Awakening
+179	Event:
+180	Only continue if this event has
+181	really happened. The transformation is
+182	permanent
+183	: it can't be undone, edited or deleted, even by resetting a tab.{3}
+184	Tell what happened
+185	To confirm, type the name of the class
+186	Transform me
+187	Not yet
+189	Describe in a few words what happened.
+190	The name you typed doesn't match the class.
+191	AWAKENING
+192	{0} becomes
+193	+{2} % XP and gold in {3}.
+194	Continue
+195	+{0} % in {1}
+196	{1} · awakened on {2} · {3}
+197	No class yet: your character hasn't had their awakening.
+198	Event: {1} · {2}
+199	The event happened
+200	Remove
+201	awakened on {1} · {2}
+202	Special class
+203	not awakened
+204	Former classes
+205	E.g.: Graduate
+206	E.g.: get my degree
+207	Create a special class
+208	Class name
+209	Real event that unlocks it
+210	Boosted stat
+211	Seal the class
+212	Determined novice
+213	Dawn watcher
+214	Sharp mind
+215	Keeper of the flame
+216	Heart of steel
+217	Everyday strategist
+218	Master of oneself
+219	Azure sentinel
+220	Pillar of consistency
+221	Sovereign of oneself
+222	Skin
+223	Tone 1
+225	Tone 2
+226	Tone 3
+227	Tone 4
+228	Tone 5
+229	Hairstyle
+230	Short
+231	Long
+232	Shaved
+233	Spiky
+234	High ponytail
+235	Mohawk
+236	Hair colour
+237	Black
+238	Brown
+239	Blond
+249	Eyes
+241	Red
+242	Silver
+244	Azure
+246	Purple
+248	Shadow

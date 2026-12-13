@@ -396,6 +396,13 @@ public class Bridge {
         return a.toString();
     }
 
+    /** Langue choisie dans l'app : "fr" ou "en" (voix par défaut et dictée). */
+    private volatile String langue = "fr";
+    @JavascriptInterface
+    public void setLangue(String l) { langue = "en".equals(l) ? "en" : "fr"; }
+    private Locale locale() { return "en".equals(langue) ? Locale.UK : Locale.FRANCE; }
+    private String tagDictee() { return "en".equals(langue) ? "en-GB" : "fr-FR"; }
+
     @JavascriptInterface
     public void speak(String id, String text, String voiceName, float rate, float pitch) {
         if (!ttsPret) { js("__nativeSpeak", id, "end"); return; }
@@ -404,7 +411,7 @@ public class Bridge {
             if (voiceName != null && !voiceName.isEmpty() && tts.getVoices() != null) {
                 for (Voice v : tts.getVoices()) if (v.getName().equals(voiceName)) { choisie = v; break; }
             }
-            if (choisie != null) tts.setVoice(choisie); else tts.setLanguage(Locale.FRANCE);
+            if (choisie != null) tts.setVoice(choisie); else tts.setLanguage(locale());
             tts.setSpeechRate(rate <= 0 ? 1f : rate);
             tts.setPitch(pitch <= 0 ? 1f : pitch);
             Bundle p = new Bundle();
@@ -469,7 +476,7 @@ public class Bridge {
             });
             Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "fr-FR");
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, tagDictee());
             i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
             i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, act.getPackageName());
             try { reco.startListening(i); } catch (Exception e) { dicteeSysteme(); }
@@ -482,8 +489,8 @@ public class Bridge {
             if (reco != null) { try { reco.destroy(); } catch (Exception ignored) { } reco = null; }
             Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "fr-FR");
-            i.putExtra(RecognizerIntent.EXTRA_PROMPT, "Parle à Orion");
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, tagDictee());
+            i.putExtra(RecognizerIntent.EXTRA_PROMPT, "en".equals(langue) ? "Talk to Orion" : "Parle à Orion");
             try {
                 act.startActivityForResult(i, MainActivity.REQ_DICTEE);
                 js("__nativeDict", "ready", "");

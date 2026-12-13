@@ -1,0 +1,221 @@
+1255	your Mistral key
+1258	your trial key
+1262	Create a key (« Create key »), then copy it. The Claude API is paid and needs credit.
+1263	Click « Create API key », then copy it.
+1264	Click « Create API key », then copy it. To stay free, don't enable billing.
+1265	Click « Create API Key », then copy it.
+1266	Create an API key, then copy it. Check that your plan is really free.
+1267	Copy your trial key (« Trial key »), or create one.
+1268	Create an API key, then copy it.
+1269	✓ key saved
+1270	✗ not connected yet
+1271	Disconnect
+1272	Connecting to {0}
+1273	Paste the key by hand
+1274	Your key
+1275	Save
+1276	Reconnect
+1277	Connect to OpenRouter
+1278	No key to copy: a page opens, you log in (or create your account), click « Authorize », then come back here.
+1279	Open the keys page, and log in or create your account.
+1280	1 · Open {2}
+1281	Come back here and press the button: the key is pasted and checked.
+1282	3 · Paste and check
+1283	⚡ The easiest: free OpenRouter, no key to copy
+1284	· key missing
+1285	« Free (automatic) » picks a free model for each message. ⚙ = can use the calendar and your stats.
+1286	The list comes from the provider (once your key is saved). Some models can't use the calendar or your stats, or aren't free.
+1287	Relay between free AIs
+1288	When this AI hits its limit, Orion switches to another free AI whose key you saved (Groq, Gemini, OpenRouter, Cohere, Mistral, NVIDIA). The more keys you have, the more free messages you get.
+1289	Model used
+1290	{2} (loading the list…)
+1291	Use this model
+1292	With free plans, the provider may keep your messages and use them to improve its models: avoid very personal information.
+1293	No sync server is set: your data stays on {0}. You can add one below.
+1294	Connected with
+1295	. Your data is available on every device where you log in with this account.
+1296	Delete my account
+1297	« Delete my account » permanently erases the account and its data on the sync server. The data stays on {1}.
+1298	G · Sign in with Google
+1299	Log in to back up your data online and find it on another phone.
+1300	Password
+1301	Log in
+1302	Create an account
+1303	(yours)
+1304	(the app's)
+1305	Server used:
+1306	No server: the data stays on
+1307	Go back to the app's server
+1308	https://your-project.supabase.co
+1310	[ Orion AI ] · Settings
+1311	Choose the AI model that makes Orion think. Each provider needs its own API key: it stays saved in the app, on {1}, and is only sent to that provider. Sonnet, Opus and Gemini 4 Argon are paid (billed to your account); the others have a limited free tier, which can change. If billing is enabled on your account, they can become paid.
+1312	Sync
+1313	Sync server
+1314	{8} You can use your own free Supabase project: the instructions are in the project's README.
+1315	Project address
+1316	Public key (publishable)
+1317	Use this server
+1318	Changing server logs you out: your data stays on {10} and goes to the new server as soon as you log in to it.
+1321	Free (automatic)
+1322	{1} (not in the list)
+1323	(list unavailable:
+1324	✓ allowed
+1325	✗ blocked
+1326	Allow
+1327	✓ yes
+1328	a few minutes of delay possible
+1329	App battery
+1330	Notifications
+1331	Reminders, remaining quests in the evening, penalties in the morning, surprise quests, and Orion's alerts or answers that arrived while the app was closed.
+1332	Reminders right on time
+1333	Test a notification
+1334	If nothing arrives when the app is closed (often on Samsung): « App battery » › Battery › Unrestricted.
+1339	Enter your email and a password of at least 6 characters.
+1340	Creating the account…
+1341	Logging in…
+1342	Account created. Open the confirmation link you received by email, then come back here to log in.
+1343	Nothing to paste: first copy your key on the website, then come back here.
+1344	What's copied doesn't look like a key from this provider: copy it again, in full.
+1345	Checking the key…
+1346	The old key was replaced: copy a valid key again.
+1347	Copy it again and retry.
+1348	Key refused by the provider: it wasn't kept.{0}
+1349	Connected! Your key is accepted.
+1350	Key saved, but not checked: no internet connection.
+1351	Key saved. It will be checked with your first message.
+1352	Finish the connection in the browser, then come back here.
+1353	The connection didn't go through: try again.
+1354	Connected to OpenRouter! Orion is ready.
+1355	That doesn't look like an Anthropic API key (it starts with sk-ant-).
+1356	That doesn't look like an API key: copy it in full, with no spaces.
+1357	That doesn't look like a Groq key (it starts with gsk_).
+1358	That doesn't look like an NVIDIA key (it starts with nvapi-).
+1359	That doesn't look like a Google API key (it usually starts with AIza).
+1360	That doesn't look like an OpenRouter key (it starts with sk-or-).
+1361	Orion AI · Reminder
+1362	{0} ({1}). Tick it in the app.
+1363	Orion AI · Sleep
+1364	Get ready for bed: screens off. Goal {0} h.
+1365	and {0} other{1}
+1366	to keep your streak
+1367	to avoid a penalty tomorrow
+1368	Orion AI · Today's quests
+1369	You have {0} quest{1} left: {2}. Complete them before midnight {3}.
+1370	Orion AI · Penalty zone
+1371	{0} penalt{1} waiting, including « {2} » to make up before {3}
+1372	Orion AI · New quest
+1373	A surprise mission awaits you. Open the app to discover it.
+1374	Date
+1375	Exercise name missing.
+1376	Weigh-in
+1377	Weight (kg)
+1378	Invalid weight.
+1379	Night
+1380	Quality (1 to 5)
+1381	Night of
+1382	Hours missing.
+1383	Learning session
+1384	Name
+1385	Hours practised
+1386	Name missing.
+1387	This skill already exists.
+1388	Sessions already logged stay in the history.
+1389	Journal entry
+1390	The text is empty.
+1391	Book
+1392	Current page
+1393	to read
+1394	Key ideas (one per line)
+1395	Title missing.
+1396	Savings goal
+1397	Target amount (€)
+1398	Already set aside (€)
+1399	Invalid amount.
+1400	Deposits already logged stay in the history.
+1401	Deposit
+1402	Goal: {0}
+1403	What to do
+1404	To do before
+1405	Text missing.
+1406	Interaction
+1407	This entry no longer exists.
+1411	[ Orion AI ] · Edit
+1412	XP already earned doesn't change.{3}
+1413	Cancel
+1415	Change saved.
+1416	Number expected.
+1417	Number expected (for example 62.5).
+1418	Invalid date.
+1419	Value too small.
+1420	Date missing.
+1421	Unexpected value for « {0} »: {1}.
+1422	Entry deleted.
+1423	Log in to the account of the profile to recover: its data will load.
+1424	Player identification
+1425	Change your username
+1426	Orion AI needs to know what to call you. Orion will use this username, on your PC and on your phone.
+1427	Your new username will show everywhere, on your PC and on your phone, and Orion will use it.
+1428	Your username
+1429	[ Orion AI ]
+1430	Username
+1433	Enter a username to continue.
+1434	Username changed: {0}.
+1435	Welcome, {0}. Orion AI has registered you.
+1436	level, XP, stats, titles and chat with Orion
+1437	daily quests, penalties and surprise quests
+1438	all workouts and weigh-ins
+1439	logged consumption and nights
+1440	skills, books and the journal
+1441	savings goals and deposits
+1442	the history of social quests
+1443	the research history
+1444	your gold, the titles and avatar items bought and the purchase history
+1445	your Arena records and closed portals
+1447	Reset the « {0} » tab
+1449	Really done?
+1450	Confirm?
+1451	Profile « {0} » saved on this device.
+1452	Relay turned on.
+1453	Relay turned off.
+1454	Orion AI · Test
+1455	Notifications work. Your reminders and alerts will arrive here.
+1456	Notification sent: check the notification bar.
+1457	At your service,
+1458	I'm here,
+1459	Voice
+1460	No English voice found: add « English (United Kingdom) » in the voices.
+1461	No French voice found: add French in the voices.
+1462	Model chosen:
+1463	Opening Google…
+1464	Finish the connection in the browser, the app will come back by itself.
+1465	Confirm permanent deletion?
+1466	Deleting the account…
+1467	Account deleted from the server. Your data stays on
+1468	Confirm the report?
+1470	Installation started: the « Orion AI » app is coming to your PC.
+1471	The installation failed. Try again from the artifact menu: « Install as app ».
+1472	Can't install here:
+1473	Hello {0}. All systems are operational. Your daily quests await you.
+1475	lunch
+1476	dinner
+1477	Tick the {0} first.
+1478	Reminder scheduled
+1479	Teeth in 30 min, at {0}.
+1480	All daily quests are completed.
+1481	Penalty made up
+1482	Penalty zone cleared. Your Discipline streak starts again.
+1483	Exclusive portrait
+1484	Erase {0}?
+1485	« {0} » tab reset here and on your other devices. The other tabs haven't changed.
+1487	Report of an AI answer
+1489	Describe in a few words what was wrong (no personal information):
+1490	Report this answer
+1491	Answer reported and hidden.
+1492	Unknown quest:
+1493	{0} was already ticked today.
+1494	You need to tick the {0} first.
+1495	{0} ticked (+{1} XP {2}).
+1496	Teeth reminder at {0}.
+1497	All of today's quests are done.
+1498	No waiting penalty matches. Waiting:
+1499	Penalty « {0} » completed.

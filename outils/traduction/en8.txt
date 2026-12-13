@@ -1,0 +1,64 @@
+0	cancelled
+4	OpenRouter (free)
+5	Google Gemini (free)
+6	Groq (free)
+7	Mistral (free tier)
+8	Cohere (free trial key)
+9	NVIDIA (free trial)
+22	Your request is too big for {0}'s free tier: choose another model or provider in Settings. (Message from {1}: {2})
+23	This model doesn't exist or is no longer offered by {0}: choose another one in Settings. (Message from {1}: {2})
+24	{0} asks for payment: the free tier isn't (or is no longer) available for this account or model. Choose another provider in Settings. (Message from {1}: {2})
+25	{0} is refusing the request for now: too many requests or quota reached. Try again in a few minutes.
+26	You've reached today's free message limit on OpenRouter. It resets the next day.
+27	Too many messages in one minute on OpenRouter: wait a minute, then try again.
+28	The free models tried are overloaded right now (too many people). Try again in a few minutes, or add the key of another free AI (Groq for example) in Settings so the relay can take over.
+29	OpenRouter free limit reached (or model overloaded): try again a little later, or choose another free model in Settings.
+30	Your {0} account doesn't have enough credit or billing isn't enabled: check on {1}.
+31	({0} details: {1})
+32	This OpenRouter model isn't free: choose a « free » model in Settings. (OpenRouter's message: {0})
+33	API key missing
+34	Add your {0} API key in Settings so I can think.
+35	No internet connection.
+36	Your API key is refused by {0}. Check it in Settings.
+37	Gemini 4 Argon isn't available without billing: enable it on aistudio.google.com.
+38	Your API account has no credit left: top it up on {0}. (Message from {1}: {2})
+39	The AI service is overloaded, try again in a moment.
+40	Unknown tool.
+41	Error:
+44	Unreadable answer.
+45	Orion can't answer that.
+46	Empty answer.
+47	(Web search is turned off on your Anthropic account: turn it on in your organisation's settings on platform.claude.com. I answered without the web.)
+55	The free model ({0}) is taking too long to answer. Try again, or choose another model marked ⚙ in Settings.
+56	Empty answer from the free model: try again, or choose another one in Settings.
+57	(This free model can't use the calendar or your stats: choose another one in Settings for that.)
+59	Add the key first.
+60	Key refused.
+61	Model list unavailable.
+62	No chat model in the list.
+66	(The usual free model was overloaded or too slow: answer via {0}.)
+67	({0} reached its free limit: answer via {1}.)
+68	Limits reached
+69	All your free AIs have reached their limit for now. Try again later, or add the key of another free AI in Settings.
+71	Allow access to the phone's calendar, then try again.
+72	Unavailable in the app.
+73	Unreadable start date.
+74	Invalid appointment ID: read the calendar first.
+76	The address must look like https://your-project.supabase.co (only Supabase projects are accepted).
+77	This is a secret key: never put it in the app. Use the « publishable » key.
+78	This is the service_role key (secret): use the « anon » or « publishable » key.
+79	The key must start with sb_publishable_ (or be the « anon » key).
+81	Wrong email or password.
+82	First confirm your address with the link you received by email.
+83	An account already exists with this email: log in.
+84	Password too short (6 characters minimum).
+85	Error
+87	Not logged in.
+93	No sync server set.
+95	Google sign-in isn't enabled on this sync server (Supabase › Authentication › Providers › Google).
+99	Google sign-in cancelled or refused
+100	The Google sign-in expired: try again.
+102	a free model via
+105	Log in again, then retry.
+106	Your server doesn't have this function yet: run installation.sql again in Supabase's SQL Editor.
+107	The deletion failed: try again with an internet connection.

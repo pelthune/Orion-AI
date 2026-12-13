@@ -1,0 +1,45 @@
+il te manque {0}	you need {0}
+{0} (verrouillé)	{0} (locked)
+débloquée au rang {0}	unlocked at rank {0}
+Données enregistrées sur {0}	Data saved on {0}
+Données sur {0}	Data on {0}
+25 points en une partie de Réflexes	25 points in one game of Reflexes
+retenir une séquence de 10 runes	remember a sequence of 10 runes
+8 bonnes réponses sur 10 au quiz	8 correct answers out of 10 in the quiz
+10 bonnes réponses sur 10 au quiz	10 correct answers out of 10 in the quiz
+fermer un portail de rang C	close a rank C portal
+Couleur des cheveux	Hair colour
+Conquérant	Conqueror
+quête de la semaine	quest of the week
+clé manquante	key missing
+Aucun serveur : les données restent sur {0}.	No server: the data stays on {0}.
+Gauche	Left
+Droite	Right
+FOR	STR
+FORT	FRT
+MEN	MND
+fait	done
+heures	hours
+rappels {0}	reminders {0}
+optionnel	optional
+attaque	attacks
+Bonjour, {0}.	Good morning, {0}.
+Bon après-midi, {0}.	Good afternoon, {0}.
+Bonsoir, {0}.	Good evening, {0}.
+Tu devrais dormir, {0}.	You should be sleeping, {0}.
+esquive	dodged
+Chauve-souris	Bat
+rapide	fast
+venin	venom
+empoisonne	poisons
+cigarettes	cigarettes
+prises	doses
+verres	glasses
+portions	portions
+tasses	cups
+repas	meals
+Mi-longue	Medium length
+T-shirt	T-shirt
+Michel-Ange	Michelangelo
+Saint-Marin	San Marino
+Fine-tuning	Fine-tuning

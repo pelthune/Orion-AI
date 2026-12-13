@@ -1,0 +1,238 @@
+1000	reminder {0}
+1001	after ticking {0}
+1002	every day
+1003	done at {0}
+1004	No penalty waiting. Orion AI is satisfied.
+1005	late
+1006	to do before
+1007	Penalty completed
+1008	Edit
+1009	upcoming
+1010	No reminder today.
+1011	Player status
+1012	rank {0} · {1} gold
+1013	Customise my avatar
+1014	Today's quests
+1015	Reminders
+1016	today
+1017	Penalty zone
+1018	{0} waiting
+1019	to do
+1020	One workout every {0} days max ({1} per week)
+1021	last: {0}
+1022	no workout logged
+1023	One « {0} » session every 2 days max
+1024	no session logged
+1025	Social quest of the week: {0}
+1026	to log in the Social tab
+1027	Stay under the « {0} » quota
+1028	measuring week · day {0}/7
+1029	{0}/{1} {2} today
+1030	Daily quests
+1031	reset every day
+1032	turned off in your profile
+1033	no XP lost, we make up for it
+1034	Consistency quests
+1035	watched by Orion AI
+1036	You need at least 2 workouts on this exercise to draw the curve.
+1038	Progress in {2}
+1039	@ {0} kg
+1040	No workout. Log your first one above.
+1041	Your records will appear here.
+1042	Log an exercise
+1043	{0} · {1} workouts / week
+1044	e.g. Push-ups, jogging, squat…
+1045	Exercise
+1046	Sets
+1047	Reps / min
+1048	Weight (kg)
+1049	Confirm
+1050	Weight at 0 = body weight or cardio: the record is then counted in reps or minutes.
+1051	Body weight
+1052	{0} kg
+1053	{0}: {1} kg
+1054	Today's weigh-in (kg)
+1055	Log
+1056	Progress
+1057	Personal records
+1058	History
+1059	last 6 workouts
+1060	Log your first night above.
+1061	Sleep duration over the last 7 nights
+1062	goal {10} h
+1063	· quota −1 (penalty)
+1064	base {0}/day{1}
+1065	Unit price (€)
+1066	Remove 1 · {6}
+1067	Consumption
+1068	saved
+1069	gradual reduction{0}
+1070	What triggered it last time (optional)
+1071	Stress
+1072	Boredom
+1073	After a meal
+1074	Tiredness
+1075	average {0} h
+1076	{0}: {1} → {2} · quality {3}/5
+1077	Fix a night
+1078	Bedtime
+1079	Wake-up
+1080	Quality
+1081	1 · terrible
+1082	5 · perfect
+1083	Log the night
+1084	Goal (h)
+1085	Target bedtime
+1086	Set
+1087	Hygiene & meals
+1088	· {0} min to level {1}
+1089	· mastered
+1090	{1} h practised{2}
+1091	Add your first skill below.
+1092	{0} · {1} min
+1093	No session logged.
+1094	in progress
+1095	· {0} idea{1} applied{2}
+1096	what you remember
+1097	You put an idea into practice
+1098	Page
+1099	Key idea (optional)
+1100	Update
+1101	I applied it
+1102	Add your first book.
+1103	win
+1104	Your journal is empty.
+1105	Skill tree · {0}
+1106	1 level = 2 h of practice
+1107	Skill
+1108	Duration (min)
+1109	What I understood
+1110	Log the session
+1111	e.g. Conjugation, agreement, algorithms…
+1112	New skill
+1113	Add
+1114	Latest sessions
+1115	{0} wins · {1} failures · {2} doubts
+1116	Write honestly, nobody else reads it.
+1117	Type
+1118	Area
+1119	Learning
+1120	Lifestyle
+1121	Other
+1122	What happened
+1123	Library · {0}
+1124	{0} read
+1125	Author
+1126	Pages
+1127	Add the book
+1128	fed automatically by cutting down your consumption
+1129	goal on
+1130	Create your first goal below.
+1131	No deposit logged.
+1132	Savings goals
+1133	total {0}
+1134	e.g. Trip
+1135	New goal
+1136	Amount (€)
+1137	By
+1138	Create
+1139	Log a deposit
+1140	manual entry
+1141	Goal
+1142	Deposit
+1143	No connection to your bank: you log what you put aside yourself.
+1144	Latest deposits
+1145	Create a goal first.
+1146	succeeded
+1148	unlocked at rank
+1149	dared {0} times
+1150	never tried
+1151	· quest of the week
+1152	+{6} CHA
+1153	No interaction logged.
+1154	Social rank
+1155	{0} · rank {1}
+1156	Attempts
+1157	Wins
+1158	Daring gives full XP, even if it doesn't work out. An honestly logged « didn't dare » still gives a little Mental.
+1159	Log an interaction
+1160	what worked, what held you back
+1161	Quest
+1162	Result
+1163	Succeeded
+1164	Tried, no follow-up
+1165	Didn't dare
+1166	Context and feelings
+1167	unlocked by rank
+1168	What do you want to track?
+1169	Tick everything that interests you. Orion AI will only show you that, and you can change your mind later.
+1170	Which sport, and how many workouts per week are you aiming for?
+1171	Workouts per week
+1172	Which habits do you want to tick every day?
+1173	Which meals do you want to be reminded of, and at what time?
+1174	{5} time
+1175	How many hours per night at least, and what time do you want to go to bed?
+1176	Target bedtime
+1177	What do you want to cut down? The first week, Orion AI only measures; then it sets a quota that goes down little by little.
+1178	counted in {0}
+1179	Which skill do you want to improve?
+1180	Something else
+1181	You choose the name and the sub-skills
+1182	e.g. Drawing, cooking, chess…
+1183	e.g. Perspective, colours, anatomy
+1184	If « Something else »: your skill
+1185	Sub-skills (separated by commas)
+1186	What do you mostly read?
+1187	A bit of everything
+1188	Do you have a first goal? You can also leave it empty and create it later.
+1189	e.g. Emergency fund, trip, driving licence…
+1190	What do you want to work on? Quests are sorted by rank and unlock when you dare.
+1191	When you miss a goal…
+1192	Missing never costs XP. What should Orion AI do?
+1193	Penalty quest
+1194	A catch-up mission to do within 48 h, like in Orion AI. While it waits, your streak is frozen.
+1195	Just a reminder
+1196	Orion points it out, without a penalty quest.
+1197	All set
+1198	Here's what Orion AI will track for you. You can redo this questionnaire at any time, at the bottom of the app.
+1199	Nothing ticked: only Orion and research will be active.
+1200	Close
+1201	Back
+1202	Launch Orion AI
+1203	Next
+1204	[ Orion AI ] · {0}/{1}
+1208	Tick at least one habit, or go back to untick hygiene.
+1209	Tick at least one meal, or go back to untick meals.
+1210	Tick at least one consumption, or go back to untick this module.
+1211	Give your skill a name.
+1212	Profile saved. Your quests are ready, {0}.
+1213	Profile updated.
+1214	No username
+1215	Profiles
+1216	Device storage full: can't save the profile.
+1217	This profile can't be found on the device.
+1218	Can't load this profile.
+1219	Profile deleted from this device.
+1220	· sync:
+1221	· not connected to sync
+1222	· not saved yet
+1223	Log out
+1224	level {1}{2} · saved on {3}
+1225	Load
+1226	Delete
+1227	No other profile saved on this device.
+1228	Get a profile back from an account
+1229	Active profile: {0}
+1230	level {1}{2}{3}
+1231	Save this profile
+1232	New profile
+1233	Switching profile first saves the active profile. Each profile keeps its data, its sync connection, its API keys and its AI model. To find a profile on another device: « Get a profile back from an account », then log in.
+1234	Fast and affordable. Recommended.
+1235	The most thoughtful, about 2 times more expensive than Sonnet.
+1236	Google's model. No free tier; prices doubled from 1 December 2026.
+1237	Free open-source models, with a daily message limit. Less capable, no web search.
+1238	Google's Flash models. Free with limits, if billing isn't enabled on your Google project.
+1239	Very fast answers. Limited free tier, especially on request length.
+1240	French company. Free access depends on your account: check their website first.
+1241	Free trial key, about 1,000 calls per month, for non-commercial use.
+1242	Model catalogue, for personal trials only, with limits.

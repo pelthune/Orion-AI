@@ -28,7 +28,33 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     /** Journal de diagnostic des images (version de diagnostic). */
     static final StringBuffer DIAG = new StringBuffer();
-    static void diag(String t) { if (DIAG.length() < 6000) DIAG.append(t).append("\n"); }
+    // Journal de diagnostic : seulement dans la version de diagnostic (-diag), jamais dans la version normale.
+    static void diag(String t) { if (Cle.DIAG && DIAG.length() < 6000) DIAG.append(t).append("\n"); }
+
+    /** Vrai si l'APK est signé avec notre certificat (une copie modifiée puis re-signée par quelqu'un d'autre est refusée).
+     *  Installée depuis Google Play, l'app est re-signée par Google : pas de vérification dans ce cas. */
+    private boolean signatureOk() {
+        try {
+            String inst = Build.VERSION.SDK_INT >= 30 ? getPackageManager().getInstallSourceInfo(getPackageName()).getInstallingPackageName()
+                : getPackageManager().getInstallerPackageName(getPackageName());
+            if ("com.android.vending".equals(inst)) return true;
+            android.content.pm.Signature[] sigs;
+            if (Build.VERSION.SDK_INT >= 28) {
+                android.content.pm.SigningInfo si = getPackageManager().getPackageInfo(getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES).signingInfo;
+                sigs = si.hasMultipleSigners() ? si.getApkContentsSigners() : si.getSigningCertificateHistory();
+            } else {
+                sigs = getPackageManager().getPackageInfo(getPackageName(), PackageManager.GET_SIGNATURES).signatures;
+            }
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            for (android.content.pm.Signature sg : sigs) {
+                byte[] h = md.digest(sg.toByteArray());
+                StringBuilder hex = new StringBuilder();
+                for (byte b : h) hex.append(String.format("%02X", b));
+                if (hex.toString().equalsIgnoreCase(Cle.EMPREINTE)) return true;
+            }
+        } catch (Exception e) { return false; }
+        return false;
+    }
 
 
     static final int REQ_PERMS = 41;
@@ -51,6 +77,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        WebView.setWebContentsDebuggingEnabled(false); // pas d'inspection de la page depuis un PC
+        if (!signatureOk()) {
+            android.widget.TextView t = new android.widget.TextView(this);
+            t.setText("Cette copie d'Orion AI a été modifiée par quelqu'un d'autre : elle ne peut pas s'ouvrir.\n\nThis copy of Orion AI was modified by someone else: it can't open.\n\ngithub.com/pelthune/Orion-AI");
+            t.setTextColor(Color.WHITE); t.setBackgroundColor(Color.BLACK); t.setPadding(48, 160, 48, 48); t.setTextSize(17);
+            setContentView(t);
+            return;
+        }
         getWindow().setStatusBarColor(FOND);
         getWindow().setNavigationBarColor(FOND);
 

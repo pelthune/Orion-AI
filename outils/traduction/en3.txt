@@ -1,0 +1,232 @@
+750	Your {0} tickets for today are used. One more game costs {1} gold.
+751	Finish all your daily quests to earn
+752	{0} free tickets
+753	. Otherwise, a game costs {1} gold.
+754	Play · {2}
+755	record {0}
+756	not played yet
+757	Topic (Orion's questions)
+761	closed
+762	Enter · {2}
+763	🔒 rank {0} first
+764	Rank {3} portal
+765	Guardian: {6} · recommended power
+766	Equip
+767	· {0} ticket{1}
+768	{0} gold{1}
+769	Mini-games are a reward: they give no XP or gold, only titles and avatar items you can't find anywhere else. Your progress stays the one from real life.
+770	{0} / {1} closed
+771	Five rooms per portal: at each step, choose your door (fight, elite, fountain, chest, altar or mystery), then face the guardian. Your strength comes from your real stats: Vitality for HP, Strength for attack, Intelligence for mana, the Blade and the Shield, Mental for potions, Discipline for critical hits, Charisma for dodging.
+772	Power {0}
+773	· HP {1} · Attack {2} · Mana {3} · Blade {4} · Shield {5} · Potions {6} · Critical {7} · Dodge {8}
+774	Arena rewards
+775	earned, not bought
+776	It's late
+777	The best gain tonight is sleep. The rest can wait until tomorrow.
+778	Well-earned rest
+779	You trained {0} days out of the last 7. Plan a rest day: you progress during recovery.
+780	You worked a lot
+781	{0} h today: well done. Remember to have some fun and rest your eyes.
+782	Busy week
+783	{0} h this week. Keep a moment with no goal: going out, a friend, a hobby.
+784	You're short on sleep
+785	About {0} h a night lately. Take it easy this evening and go to bed earlier.
+786	One thing at a time
+787	{0} penalties waiting: don't do them all at once. Start with the easiest.
+788	failure
+789	Go easy on yourself
+790	Several failures this week: they're part of the journey. Talking to someone close can help.
+791	Think of others
+792	No social outing logged for two weeks. Invite someone for a coffee.
+793	Day completed
+794	All your quests are done. Enjoy your evening guilt-free.
+795	Break
+796	After an hour of focus, get up for a few minutes.
+797	Hydration
+798	A glass of water now: small gesture, real effect.
+799	Get some air
+800	Ten minutes outside often changes your mood.
+801	Fun
+802	Progress matters, so does having a good time. Plan a moment just for you.
+803	Consistency
+804	Better a small step every day than a big effort followed by giving up.
+805	Loved ones
+806	Check in on someone you care about.
+807	Orion AI tips
+808	based on your activity
+809	Player
+810	Money not spent (consumption)
+811	Orion AI ·
+814	LEVEL UP
+815	Level {0} reached · Rank {1}
+816	+{0} XP · +{1} gold · {2}
+817	New rank
+818	You move up to rank {0}.
+819	Title earned
+820	Orion
+821	{0}. We'll make up for it tomorrow.
+822	System alert
+823	Goal not met. Penalty quest: {0}
+824	[ORION AI ALERT] Penalty quest: {0}
+825	{0} penalty quests added. Find them in the Quests tab.
+826	Streak frozen at {0} d.
+827	[ORION AI ALERT] {0}
+828	{0} goals missed. We'll make up for it tomorrow.
+829	Streak frozen at {0} days until the penalties are done.
+830	Walk 15 minutes outside, no screen
+831	Tidy a corner of your home for 10 minutes
+832	Breathe calmly for 5 minutes
+833	Write down three things that went well recently
+834	Do the small task you've been putting off right now
+835	Drink a big glass of water and stretch for 5 minutes
+836	Check in on someone you care about
+837	20 squats, at your own pace
+838	Do 3 sets of planks
+839	10 minutes of mobility or stretching
+840	Take 10 minutes to look after yourself
+841	Add a fruit or a vegetable to your next meal
+842	Prepare something in advance for a meal tomorrow
+843	Tonight, put screens away 30 minutes before sleeping
+844	Next time you feel the urge, wait 20 minutes before deciding
+845	25 minutes focused on your skill, phone away
+846	Explain out loud something you learned recently
+847	Read 10 pages now
+848	Write down an idea from a book and how to apply it
+849	Spot an unnecessary expense you can avoid this week
+850	Give someone a sincere compliment
+851	Suggest meeting up with someone you haven't seen for a long time
+852	Write in your journal what you learned this week
+853	Rare mission: spend 2 hours without social media or videos
+854	Rare mission: do something you've never done before
+855	Rare mission: do someone a real favour without expecting anything
+856	Rare mission: a full workout, warm-up and stretching included
+857	Rare mission: finish a small project you can show
+858	Perfect days (all daily quests)
+859	Workouts (double of {0})
+860	« {0} » sessions (double of 4)
+861	Social quest of the week done twice
+862	Social quests attempted (double of 1)
+863	didn't dare
+864	Days under all quotas
+865	Monarch's trial: 100 push-ups, 100 sit-ups, 100 squats and a 10 km run (or 1 h of cardio) in the same day.
+866	2-hour workout without a phone, with a new record on one exercise.
+867	Marathon session: 3 hours of focused learning in the same day, with a sheet of what you understood.
+868	Start 3 real conversations with strangers in the same day.
+869	Read 100 pages in one weekend and write down 3 key ideas.
+870	Get up at 6 am three days in a row, without snoozing.
+871	48 hours without social media or short videos.
+872	The one who doubles himself
+873	Monarch of the week
+874	Beyond the System
+875	Shadow hunter
+876	Sovereign of quests
+877	The special quest has expired. A new ×2 Challenge begins.
+878	Special quest unlocked
+879	×2 Challenge completed! {0} Reward: {1} gold and an exclusive reward.
+880	Double challenge completed. A special quest awaits you.
+881	Special quest completed
+882	the Monarch's Aura (avatar)
+883	the title « {0} »
+884	You earn
+885	Special quest of the week
+886	until {0}
+887	Reward: {1} gold, {2} XP and an exclusive reward (a title or an item not found in the shop).
+888	Quest completed
+889	×2 Challenge of the week
+890	completed this week
+891	Monday to Sunday
+892	Well done: this week's special quest is already done. A new challenge starts on Monday.
+893	Double all your goals this week to unlock a special quest: {0} gold and an exclusive reward.
+894	Surprise quest
+895	Time's up. No penalty: another chance will come.
+896	[NEW QUEST] {0}
+897	{0} h left
+898	{0} min left
+899	+{0} XP and gold · {1}
+901	Rare quest
+902	New quest
+903	[ Orion AI ] · {2}
+904	{4} · {5}. You can refuse: no penalty.
+905	Accept
+906	Refuse
+907	Later
+908	Quest accepted
+909	Complete it in the Quests tab when it's done.
+910	Quest refused, no penalty.
+911	Rare quest completed
+912	Surprise quest completed
+913	Done
+914	Give up
+915	no penalty
+916	Surprise quests
+917	{0} completed{1}
+918	No mission in progress. Orion AI will send you one when you least expect it.
+919	Surprise quests are turned off.
+920	on
+921	off
+922	Surprise quests: {1}
+923	{0} (missed)
+924	Measuring week over for « {0} »: quota set to {1} per day.
+925	{0}: quota −1 tomorrow + 15 min walk when the urge hits
+926	« {0} » quota exceeded
+927	Under the « {0} » quota
+928	Zero day: {0}
+929	7 days held: new « {0} » quota at {1} per day.
+930	Short catch-up workout or 100 push-ups during the day
+931	No workout for {0} days
+932	30 min of practice, or explain a concept in writing in the journal
+933	No « {0} » session for 3 days
+934	Perfect day · streak {0}
+935	End of day simulated. New day started.
+936	Get ready for bed (screens off)
+937	Reminder
+938	[REMINDER] {0}
+939	Still no « {0} » ticked. I'm reminding you.
+940	Orion: {0}
+941	You should be sleeping
+942	Good morning
+943	Good afternoon
+944	Good evening
+945	Answer the starting questionnaire so I can prepare your quests.
+946	Daily quests: {0}/{1} completed.
+947	Next reminder: {0} at {1}.
+948	s are
+949	is
+950	{0} penalty quest{1} waiting. Your Discipline streak ({2} d) is frozen until it{3} done{4}.
+951	{0}: measuring week (day {1}/7). Log everything, without judging yourself.
+952	{0}: {1}/{2} today.
+953	{0}: quota exceeded by {1}. We'll make up for it tomorrow.
+954	Average sleep over 7 nights: {0} h (goal {1} h).
+955	Last workout {0} days ago. A workout today would avoid a penalty.
+956	No workout logged yet: in my head, the first one counts double.
+957	No night recorded yet.
+958	Average of {0} h over 7 nights. Go to bed around {1} to hit the goal.
+959	Your best record: {0} at {1} kg. {2} exercises logged in total.
+960	Log your first workout in the Body tab.
+961	Still to do: {0}.
+962	All daily quests are completed. Nice work.
+963	Without a connection to the AI, I only answer a few topics: summary, sleep, sport, quests.
+970	Sound:
+971	on
+972	off
+977	Class: {0}
+978	(frozen)
+979	Rank {1}
+980	Change my username
+981	Player:
+982	XP {9} / {10} · Discipline streak {11} d{12}
+983	Level
+985	penalties waiting
+986	Answer the starting questionnaire so Orion AI can prepare your quests.
+987	Start
+988	Add your API key so it can think, search the web and fill in Orion AI for you.
+989	Add my key
+990	Desktop app.
+991	Turn on Windows notifications to get your reminders and alerts, and the Alt+Shift+J shortcut to call Orion.
+992	Turn on
+993	Orion AI on your PC.
+994	Install it like a real app, with its own window, icon and notifications.
+995	Install on my PC
+996	App installed on this PC.
+997	Launch « Orion AI » from the Start menu or your desktop to get notifications.
+999	No daily quest: turn on hygiene or meals in the questionnaire to get some.
