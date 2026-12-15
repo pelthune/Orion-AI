@@ -54,6 +54,7 @@ import java.util.Locale;
 import java.util.TimeZone;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Pont entre la page (JavaScript) et le téléphone. Chaque méthode @JavascriptInterface est appelée par la page. */
 public class Bridge {
@@ -194,30 +195,9 @@ public class Bridge {
             String text;
             HttpURLConnection c = null;
             try {
-                URL u = new URL(url);
-                if (!"https".equals(u.getProtocol())) throw new IllegalArgumentException("https uniquement");
-                if (!hoteAutorise(u.getHost())) throw new IllegalArgumentException("serveur non autorisé : " + u.getHost());
+                URL u = verifier(url);
                 c = (HttpURLConnection) u.openConnection();
-                c.setRequestMethod(method);
-                c.setConnectTimeout(20000);
-                c.setReadTimeout(180000);
-                JSONObject h = new JSONObject(headersJson == null || headersJson.isEmpty() ? "{}" : headersJson);
-                java.util.Iterator<String> it = h.keys();
-                while (it.hasNext()) { String k = it.next(); c.setRequestProperty(k, h.getString(k)); }
-                if (keyProvider != null && !keyProvider.isEmpty()) {
-                    String[] f = fournisseur(keyProvider);
-                    if (f == null) throw new IllegalArgumentException("fournisseur inconnu");
-                    if (!f[1].equals(u.getHost())) throw new IllegalArgumentException("clé réservée à " + f[1]);
-                    String key = lireCle(f[0]);
-                    if (key.isEmpty()) throw new IllegalStateException("no_key");
-                    c.setRequestProperty(f[2], (f.length > 3 ? f[3] : "") + key);
-                }
-                if (body != null && !body.isEmpty()) {
-                    c.setDoOutput(true);
-                    byte[] b = body.getBytes(StandardCharsets.UTF_8);
-                    c.setFixedLengthStreamingMode(b.length);
-                    try (OutputStream os = c.getOutputStream()) { os.write(b); }
-                }
+                preparer(c, u, method, headersJson, body, keyProvider);
                 status = c.getResponseCode();
                 InputStream in = status >= 400 ? c.getErrorStream() : c.getInputStream();
                 text = lire(in);
@@ -230,6 +210,105 @@ public class Bridge {
             }
             act.appelerJs("window.__nativeHttp && window.__nativeHttp(" + JSONObject.quote(id) + "," + status + "," + JSONObject.quote(text == null ? "" : text) + ")");
         });
+    }
+
+    /** Adresse autorisée : https uniquement, et seulement les serveurs officiels connus. */
+    private static URL verifier(String url) throws Exception {
+        URL u = new URL(url);
+        if (!"https".equals(u.getProtocol())) throw new IllegalArgumentException("https uniquement");
+        if (!hoteAutorise(u.getHost())) throw new IllegalArgumentException("serveur non autorisé : " + u.getHost());
+        return u;
+    }
+
+    /** Méthode, délais, en-têtes, clé du fournisseur (seulement vers son serveur officiel) et corps de la requête. */
+    private void preparer(HttpURLConnection c, URL u, String method, String headersJson, String body, String keyProvider) throws Exception {
+        c.setRequestMethod(method);
+        c.setConnectTimeout(20000);
+        c.setReadTimeout(180000);
+        JSONObject h = new JSONObject(headersJson == null || headersJson.isEmpty() ? "{}" : headersJson);
+        java.util.Iterator<String> it = h.keys();
+        while (it.hasNext()) { String k = it.next(); c.setRequestProperty(k, h.getString(k)); }
+        if (keyProvider != null && !keyProvider.isEmpty()) {
+            String[] f = fournisseur(keyProvider);
+            if (f == null) throw new IllegalArgumentException("fournisseur inconnu");
+            if (!f[1].equals(u.getHost())) throw new IllegalArgumentException("clé réservée à " + f[1]);
+            String key = lireCle(f[0]);
+            if (key.isEmpty()) throw new IllegalStateException("no_key");
+            c.setRequestProperty(f[2], (f.length > 3 ? f[3] : "") + key);
+        }
+        if (body != null && !body.isEmpty()) {
+            c.setDoOutput(true);
+            byte[] b = body.getBytes(StandardCharsets.UTF_8);
+            c.setFixedLengthStreamingMode(b.length);
+            try (OutputStream os = c.getOutputStream()) { os.write(b); }
+        }
+    }
+
+    /** Requêtes en streaming en cours (clé : id de la requête), pour pouvoir les couper. */
+    private final ConcurrentHashMap<String, HttpURLConnection> flux = new ConcurrentHashMap<>();
+
+    /**
+     * Comme http(), mais quand le serveur répond en flux (text/event-stream), la réponse arrive dans la page
+     * au fur et à mesure : window.__nativeHttpChunk(id, lignes), par paquets (une douzaine par seconde au plus,
+     * pour ménager les petits téléphones), puis window.__nativeHttp(id, statut, "") à la fin.
+     * Sinon (erreur, ou serveur qui ignore le streaming), tout le corps arrive d'un coup dans __nativeHttp, comme avec http().
+     */
+    @JavascriptInterface
+    public void httpStream(String id, String method, String url, String headersJson, String body, String keyProvider) {
+        pool.execute(() -> {
+            int status = 0;
+            String text = "";
+            HttpURLConnection c = null;
+            try {
+                URL u = verifier(url);
+                c = (HttpURLConnection) u.openConnection();
+                flux.put(id, c);
+                preparer(c, u, method, headersJson, body, keyProvider);
+                status = c.getResponseCode();
+                String type = c.getContentType() == null ? "" : c.getContentType().toLowerCase(Locale.ROOT);
+                if (status == 200 && type.contains("text/event-stream")) {
+                    try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8))) {
+                        StringBuilder paquet = new StringBuilder();
+                        long dernier = System.currentTimeMillis();
+                        String ligne;
+                        while ((ligne = r.readLine()) != null) {
+                            paquet.append(ligne).append('\n');
+                            long t = System.currentTimeMillis();
+                            // On envoie quand plus rien n'est en attente (après 80 ms), au plus tard toutes les 300 ms, ou si le paquet grossit.
+                            if (paquet.length() > 16000 || t - dernier >= 300 || (t - dernier >= 80 && !r.ready())) {
+                                envoyerPaquet(id, paquet);
+                                dernier = t;
+                            }
+                        }
+                        envoyerPaquet(id, paquet);
+                    }
+                } else {
+                    InputStream in = status >= 400 ? c.getErrorStream() : c.getInputStream();
+                    text = lire(in);
+                }
+            } catch (IllegalStateException e) {
+                status = -2; text = String.valueOf(e.getMessage());
+            } catch (Exception e) {
+                status = -1; text = String.valueOf(e.getMessage());
+            } finally {
+                flux.remove(id);
+                if (c != null) c.disconnect();
+            }
+            act.appelerJs("window.__nativeHttp && window.__nativeHttp(" + JSONObject.quote(id) + "," + status + "," + JSONObject.quote(text == null ? "" : text) + ")");
+        });
+    }
+
+    private void envoyerPaquet(String id, StringBuilder paquet) {
+        if (paquet.length() == 0) return;
+        act.appelerJs("window.__nativeHttpChunk && window.__nativeHttpChunk(" + JSONObject.quote(id) + "," + JSONObject.quote(paquet.toString()) + ")");
+        paquet.setLength(0);
+    }
+
+    /** Coupe une requête en streaming (modèle trop lent, ou message annulé dans l'app) : son fil est libéré tout de suite. */
+    @JavascriptInterface
+    public void httpCancel(String id) {
+        HttpURLConnection c = id == null ? null : flux.remove(id);
+        if (c != null) new Thread(c::disconnect).start();
     }
 
     private static String lire(InputStream in) throws java.io.IOException {

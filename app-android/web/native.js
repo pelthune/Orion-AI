@@ -28,6 +28,77 @@ function http(method, url, headers, body, keyProvider){
     N.http(id, method, url, JSON.stringify(headers || {}), body == null ? "" : (typeof body === "string" ? body : JSON.stringify(body)), keyProvider || "");
   });
 }
+/* Streaming (Android : Bridge.httpStream) : la réponse arrive par paquets de lignes « data: {...} » (format SSE).
+   Sur PC et iPhone, httpStream n'existe pas : tout continue comme avant, réponse complète d'un coup. */
+const CAN_STREAM = typeof N.httpStream === "function";
+const httpChunk = {};
+window.__nativeHttpChunk = (id, chunk) => { const f = httpChunk[id]; if(f){ try{ f(chunk); }catch(e){} } };
+// onChunk(lignes) renvoie true quand de vraies données sont arrivées : le délai « trop lent » repart alors de zéro.
+// Si rien n'arrive pendant limit ms, la requête est coupée côté téléphone et slowErr() est renvoyée.
+function streamPost(url, headers, body, keyProvider, onChunk, limit, slowErr, signal){
+  return new Promise((resolve, reject) => {
+    const id = nid();
+    let timer = null, done = false;
+    const stop = () => { done = true; clearTimeout(timer); delete httpWait[id]; delete httpChunk[id]; try{ N.httpCancel(id); }catch(e){} };
+    const arm = () => { clearTimeout(timer); timer = setTimeout(() => { if(!done){ stop(); reject(slowErr()); } }, limit); };
+    httpChunk[id] = chunk => { if(!done && onChunk(chunk)) arm(); };
+    httpWait[id] = v => { if(done) return; done = true; clearTimeout(timer); delete httpChunk[id]; resolve(v); };
+    if(signal) signal.addEventListener("abort", () => { if(!done) stop(); }, {once:true});
+    arm();
+    try{ N.httpStream(id, "POST", url, JSON.stringify(headers || {}), JSON.stringify(body), keyProvider || ""); }
+    catch(e){ done = true; clearTimeout(timer); delete httpWait[id]; delete httpChunk[id]; resolve({status:-3, body:""}); }
+  });
+}
+/* Reconstitue une réponse « chat completions » à partir du flux : texte (montré au fur et à mesure via onSaid)
+   et appels d'outils (arguments reçus par morceaux). */
+function chatStream(onSaid){
+  let buf = "", content = "", shown = "", finish = null, error = null;
+  const calls = [], byKey = {}, acc = {got:false};
+  const take = j => {
+    if(j.error){ error = j.error; return; }
+    const ch = (Array.isArray(j.choices) ? j.choices : [])[0];
+    if(!ch) return;
+    if(ch.finish_reason) finish = ch.finish_reason;
+    const d = ch.delta || ch.message || {};
+    if(typeof d.content === "string") content += d.content;
+    else if(Array.isArray(d.content)) content += d.content.map(c => (c && c.text) || "").join("");
+    (Array.isArray(d.tool_calls) ? d.tool_calls : []).forEach(tc => {
+      if(!tc) return;
+      const k = typeof tc.index === "number" ? "i" + tc.index : tc.id ? "d" + tc.id : "n" + calls.length;
+      let c = byKey[k];
+      if(!c){ c = byKey[k] = {id:"", type:"function", function:{name:"", arguments:""}}; calls.push(c); }
+      if(tc.id) c.id = tc.id;
+      const f = tc.function || {};
+      if(typeof f.name === "string" && f.name && !c.function.name.endsWith(f.name)) c.function.name += f.name;
+      if(typeof f.arguments === "string") c.function.arguments += f.arguments;
+      else if(f.arguments && typeof f.arguments === "object") c.function.arguments = JSON.stringify(f.arguments);
+    });
+  };
+  acc.feed = chunk => {
+    buf += chunk;
+    let got = false, i;
+    while((i = buf.indexOf("\n")) >= 0){
+      const line = buf.slice(0, i).replace(/\r$/, ""); buf = buf.slice(i + 1);
+      if(!line.startsWith("data:")) continue; // lignes vides, « event: », commentaires d'attente (« : OPENROUTER PROCESSING »)
+      const d = line.slice(5).trim();
+      if(!d || d === "[DONE]") continue;
+      const j = parse(d);
+      if(j && typeof j === "object"){ acc.got = got = true; take(j); }
+    }
+    if(content !== shown){ shown = content; onSaid(content); }
+    return got;
+  };
+  // Appels d'outils complets et lisibles ? Sinon on refait ce tour sans streaming (rien n'a encore été enregistré).
+  acc.callsOk = () => calls.every(c => c.function.name && (!c.function.arguments.trim() || parse(c.function.arguments) !== null));
+  acc.result = () => {
+    if(error) return {error};
+    calls.forEach((c, n) => { if(!c.id) c.id = "call_" + Date.now() + "_" + n; });
+    const message = {role:"assistant", content};
+    if(calls.length) message.tool_calls = calls;
+    return {choices:[{message, finish_reason:finish}]};
+  };
+  return acc;
+}
 function raceAbort(p, signal, text){
   if(!signal) return p;
   return new Promise((res, rej) => {
@@ -148,7 +219,7 @@ async function sampleClaude(model, input, opts){
   const messages = toTurns(input);
   let text = "", truncated = false;
   for(let round = 0; round < 10; round++){
-    const body = {model:model.id, max_tokens:16000, messages, tools:tools2, output_config:{effort:"medium"}, fallbacks:"default"};
+    const body = {model:model.id, max_tokens:16000, messages, tools:tools2, output_config:{effort:"low"}, fallbacks:"default"};
     const r = await raceAbort(http("POST", CLAUDE_API, CLAUDE_HEADERS, body, kp("anthropic")), signal, text);
     // Recherche web désactivée sur le compte API : on répond sans le web, et on le signale.
     if(r.status === 400 && !webDisabled && /web.?search/i.test(String(r.body))){ webDisabled = true; webNote = true; tools2 = tools; round--; continue; }
@@ -200,7 +271,7 @@ async function sampleGemini(model, input, opts){
   const history = toTurns(input).map(t => ({type: t.role === "user" ? "user_input" : "model_output", content:[{type:"text", text:t.content}]}));
   let text = "", truncated = false;
   for(let round = 0; round < 10; round++){
-    const body = {model:model.id, input:history, tools, generation_config:{thinking_level:"medium"}, store:false};
+    const body = {model:model.id, input:history, tools, generation_config:{thinking_level:"low"}, store:false};
     const r = await raceAbort(http("POST", GEMINI_API, GEMINI_HEADERS, body, kp("gemini")), signal, text);
     if(r.status !== 200){ const e = apiError("gemini", r.status, r.body); if(text) e.text = text + (e.text ? "\n" + e.text : ""); throw e; }
     const res = parse(r.body);
@@ -227,6 +298,18 @@ async function sampleGemini(model, input, opts){
 }
 
 // Fournisseurs gratuits (OpenRouter, Gemini, Groq, Mistral, Cohere, NVIDIA) : format « chat completions », sans recherche web.
+/* Modèles qui refusent le réglage de réflexion courte : retenus (aussi après redémarrage de l'app)
+   pour ne pas perdre un aller-retour à chaque message. */
+function memo(store){
+  const mem = {};
+  const read = () => { try{ return store ? JSON.parse(localStorage.getItem(store) || "{}") || {} : {}; }catch(e){ return {}; } };
+  return {
+    has: k => !!(mem[k] || read()[k]),
+    add: k => { mem[k] = 1; if(!store) return; try{ const o = read(); o[k] = 1; localStorage.setItem(store, JSON.stringify(o)); }catch(e){} }
+  };
+}
+const NO_EFFORT = memo("systeme-sans-effort");
+const NO_STREAM = memo(null); // modèles qui gèrent mal le streaming : réponse complète d'un coup (le temps de la session)
 async function sampleCompat(model, input, opts){
   const signal = opts.signal;
   const p = model.provider, C = COMPAT[p];
@@ -257,27 +340,43 @@ async function sampleCompat(model, input, opts){
   messages.push(...turns);
   const last = messages[messages.length - 1];
   if(last && last.role === "user") last.content += EN ? "\n\n(Answer in English.)" : "\n\n(Réponds en français.)";
-  let text = "", truncated = false, noTools = false, needParams = p === "openrouter", ran = false, noReason = false;
+  let text = "", truncated = false, noTools = false, needParams = p === "openrouter", ran = false;
   for(let round = 0; round < 10; round++){
-    const body = {model:modelId, messages, max_tokens:C.maxTokens};
+    const body = {model:modelId, messages, max_tokens:C.maxTokens}, eKey = p + ":" + modelId;
+    // Les modèles « réfléchissent » parfois longtemps avant de répondre : on demande partout une réflexion courte.
+    if(p !== "openrouter" && !NO_EFFORT.has(eKey)) body.reasoning_effort = "low";
     if(p === "openrouter"){
-      // Les modèles gratuits « réfléchissent » longtemps avant de répondre : on leur demande une réflexion courte,
-      // et OpenRouter choisit l'hébergeur qui répond le plus vite.
-      if(!noReason) body.reasoning = {effort:"low", exclude:true};
+      // Sur OpenRouter, en plus, l'hébergeur qui répond le plus vite est choisi.
+      if(!NO_EFFORT.has(eKey)) body.reasoning = {effort:"low", exclude:true};
       body.provider = {sort:"latency"};
       if(needParams && tools.length) body.provider.require_parameters = true; // seulement des hébergeurs qui gèrent les outils
     }
     const t0 = Date.now(), limit = p === "openrouter" && !ran && !text ? 30000 : 90000;
     if(tools.length) body.tools = tools;
-    // Un modèle gratuit peut rester bloqué très longtemps : au-delà de 90 s, on abandonne avec un message clair.
-    const r = await raceAbort(Promise.race([http("POST", C.base + "/chat/completions", headers, body, kp(p)),
-      new Promise((res, rej) => setTimeout(() => rej({code:"upstream_error", slow:true, ran, model:modelId, message:"trop lent", text:(text ? text + "\n" : "") + `Le modèle gratuit (${modelId}) met trop de temps à répondre. Réessaie, ou choisis un autre modèle marqué ⚙ dans Réglages.`}), limit))]), signal, text);
-    const res = parse(r.body);
+    // Un modèle gratuit peut rester bloqué très longtemps : on abandonne avec un message clair.
+    // Sans streaming : réponse complète attendue au plus 30 s (90 s ensuite). En streaming : même délai, mais sans aucune donnée reçue.
+    const slowErr = () => ({code:"upstream_error", slow:true, ran, model:modelId, message:"trop lent", text:(text ? text + "\n" : "") + `Le modèle gratuit (${modelId}) met trop de temps à répondre. Réessaie, ou choisis un autre modèle marqué ⚙ dans Réglages.`});
+    let r, res;
+    if(CAN_STREAM && !NO_STREAM.has(eKey)){
+      // Streaming : le texte s'affiche pendant qu'il s'écrit.
+      body.stream = true;
+      const acc = chatStream(said => { if(opts.onText && said.trim()){ try{ opts.onText({text:(text ? text + "\n\n" : "") + said, delta:""}); }catch(e){} } });
+      r = await raceAbort(streamPost(C.base + "/chat/completions", headers, body, kp(p), acc.feed, limit, slowErr, signal), signal, text);
+      // Flux vide, appel impossible, modèle qui refuse le streaming ou appels d'outils illisibles : on refait ce tour sans streaming.
+      if(r.status === -3 || (r.status === 200 && !acc.got && !String(r.body || "").trim())){ NO_STREAM.add(eKey); round--; continue; }
+      if((r.status === 400 || r.status === 422) && /\bstream(ing)?\b/i.test(String(r.body))){ NO_STREAM.add(eKey); round--; continue; }
+      if(r.status === 200 && acc.got && !acc.callsOk()){ NO_STREAM.add(eKey); round--; continue; }
+      res = r.status === 200 && acc.got ? acc.result() : parse(r.body);
+    }else{
+      r = await raceAbort(Promise.race([http("POST", C.base + "/chat/completions", headers, body, kp(p)),
+        new Promise((ok, rej) => setTimeout(() => rej(slowErr()), limit))]), signal, text);
+      res = parse(r.body);
+    }
     if(p === "openrouter" && r.status === 200) speed(modelId, Date.now() - t0);
     // Aucun hébergeur ne gère tous les paramètres : on réessaie une fois sans cette exigence.
     if(body.provider && body.provider.require_parameters && r.status === 404){ needParams = false; round--; continue; }
-    // Modèle qui refuse le réglage de réflexion : on réessaie sans.
-    if(body.reasoning && r.status === 400 && /reason/i.test(String(r.body))){ noReason = true; round--; continue; }
+    // Modèle qui refuse le réglage de réflexion : on réessaie sans, et on s'en souvient.
+    if((body.reasoning || body.reasoning_effort) && (r.status === 400 || r.status === 422) && /reason|think|effort/i.test(String(r.body))){ NO_EFFORT.add(eKey); round--; continue; }
     // Modèle sans outils (agenda, stats…) : on réessaie sans, et on le signale.
     if(tools.length && (r.status === 404 || r.status === 400 || r.status === 422) && /tool|function/i.test(String(r.body))){ tools = []; noTools = true; round--; continue; }
     if(r.status !== 200 || !res || res.error){
