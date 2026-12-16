@@ -1,0 +1,22 @@
+Avatar LPC d'Orion : outils
+==========================
+
+Les dessins du personnage viennent du Universal LPC Spritesheet Character Generator
+(https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator).
+Chaque dessin a ses auteurs et sa licence : voir CREDITS.md (section LPC).
+
+Pour ajouter ou retirer un élément (coiffure, tenue, arme, accessoire) :
+
+1. selection.json : ajouter l'id de la définition LPC (nom du fichier dans sheet_definitions, sans .json).
+   "variant" pour les éléments sans palette (épées, couronne...), "corps" pour limiter à male/female,
+   "plus" pour des animations en plus (walk sert de pose de repos aux objets sans idle).
+2. Depuis la racine du projet :
+     node outils/lpc/telecharger.js
+       -> graphismes/lpc/sources/ (planches d'origine, manifest.json avec les crédits, palettes.json)
+     pc\node_modules\electron\dist\electron.exe outils\lpc\assembler.js
+       -> découpe les bandes utiles et les écrit dans systeme.html (<script id="orion-lpc">)
+     node outils/lpc/credits.js
+       -> met à jour la section LPC de CREDITS.md
+3. Dans systeme.html, relier le choix à l'élément : tables AV (choix, prix) et LPC_OF (élément LPC et couleurs).
+
+Animations gardées : repos de dos (combat), repos de face (Statut), attaque, sort, chute (K.O.).

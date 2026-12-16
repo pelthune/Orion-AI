@@ -1,0 +1,2259 @@
+{
+ "source": "https://raw.githubusercontent.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/master/",
+ "date": "2026-12-16",
+ "elements": {
+  "body": {
+   "nom": "Body Color",
+   "recolors": {
+    "material": "body",
+    "palettes": [
+     "ulpc",
+     "lpcr",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 10,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "body/base/male/L1_idle.png",
+        "slash": "body/base/male/L1_slash.png",
+        "spellcast": "body/base/male/L1_spellcast.png",
+        "hurt": "body/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "body/base/female/L1_idle.png",
+        "slash": "body/base/female/L1_slash.png",
+        "spellcast": "body/base/female/L1_spellcast.png",
+        "hurt": "body/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "body/bodies/male",
+     "auteurs": [
+      "bluecarrot16",
+      "JaidynReiman",
+      "Benjamin K. Smith (BenCreating)",
+      "Evert",
+      "Eliza Wyatt (ElizaWy)",
+      "TheraHedwig",
+      "MuffinElZangano",
+      "Durrani",
+      "Johannes Sjölund (wulax)",
+      "Stephen Challener (Redshrike)"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
+      "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+      "https://opengameart.org/content/lpc-male-jumping-animation-by-durrani",
+      "https://opengameart.org/content/lpc-runcycle-and-diagonal-walkcycle",
+      "https://opengameart.org/content/lpc-revised-character-basics",
+      "https://opengameart.org/content/lpc-be-seated",
+      "https://opengameart.org/content/lpc-runcycle-for-male-muscular-and-pregnant-character-bases-with-modular-heads",
+      "https://opengameart.org/content/lpc-jump-expanded",
+      "https://opengameart.org/content/lpc-character-bases"
+     ],
+     "notes": "see details at https://opengameart.org/content/lpc-character-bases; 'Thick' Male Revised Run/Climb by JaidynReiman (based on ElizaWy's LPC Revised)"
+    },
+    {
+     "fichier": "body/bodies/female",
+     "auteurs": [
+      "Benjamin K. Smith (BenCreating)",
+      "bluecarrot16",
+      "TheraHedwig",
+      "Evert",
+      "MuffinElZangano",
+      "Durrani",
+      "Pierre Vigier (pvigier)",
+      "ElizaWy",
+      "Matthew Krohn (makrohn)",
+      "Johannes Sjölund (wulax)",
+      "Stephen Challener (Redshrike)"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
+      "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+      "https://opengameart.org/content/lpc-ladies",
+      "https://opengameart.org/content/lpc-7-womens-shirts",
+      "https://opengameart.org/content/lpc-jump-expanded",
+      "https://opengameart.org/content/lpc-be-seated",
+      "https://opengameart.org/content/lpc-revised-character-basics",
+      "https://gitlab.com/vagabondgame/lpc-characters",
+      "https://opengameart.org/content/lpc-male-jumping-animation-by-durrani",
+      "https://opengameart.org/content/lpc-runcycle-and-diagonal-walkcycle"
+     ],
+     "notes": "see details at https://opengameart.org/content/lpc-character-bases"
+    }
+   ]
+  },
+  "heads_human_male": {
+   "nom": "Human Male",
+   "recolors": {
+    "color_1": {
+     "material": "body",
+     "palettes": [
+      "ulpc",
+      "lpcr",
+      "all.lpcr"
+     ]
+    },
+    "color_2": {
+     "type_name": "eyes",
+     "label": "Eye Color",
+     "material": "eye",
+     "palettes": [
+      "ulpc",
+      "lpcr"
+     ]
+    }
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 100,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "heads_human_male/base/male/L1_idle.png",
+        "slash": "heads_human_male/base/male/L1_slash.png",
+        "spellcast": "heads_human_male/base/male/L1_spellcast.png",
+        "hurt": "heads_human_male/base/male/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "head/heads/human/male",
+     "auteurs": [
+      "bluecarrot16",
+      "Benjamin K. Smith (BenCreating)",
+      "Stephen Challener (Redshrike)"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
+      "https://opengameart.org/content/lpc-character-bases"
+     ],
+     "notes": "original head by Redshrike, tweaks by BenCreating, modular version by bluecarrot16"
+    }
+   ]
+  },
+  "heads_human_female": {
+   "nom": "Human Female",
+   "recolors": {
+    "color_1": {
+     "material": "body",
+     "palettes": [
+      "ulpc",
+      "lpcr",
+      "all.lpcr"
+     ]
+    },
+    "color_2": {
+     "type_name": "eyes",
+     "label": "Eye Color",
+     "material": "eye",
+     "palettes": [
+      "ulpc",
+      "lpcr"
+     ]
+    }
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 100,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "female": {
+        "idle": "heads_human_female/base/female/L1_idle.png",
+        "slash": "heads_human_female/base/female/L1_slash.png",
+        "spellcast": "heads_human_female/base/female/L1_spellcast.png",
+        "hurt": "heads_human_female/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "head/heads/human/female",
+     "auteurs": [
+      "bluecarrot16",
+      "Benjamin K. Smith (BenCreating)",
+      "Stephen Challener (Redshrike)"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/",
+      "https://opengameart.org/content/lpc-character-bases"
+     ],
+     "notes": "original head by Redshrike, tweaks by BenCreating, modular version by bluecarrot16"
+    }
+   ]
+  },
+  "hair_plain": {
+   "nom": "Plain",
+   "recolors": {
+    "material": "hair",
+    "palettes": [
+     "ulpc",
+     "lpcr",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 120,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "hair_plain/base/male/L1_idle.png",
+        "slash": "hair_plain/base/male/L1_slash.png",
+        "spellcast": "hair_plain/base/male/L1_spellcast.png",
+        "hurt": "hair_plain/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "hair_plain/base/female/L1_idle.png",
+        "slash": "hair_plain/base/female/L1_slash.png",
+        "spellcast": "hair_plain/base/female/L1_spellcast.png",
+        "hurt": "hair_plain/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "hair/plain",
+     "auteurs": [
+      "JaidynReiman",
+      "Manuel Riecke (MrBeast)",
+      "Joe White"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
+      "https://opengameart.org/content/ponytail-and-plain-hairstyles",
+      "https://opengameart.org/content/lpc-expanded-hair"
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "hair_bob": {
+   "nom": "Bob",
+   "recolors": {
+    "material": "hair",
+    "palettes": [
+     "ulpc",
+     "lpcr",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 120,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "hair_bob/base/male/L1_idle.png",
+        "slash": "hair_bob/base/male/L1_slash.png",
+        "spellcast": "hair_bob/base/male/L1_spellcast.png",
+        "hurt": "hair_bob/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "hair_bob/base/female/L1_idle.png",
+        "slash": "hair_bob/base/female/L1_slash.png",
+        "spellcast": "hair_bob/base/female/L1_spellcast.png",
+        "hurt": "hair_bob/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "hair/bob",
+     "auteurs": [
+      "ElizaWy",
+      "bluecarrot16"
+     ],
+     "licences": [
+      "CC0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-hair",
+      "https://github.com/ElizaWy/LPC/blob/main/Characters/Hair",
+      "https://opengameart.org/content/lpc-expanded-sit-run-jump-more"
+     ],
+     "notes": "Original by bluecarrot16. Edited and animated by ElizaWy."
+    }
+   ]
+  },
+  "hair_long": {
+   "nom": "Long",
+   "recolors": {
+    "material": "hair",
+    "palettes": [
+     "ulpc",
+     "lpcr",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 120,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "hair_long/base/male/L1_idle.png",
+        "slash": "hair_long/base/male/L1_slash.png",
+        "spellcast": "hair_long/base/male/L1_spellcast.png",
+        "hurt": "hair_long/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "hair_long/base/female/L1_idle.png",
+        "slash": "hair_long/base/female/L1_slash.png",
+        "spellcast": "hair_long/base/female/L1_spellcast.png",
+        "hurt": "hair_long/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "hair/long",
+     "auteurs": [
+      "JaidynReiman",
+      "Manuel Riecke (MrBeast)"
+     ],
+     "licences": [
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
+      "https://opengameart.org/content/lpc-expanded-hair"
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "hair_buzzcut": {
+   "nom": "Buzzcut",
+   "recolors": {
+    "material": "hair",
+    "palettes": [
+     "ulpc",
+     "lpcr",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 120,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "hair_buzzcut/base/male/L1_idle.png",
+        "slash": "hair_buzzcut/base/male/L1_slash.png",
+        "spellcast": "hair_buzzcut/base/male/L1_spellcast.png",
+        "hurt": "hair_buzzcut/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "hair_buzzcut/base/female/L1_idle.png",
+        "slash": "hair_buzzcut/base/female/L1_slash.png",
+        "spellcast": "hair_buzzcut/base/female/L1_spellcast.png",
+        "hurt": "hair_buzzcut/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "hair/buzzcut",
+     "auteurs": [
+      "ElizaWy"
+     ],
+     "licences": [
+      "OGA-BY 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-hair"
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "hair_spiked": {
+   "nom": "Spiked",
+   "recolors": {
+    "material": "hair",
+    "palettes": [
+     "ulpc",
+     "lpcr",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 120,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "hair_spiked/base/male/L1_idle.png",
+        "slash": "hair_spiked/base/male/L1_slash.png",
+        "spellcast": "hair_spiked/base/male/L1_spellcast.png",
+        "hurt": "hair_spiked/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "hair_spiked/base/female/L1_idle.png",
+        "slash": "hair_spiked/base/female/L1_slash.png",
+        "spellcast": "hair_spiked/base/female/L1_spellcast.png",
+        "hurt": "hair_spiked/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "hair/spiked",
+     "auteurs": [
+      "kcilds/Rocetti/Eredah"
+     ],
+     "licences": [
+      "CC-BY 4.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/eredah-rpg-character-base-48x64-ongoing",
+      "https://opengameart.org/content/lpc-hair"
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "hair_high_ponytail": {
+   "nom": "High ponytail",
+   "recolors": {
+    "material": "hair",
+    "palettes": [
+     "ulpc",
+     "lpcr",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 120,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "hair_high_ponytail/base/male/L1_idle.png",
+        "slash": "hair_high_ponytail/base/male/L1_slash.png",
+        "spellcast": "hair_high_ponytail/base/male/L1_spellcast.png",
+        "hurt": "hair_high_ponytail/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "hair_high_ponytail/base/female/L1_idle.png",
+        "slash": "hair_high_ponytail/base/female/L1_slash.png",
+        "spellcast": "hair_high_ponytail/base/female/L1_spellcast.png",
+        "hurt": "hair_high_ponytail/base/female/L1_hurt.png"
+       }
+      }
+     }
+    },
+    {
+     "n": 2,
+     "z": 9,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "hair_high_ponytail/base/male/L2_idle.png",
+        "slash": "hair_high_ponytail/base/male/L2_slash.png",
+        "spellcast": "hair_high_ponytail/base/male/L2_spellcast.png",
+        "hurt": "hair_high_ponytail/base/male/L2_hurt.png"
+       },
+       "female": {
+        "idle": "hair_high_ponytail/base/female/L2_idle.png",
+        "slash": "hair_high_ponytail/base/female/L2_slash.png",
+        "spellcast": "hair_high_ponytail/base/female/L2_spellcast.png",
+        "hurt": "hair_high_ponytail/base/female/L2_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "hair/high_ponytail",
+     "auteurs": [
+      "JaidynReiman",
+      "ElizaWy",
+      "bluecarrot16"
+     ],
+     "licences": [
+      "OGA-BY 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-hair",
+      "https://opengameart.org/content/lpc-expanded-hair"
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "hair_shorthawk": {
+   "nom": "Shorthawk",
+   "recolors": {
+    "material": "hair",
+    "palettes": [
+     "ulpc",
+     "lpcr",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 120,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "hair_shorthawk/base/male/L1_idle.png",
+        "slash": "hair_shorthawk/base/male/L1_slash.png",
+        "spellcast": "hair_shorthawk/base/male/L1_spellcast.png",
+        "hurt": "hair_shorthawk/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "hair_shorthawk/base/female/L1_idle.png",
+        "slash": "hair_shorthawk/base/female/L1_slash.png",
+        "spellcast": "hair_shorthawk/base/female/L1_spellcast.png",
+        "hurt": "hair_shorthawk/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "hair/shorthawk",
+     "auteurs": [
+      "JaidynReiman",
+      "Manuel Riecke (MrBeast)"
+     ],
+     "licences": [
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
+      "https://opengameart.org/content/lpc-expanded-hair"
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "hair_natural": {
+   "nom": "Natural",
+   "recolors": {
+    "material": "hair",
+    "palettes": [
+     "ulpc",
+     "lpcr",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 120,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "hair_natural/base/male/L1_idle.png",
+        "slash": "hair_natural/base/male/L1_slash.png",
+        "spellcast": "hair_natural/base/male/L1_spellcast.png",
+        "hurt": "hair_natural/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "hair_natural/base/female/L1_idle.png",
+        "slash": "hair_natural/base/female/L1_slash.png",
+        "spellcast": "hair_natural/base/female/L1_spellcast.png",
+        "hurt": "hair_natural/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "hair/natural",
+     "auteurs": [
+      "ElizaWy",
+      "bluecarrot16"
+     ],
+     "licences": [
+      "CC0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-hair",
+      "https://github.com/ElizaWy/LPC/blob/main/Characters/Hair",
+      "https://opengameart.org/content/lpc-expanded-sit-run-jump-more"
+     ],
+     "notes": "Original by bluecarrot16, animations by ElizaWy."
+    }
+   ]
+  },
+  "hair_curly_short": {
+   "nom": "Curly short",
+   "recolors": {
+    "material": "hair",
+    "palettes": [
+     "ulpc",
+     "lpcr",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 120,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "hair_curly_short/base/male/L1_idle.png",
+        "slash": "hair_curly_short/base/male/L1_slash.png",
+        "spellcast": "hair_curly_short/base/male/L1_spellcast.png",
+        "hurt": "hair_curly_short/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "hair_curly_short/base/female/L1_idle.png",
+        "slash": "hair_curly_short/base/female/L1_slash.png",
+        "spellcast": "hair_curly_short/base/female/L1_spellcast.png",
+        "hurt": "hair_curly_short/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "hair/curly_short",
+     "auteurs": [
+      "ElizaWy"
+     ],
+     "licences": [
+      "OGA-BY 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-hair",
+      "https://opengameart.org/content/lpc-expanded-sit-run-jump-more"
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "hair_braid": {
+   "nom": "Braid",
+   "recolors": {
+    "material": "hair",
+    "palettes": [
+     "ulpc",
+     "lpcr",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 120,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "hair_braid/base/male/L1_idle.png",
+        "slash": "hair_braid/base/male/L1_slash.png",
+        "spellcast": "hair_braid/base/male/L1_spellcast.png",
+        "hurt": "hair_braid/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "hair_braid/base/female/L1_idle.png",
+        "slash": "hair_braid/base/female/L1_slash.png",
+        "spellcast": "hair_braid/base/female/L1_spellcast.png",
+        "hurt": "hair_braid/base/female/L1_hurt.png"
+       }
+      }
+     }
+    },
+    {
+     "n": 2,
+     "z": 9,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "hair_braid/base/male/L2_idle.png",
+        "slash": "hair_braid/base/male/L2_slash.png",
+        "spellcast": "hair_braid/base/male/L2_spellcast.png",
+        "hurt": "hair_braid/base/male/L2_hurt.png"
+       },
+       "female": {
+        "idle": "hair_braid/base/female/L2_idle.png",
+        "slash": "hair_braid/base/female/L2_slash.png",
+        "spellcast": "hair_braid/base/female/L2_spellcast.png",
+        "hurt": "hair_braid/base/female/L2_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "hair/braid",
+     "auteurs": [
+      "Nila122",
+      "ElizaWy"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0",
+      "GPL 3.0",
+      "GPL 2.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/3-hairs-for-lpc",
+      "https://opengameart.org/content/lpc-hair"
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "torso_clothes_tshirt": {
+   "nom": "TShirt",
+   "recolors": {
+    "material": "cloth",
+    "palettes": [
+     "ulpc",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 35,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "torso_clothes_tshirt/base/male/L1_idle.png",
+        "slash": "torso_clothes_tshirt/base/male/L1_slash.png",
+        "spellcast": "torso_clothes_tshirt/base/male/L1_spellcast.png",
+        "hurt": "torso_clothes_tshirt/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "torso_clothes_tshirt/base/female/L1_idle.png",
+        "slash": "torso_clothes_tshirt/base/female/L1_slash.png",
+        "spellcast": "torso_clothes_tshirt/base/female/L1_spellcast.png",
+        "hurt": "torso_clothes_tshirt/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "torso/clothes/shortsleeve/tshirt",
+     "auteurs": [
+      "ElizaWy",
+      "JaidynReiman",
+      "Stephen Challener (Redshrike)",
+      "Johannes Sjölund (wulax)"
+     ],
+     "licences": [
+      "OGA-BY 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-revised-character-basics",
+      "https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing",
+      "https://opengameart.org/content/lpc-expanded-sit-run-jump-more",
+      "https://opengameart.org/content/lpc-expanded-simple-shirts"
+     ],
+     "notes": "original by ElizaWy; spellcast/thrust/shoot/hurt/male adapted from original by JaidynReiman"
+    }
+   ]
+  },
+  "torso_clothes_longsleeve2": {
+   "nom": "Longsleeve 2",
+   "recolors": {
+    "material": "cloth",
+    "palettes": [
+     "ulpc",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 35,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "torso_clothes_longsleeve2/base/male/L1_idle.png",
+        "slash": "torso_clothes_longsleeve2/base/male/L1_slash.png",
+        "spellcast": "torso_clothes_longsleeve2/base/male/L1_spellcast.png",
+        "hurt": "torso_clothes_longsleeve2/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "torso_clothes_longsleeve2/base/female/L1_idle.png",
+        "slash": "torso_clothes_longsleeve2/base/female/L1_slash.png",
+        "spellcast": "torso_clothes_longsleeve2/base/female/L1_spellcast.png",
+        "hurt": "torso_clothes_longsleeve2/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "torso/clothes/longsleeve/longsleeve2",
+     "auteurs": [
+      "ElizaWy",
+      "JaidynReiman",
+      "Stephen Challener (Redshrike)",
+      "Johannes Sjölund (wulax)"
+     ],
+     "licences": [
+      "OGA-BY 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-revised-character-basics",
+      "https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing",
+      "https://opengameart.org/content/lpc-expanded-sit-run-jump-more",
+      "https://opengameart.org/content/lpc-expanded-simple-shirts"
+     ],
+     "notes": "original by ElizaWy; spellcast/thrust/shoot/hurt/male adapted from original by JaidynReiman"
+    }
+   ]
+  },
+  "torso_armour_plate": {
+   "nom": "Plate",
+   "recolors": {
+    "material": "metal",
+    "palettes": [
+     "ulpc",
+     "lpcr",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 60,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "torso_armour_plate/base/male/L1_idle.png",
+        "slash": "torso_armour_plate/base/male/L1_slash.png",
+        "spellcast": "torso_armour_plate/base/male/L1_spellcast.png",
+        "hurt": "torso_armour_plate/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "torso_armour_plate/base/female/L1_idle.png",
+        "slash": "torso_armour_plate/base/female/L1_slash.png",
+        "spellcast": "torso_armour_plate/base/female/L1_spellcast.png",
+        "hurt": "torso_armour_plate/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "torso/armour/plate/male",
+     "auteurs": [
+      "Napsio (Vitruvian Studio)",
+      "JaidynReiman",
+      "bluecarrot16",
+      "Michael Whitlock (bigbeargames)",
+      "Johannes Sjölund (wulax)"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+      "https://opengameart.org/content/lpc-combat-armor-for-women"
+     ],
+     "notes": "original by wulax, recolor by bigbeargames, color reduced to 7 colors and adapted to v3 bases by bluecarrot16, run/jump/sit/climb/revised combat by JaidynReiman, reduced colors to 6 (based on Napsio's Vitruvian)"
+    },
+    {
+     "fichier": "torso/armour/plate/female",
+     "auteurs": [
+      "JaidynReiman",
+      "bluecarrot16",
+      "Michael Whitlock (bigbeargames)",
+      "Matthew Krohn (makrohn)",
+      "Johannes Sjölund (wulax)"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+      "https://opengameart.org/content/lpc-combat-armor-for-women",
+      "http://opengameart.org/content/lpc-clothing-updates"
+     ],
+     "notes": "original by wulax, adapted to female base by makrohn, recolor by bigbeargames, color reduced to 7 colors and adapted to v3 bases by bluecarrot16, run/jump/sit/climb/revised combat by JaidynReiman, reduced colors to 6 (based on Napsio's Vitruvian)"
+    }
+   ]
+  },
+  "torso_armour_leather": {
+   "nom": "Leather",
+   "recolors": {
+    "color_1": {
+     "material": "cloth",
+     "base": "leather",
+     "palettes": [
+      "ulpc",
+      "metal.ulpc",
+      "all.lpcr"
+     ]
+    },
+    "color_2": {
+     "type_name": "leather_armor_belt",
+     "label": "Leather Armor Belt",
+     "material": "metal",
+     "palettes": [
+      "ulpc",
+      "lpcr",
+      "all.lpcr"
+     ]
+    }
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 60,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "torso_armour_leather/base/male/L1_idle.png",
+        "slash": "torso_armour_leather/base/male/L1_slash.png",
+        "spellcast": "torso_armour_leather/base/male/L1_spellcast.png",
+        "hurt": "torso_armour_leather/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "torso_armour_leather/base/female/L1_idle.png",
+        "slash": "torso_armour_leather/base/female/L1_slash.png",
+        "spellcast": "torso_armour_leather/base/female/L1_spellcast.png",
+        "hurt": "torso_armour_leather/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "torso/armour/leather",
+     "auteurs": [
+      "Johannes Sjölund (wulax)",
+      "bluecarrot16",
+      "JaidynReiman"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+      "https://opengameart.org/content/lpc-clothing-updates",
+      "https://opengameart.org/content/lpc-expanded-armor"
+     ],
+     "notes": "adapted to v3 bases by bluecarrot16, reduced colors and climb/emote/jump by JaidynReiman"
+    },
+    {
+     "fichier": "torso/armour/leather/female",
+     "auteurs": [
+      "Michael Whitlock (bigbeargames)",
+      "Matthew Krohn (makrohn)",
+      "Johannes Sjölund (wulax)",
+      "bluecarrot16",
+      "JaidynReiman"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+      "https://opengameart.org/content/lpc-combat-armor-for-women",
+      "https://opengameart.org/content/lpc-clothing-updates",
+      "https://opengameart.org/content/lpc-expanded-armor"
+     ],
+     "notes": "recolor of torso/armour/leather/female/brown.png, adapted to v3 bases by bluecarrot16, reduced colors and climb/emote/jump by JaidynReiman"
+    }
+   ]
+  },
+  "torso_armour_legion": {
+   "nom": "Legion",
+   "recolors": {
+    "material": "metal",
+    "palettes": [
+     "ulpc",
+     "lpcr",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 60,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "torso_armour_legion/base/male/L1_idle.png",
+        "slash": "torso_armour_legion/base/male/L1_slash.png",
+        "spellcast": "torso_armour_legion/base/male/L1_spellcast.png",
+        "hurt": "torso_armour_legion/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "torso_armour_legion/base/female/L1_idle.png",
+        "slash": "torso_armour_legion/base/female/L1_slash.png",
+        "spellcast": "torso_armour_legion/base/female/L1_spellcast.png",
+        "hurt": "torso_armour_legion/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "torso/armour/legion",
+     "auteurs": [
+      "Napsio (Vitruvian Studio)",
+      "JaidynReiman",
+      "bluecarrot16",
+      "Nila122"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0",
+      "GPL 2.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-roman-armor"
+     ],
+     "notes": "adapted to v3 bases by bluecarrot16, jump/run/sit/combat and teen by JaidynReiman, color reduction to 6 colors inspired by Napsio (Vitruvian Studio)"
+    }
+   ]
+  },
+  "torso_chainmail": {
+   "nom": "Chainmail",
+   "recolors": {
+    "material": "metal",
+    "palettes": [
+     "ulpc",
+     "lpcr",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 50,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "torso_chainmail/base/male/L1_idle.png",
+        "slash": "torso_chainmail/base/male/L1_slash.png",
+        "spellcast": "torso_chainmail/base/male/L1_spellcast.png",
+        "hurt": "torso_chainmail/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "torso_chainmail/base/female/L1_idle.png",
+        "slash": "torso_chainmail/base/female/L1_slash.png",
+        "spellcast": "torso_chainmail/base/female/L1_spellcast.png",
+        "hurt": "torso_chainmail/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "torso/chainmail",
+     "auteurs": [
+      "Johannes Sjölund (wulax)",
+      "Napsio (Vitruvian Studio)",
+      "JaidynReiman"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites"
+     ],
+     "notes": "minor edits by bluecarrot16, reduced colors by Napsio, adjusted Male colors and Idle/Sit/Emote/Climb/Run by JaidynReiman"
+    }
+   ]
+  },
+  "cape_solid": {
+   "nom": "Solid",
+   "recolors": {
+    "material": "cloth",
+    "palettes": [
+     "ulpc",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 85,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "cape_solid/base/male/L1_idle.png",
+        "slash": "cape_solid/base/male/L1_slash.png",
+        "spellcast": "cape_solid/base/male/L1_spellcast.png",
+        "hurt": "cape_solid/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "cape_solid/base/female/L1_idle.png",
+        "slash": "cape_solid/base/female/L1_slash.png",
+        "spellcast": "cape_solid/base/female/L1_spellcast.png",
+        "hurt": "cape_solid/base/female/L1_hurt.png"
+       }
+      }
+     }
+    },
+    {
+     "n": 2,
+     "z": 5,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "cape_solid/base/male/L2_idle.png",
+        "slash": "cape_solid/base/male/L2_slash.png",
+        "spellcast": "cape_solid/base/male/L2_spellcast.png",
+        "hurt": "cape_solid/base/male/L2_hurt.png"
+       },
+       "female": {
+        "idle": "cape_solid/base/female/L2_idle.png",
+        "slash": "cape_solid/base/female/L2_slash.png",
+        "spellcast": "cape_solid/base/female/L2_spellcast.png",
+        "hurt": "cape_solid/base/female/L2_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "cape/solid/fg",
+     "auteurs": [
+      "bluecarrot16",
+      "JaidynReiman"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more",
+      "https://opengameart.org/content/lpc-roman-armor",
+      "http://opengameart.org/content/lpc-clothing-updates"
+     ],
+     "notes": ""
+    },
+    {
+     "fichier": "cape/solid/bg",
+     "auteurs": [
+      "Nila122",
+      "JaidynReiman"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more",
+      "https://opengameart.org/content/lpc-roman-armor"
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "cape_tattered": {
+   "nom": "Tattered",
+   "recolors": {
+    "material": "cloth",
+    "palettes": [
+     "ulpc",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 85,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "cape_tattered/base/male/L1_idle.png",
+        "slash": "cape_tattered/base/male/L1_slash.png",
+        "spellcast": "cape_tattered/base/male/L1_spellcast.png",
+        "hurt": "cape_tattered/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "cape_tattered/base/female/L1_idle.png",
+        "slash": "cape_tattered/base/female/L1_slash.png",
+        "spellcast": "cape_tattered/base/female/L1_spellcast.png",
+        "hurt": "cape_tattered/base/female/L1_hurt.png"
+       }
+      }
+     }
+    },
+    {
+     "n": 2,
+     "z": 5,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "cape_tattered/base/male/L2_idle.png",
+        "slash": "cape_tattered/base/male/L2_slash.png",
+        "spellcast": "cape_tattered/base/male/L2_spellcast.png",
+        "hurt": "cape_tattered/base/male/L2_hurt.png"
+       },
+       "female": {
+        "idle": "cape_tattered/base/female/L2_idle.png",
+        "slash": "cape_tattered/base/female/L2_slash.png",
+        "spellcast": "cape_tattered/base/female/L2_spellcast.png",
+        "hurt": "cape_tattered/base/female/L2_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "cape/tattered/fg",
+     "auteurs": [
+      "Nila122",
+      "JaidynReiman"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more",
+      "https://opengameart.org/content/lpc-roman-armor"
+     ],
+     "notes": ""
+    },
+    {
+     "fichier": "cape/tattered/bg",
+     "auteurs": [
+      "Nila122",
+      "JaidynReiman"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more",
+      "https://opengameart.org/content/lpc-roman-armor"
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "legs_pants": {
+   "nom": "Pants",
+   "recolors": {
+    "material": "cloth",
+    "palettes": [
+     "ulpc",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 20,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "legs_pants/base/male/L1_idle.png",
+        "slash": "legs_pants/base/male/L1_slash.png",
+        "spellcast": "legs_pants/base/male/L1_spellcast.png",
+        "hurt": "legs_pants/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "legs_pants/base/female/L1_idle.png",
+        "slash": "legs_pants/base/female/L1_slash.png",
+        "spellcast": "legs_pants/base/female/L1_spellcast.png",
+        "hurt": "legs_pants/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "legs/pants/male",
+     "auteurs": [
+      "bluecarrot16",
+      "JaidynReiman",
+      "ElizaWy",
+      "Matthew Krohn (makrohn)",
+      "Johannes Sjölund (wulax)",
+      "Stephen Challener (Redshrike)"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "GPL 3.0",
+      "CC-BY-SA 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
+      "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+      "https://opengameart.org/content/lpc-expanded-pants"
+     ],
+     "notes": "original male pants by wulax, recolors and edits to v3 base by bluecarrot16, climb/jump/run/sit/emotes/revised combat by JaidynReiman based on ElizaWy's LPC Revised"
+    },
+    {
+     "fichier": "legs/pants/thin",
+     "auteurs": [
+      "bluecarrot16",
+      "JaidynReiman",
+      "ElizaWy",
+      "Joe White",
+      "Matthew Krohn (makrohn)",
+      "Johannes Sjölund (wulax)",
+      "Stephen Challener (Redshrike)"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "GPL 3.0",
+      "CC-BY-SA 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
+      "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+      "http://opengameart.org/content/lpc-clothing-updates",
+      "https://opengameart.org/content/lpc-expanded-pants"
+     ],
+     "notes": "original male pants by wulax, edited for female by Joe White, recolors and edits to v3 base by bluecarrot16, teen legs by ElizaWy derived from base, climb/jump/run/sit/emotes/revised combat by JaidynReiman based on ElizaWy's LPC Revised"
+    }
+   ]
+  },
+  "legs_armour": {
+   "nom": "Armour",
+   "recolors": {
+    "material": "metal",
+    "palettes": [
+     "ulpc",
+     "lpcr",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 20,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "legs_armour/base/male/L1_idle.png",
+        "slash": "legs_armour/base/male/L1_slash.png",
+        "spellcast": "legs_armour/base/male/L1_spellcast.png",
+        "hurt": "legs_armour/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "legs_armour/base/female/L1_idle.png",
+        "slash": "legs_armour/base/female/L1_slash.png",
+        "spellcast": "legs_armour/base/female/L1_spellcast.png",
+        "hurt": "legs_armour/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "legs/armour/plate",
+     "auteurs": [
+      "bluecarrot16",
+      "JaidynReiman",
+      "Michael Whitlock (bigbeargames)",
+      "Matthew Krohn (makrohn)",
+      "Johannes Sjölund (wulax)"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites"
+     ],
+     "notes": "reduced to 7 colors an adapted to v3 bases by bluecarrot16, climb/jump/sit/emote/run by JaidynReiman"
+    }
+   ]
+  },
+  "feet_shoes_basic": {
+   "nom": "Basic Shoes",
+   "recolors": {
+    "material": "cloth",
+    "palettes": [
+     "ulpc",
+     "metal.ulpc",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 15,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "feet_shoes_basic/base/male/L1_idle.png",
+        "slash": "feet_shoes_basic/base/male/L1_slash.png",
+        "spellcast": "feet_shoes_basic/base/male/L1_spellcast.png",
+        "hurt": "feet_shoes_basic/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "feet_shoes_basic/base/female/L1_idle.png",
+        "slash": "feet_shoes_basic/base/female/L1_slash.png",
+        "spellcast": "feet_shoes_basic/base/female/L1_spellcast.png",
+        "hurt": "feet_shoes_basic/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "feet/shoes",
+     "auteurs": [
+      "JaidynReiman",
+      "bluecarrot16",
+      "Johannes Sjölund (wulax)"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+      "http://opengameart.org/content/lpc-clothing-updates",
+      "https://opengameart.org/content/lpc-expanded-socks-shoes"
+     ],
+     "notes": "original by wulax, edited for v3 base by bluecarrot16, Jump/Sit/Emote/Run/Revised Combat by JaidynReiman"
+    },
+    {
+     "fichier": "feet/shoes/basic/thin",
+     "auteurs": [
+      "JaidynReiman",
+      "Joe White",
+      "Johannes Sjölund (wulax)"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+      "http://opengameart.org/content/lpc-clothing-updates",
+      "https://opengameart.org/content/lpc-expanded-socks-shoes"
+     ],
+     "notes": "original by wulax, edited for female base by Joe White, edited for v3 base by bluecarrot16, Jump/Sit/Emote/Run/Revised Combat by JaidynReiman"
+    }
+   ]
+  },
+  "feet_boots_basic": {
+   "nom": "Basic Boots",
+   "recolors": {
+    "material": "cloth",
+    "palettes": [
+     "ulpc",
+     "metal.ulpc",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 25,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "feet_boots_basic/base/male/L1_idle.png",
+        "slash": "feet_boots_basic/base/male/L1_slash.png",
+        "spellcast": "feet_boots_basic/base/male/L1_spellcast.png",
+        "hurt": "feet_boots_basic/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "feet_boots_basic/base/female/L1_idle.png",
+        "slash": "feet_boots_basic/base/female/L1_slash.png",
+        "spellcast": "feet_boots_basic/base/female/L1_spellcast.png",
+        "hurt": "feet_boots_basic/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "feet/boots/basic",
+     "auteurs": [
+      "JaidynReiman",
+      "bluecarrot16",
+      "Nila122"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0",
+      "GPL 2.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-clothes-and-hair",
+      "https://opengameart.org/content/lpc-expanded-socks-shoes"
+     ],
+     "notes": "original by Nila122, edited for male and v3 bases by bluecarrot16, Jump/Sit/Emote/Run/Revised Combat by JaidynReiman"
+    },
+    {
+     "fichier": "feet/boots/basic/thin",
+     "auteurs": [
+      "JaidynReiman",
+      "bluecarrot16",
+      "Nila122"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0",
+      "GPL 2.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-clothes-and-hair",
+      "https://opengameart.org/content/lpc-expanded-socks-shoes"
+     ],
+     "notes": "original by Nila122, edited for v3 bases by bluecarrot16, Jump/Sit/Emote/Run/Revised Combat by JaidynReiman"
+    }
+   ]
+  },
+  "feet_armour": {
+   "nom": "Armour",
+   "recolors": {
+    "material": "metal",
+    "palettes": [
+     "ulpc",
+     "lpcr",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 15,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "feet_armour/base/male/L1_idle.png",
+        "slash": "feet_armour/base/male/L1_slash.png",
+        "spellcast": "feet_armour/base/male/L1_spellcast.png",
+        "hurt": "feet_armour/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "feet_armour/base/female/L1_idle.png",
+        "slash": "feet_armour/base/female/L1_slash.png",
+        "spellcast": "feet_armour/base/female/L1_spellcast.png",
+        "hurt": "feet_armour/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "feet/armour/plate",
+     "auteurs": [
+      "Matthew Krohn (makrohn)",
+      "Johannes Sjölund (wulax)"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites"
+     ],
+     "notes": "original by wulax, recolors by bigbeargames, edits for v3 base and recolors by bluecarrot16"
+    }
+   ]
+  },
+  "weapon_sword_arming": {
+   "nom": "Arming Sword",
+   "recolors": null,
+   "couches": [
+    {
+     "n": 1,
+     "z": 140,
+     "taille": 64,
+     "fichiers": {
+      "steel": {
+       "male": {
+        "idle": "weapon_sword_arming/steel/male/L1_idle.png",
+        "hurt": "weapon_sword_arming/steel/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "weapon_sword_arming/steel/female/L1_idle.png",
+        "hurt": "weapon_sword_arming/steel/female/L1_hurt.png"
+       }
+      },
+      "gold": {
+       "male": {
+        "idle": "weapon_sword_arming/gold/male/L1_idle.png",
+        "hurt": "weapon_sword_arming/gold/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "weapon_sword_arming/gold/female/L1_idle.png",
+        "hurt": "weapon_sword_arming/gold/female/L1_hurt.png"
+       }
+      }
+     }
+    },
+    {
+     "n": 2,
+     "z": 9,
+     "taille": 64,
+     "fichiers": {
+      "steel": {
+       "male": {
+        "idle": "weapon_sword_arming/steel/male/L2_idle.png",
+        "hurt": "weapon_sword_arming/steel/male/L2_hurt.png"
+       },
+       "female": {
+        "idle": "weapon_sword_arming/steel/female/L2_idle.png",
+        "hurt": "weapon_sword_arming/steel/female/L2_hurt.png"
+       }
+      },
+      "gold": {
+       "male": {
+        "idle": "weapon_sword_arming/gold/male/L2_idle.png",
+        "hurt": "weapon_sword_arming/gold/male/L2_hurt.png"
+       },
+       "female": {
+        "idle": "weapon_sword_arming/gold/female/L2_idle.png",
+        "hurt": "weapon_sword_arming/gold/female/L2_hurt.png"
+       }
+      }
+     }
+    },
+    {
+     "n": 3,
+     "z": 8,
+     "taille": 128,
+     "fichiers": {
+      "steel": {
+       "male": {
+        "slash": "weapon_sword_arming/steel/male/L3_slash.png"
+       },
+       "female": {
+        "slash": "weapon_sword_arming/steel/female/L3_slash.png"
+       }
+      },
+      "gold": {
+       "male": {
+        "slash": "weapon_sword_arming/gold/male/L3_slash.png"
+       },
+       "female": {
+        "slash": "weapon_sword_arming/gold/female/L3_slash.png"
+       }
+      }
+     }
+    },
+    {
+     "n": 4,
+     "z": 150,
+     "taille": 128,
+     "fichiers": {
+      "steel": {
+       "male": {
+        "slash": "weapon_sword_arming/steel/male/L4_slash.png"
+       },
+       "female": {
+        "slash": "weapon_sword_arming/steel/female/L4_slash.png"
+       }
+      },
+      "gold": {
+       "male": {
+        "slash": "weapon_sword_arming/gold/male/L4_slash.png"
+       },
+       "female": {
+        "slash": "weapon_sword_arming/gold/female/L4_slash.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "weapon/sword/arming",
+     "auteurs": [
+      "ElizaWy; walk and down by JaidynReiman"
+     ],
+     "licences": [
+      "OGA-BY 3.0"
+     ],
+     "liens": [
+      "https://github.com/ElizaWy/LPC/tree/main/Characters/Props/Sword%2001%20-%20Arming%20Sword",
+      "https://opengameart.org/content/lpc-expanded-sit-run-jump-more"
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "weapon_magic_simple": {
+   "nom": "Simple staff",
+   "recolors": null,
+   "couches": [
+    {
+     "n": 1,
+     "z": 140,
+     "taille": 64,
+     "fichiers": {
+      "simple": {
+       "male": {
+        "spellcast": "weapon_magic_simple/simple/male/L1_spellcast.png",
+        "hurt": "weapon_magic_simple/simple/male/L1_hurt.png",
+        "walk": "weapon_magic_simple/simple/male/L1_walk.png"
+       },
+       "female": {
+        "spellcast": "weapon_magic_simple/simple/female/L1_spellcast.png",
+        "hurt": "weapon_magic_simple/simple/female/L1_hurt.png",
+        "walk": "weapon_magic_simple/simple/female/L1_walk.png"
+       }
+      }
+     }
+    },
+    {
+     "n": 2,
+     "z": 9,
+     "taille": 64,
+     "fichiers": {
+      "simple": {
+       "male": {
+        "spellcast": "weapon_magic_simple/simple/male/L2_spellcast.png",
+        "hurt": "weapon_magic_simple/simple/male/L2_hurt.png",
+        "walk": "weapon_magic_simple/simple/male/L2_walk.png"
+       },
+       "female": {
+        "spellcast": "weapon_magic_simple/simple/female/L2_spellcast.png",
+        "hurt": "weapon_magic_simple/simple/female/L2_hurt.png",
+        "walk": "weapon_magic_simple/simple/female/L2_walk.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "weapon/magic/simple",
+     "auteurs": [
+      "bluecarrot16",
+      "Dr. Jamgo"
+     ],
+     "licences": [
+      "CC0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-simple-staff"
+     ],
+     "notes": "original by DrJamgo, hands switched and split into to layers by bluecarrot16"
+    }
+   ]
+  },
+  "facial_glasses_round": {
+   "nom": "Round Glasses",
+   "recolors": null,
+   "couches": [
+    {
+     "n": 1,
+     "z": 115,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "facial_glasses_round/base/male/L1_idle.png",
+        "slash": "facial_glasses_round/base/male/L1_slash.png",
+        "spellcast": "facial_glasses_round/base/male/L1_spellcast.png",
+        "hurt": "facial_glasses_round/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "facial_glasses_round/base/female/L1_idle.png",
+        "slash": "facial_glasses_round/base/female/L1_slash.png",
+        "spellcast": "facial_glasses_round/base/female/L1_spellcast.png",
+        "hurt": "facial_glasses_round/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "facial/glasses/round",
+     "auteurs": [
+      "bluecarrot16",
+      "Thane Brimhall (pennomi)",
+      "laetissima"
+     ],
+     "licences": [
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/clothing-facial-features-and-ui-elements",
+      "https://opengameart.org/content/lpc-gentleman"
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "facial_eyepatch_left": {
+   "nom": "Eyepatch Left",
+   "recolors": null,
+   "couches": [
+    {
+     "n": 1,
+     "z": 115,
+     "taille": 64,
+     "fichiers": {
+      "black": {
+       "male": {
+        "idle": "facial_eyepatch_left/black/male/L1_idle.png",
+        "slash": "facial_eyepatch_left/black/male/L1_slash.png",
+        "spellcast": "facial_eyepatch_left/black/male/L1_spellcast.png",
+        "hurt": "facial_eyepatch_left/black/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "facial_eyepatch_left/black/female/L1_idle.png",
+        "slash": "facial_eyepatch_left/black/female/L1_slash.png",
+        "spellcast": "facial_eyepatch_left/black/female/L1_spellcast.png",
+        "hurt": "facial_eyepatch_left/black/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "facial/patches/eyepatch",
+     "auteurs": [
+      "bluecarrot16"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-pirates",
+      "https://opengameart.org/content/lpc-expanded-hats-facial-helmets"
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "hat_headband_tied": {
+   "nom": "Tied Headband",
+   "recolors": {
+    "material": "cloth",
+    "palettes": [
+     "ulpc",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 125,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "hat_headband_tied/base/male/L1_idle.png",
+        "slash": "hat_headband_tied/base/male/L1_slash.png",
+        "spellcast": "hat_headband_tied/base/male/L1_spellcast.png",
+        "hurt": "hat_headband_tied/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "hat_headband_tied/base/female/L1_idle.png",
+        "slash": "hat_headband_tied/base/female/L1_slash.png",
+        "spellcast": "hat_headband_tied/base/female/L1_spellcast.png",
+        "hurt": "hat_headband_tied/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "hat/headband/tied",
+     "auteurs": [
+      "Nila122"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-lizard-headgear",
+      "https://opengameart.org/content/lpc-expanded-hats-facial-helmets"
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "hat_bandana": {
+   "nom": "Bandana",
+   "recolors": {
+    "material": "cloth",
+    "palettes": [
+     "ulpc",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 120,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "hat_bandana/base/male/L1_idle.png",
+        "slash": "hat_bandana/base/male/L1_slash.png",
+        "spellcast": "hat_bandana/base/male/L1_spellcast.png",
+        "hurt": "hat_bandana/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "hat_bandana/base/female/L1_idle.png",
+        "slash": "hat_bandana/base/female/L1_slash.png",
+        "spellcast": "hat_bandana/base/female/L1_spellcast.png",
+        "hurt": "hat_bandana/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "hat/cloth/bandana",
+     "auteurs": [
+      "Matthew Krohn (makrohn)",
+      "JaidynReiman",
+      "Marcel van de Steeg (MadMarcel)",
+      "JaidynReiman"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-female-orcogregoblintroll-base-walkcycle",
+      "https://github.com/makrohn/Universal-LPC-spritesheet/commit/f50007cb47c235d8896cafae7a613f0b6a9a09a8?short_path=02b86d4#diff-02b86d45789a3e3e8e79519c7d17d15c9e6ecc9b4ddecb1bcd8dfbbaef430b75",
+      "https://opengameart.org/content/lpc-expanded-hats-facial-helmets"
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "hat_hood_cloth": {
+   "nom": "Hood",
+   "recolors": {
+    "material": "cloth",
+    "palettes": [
+     "ulpc",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 130,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "hat_hood_cloth/base/male/L1_idle.png",
+        "slash": "hat_hood_cloth/base/male/L1_slash.png",
+        "spellcast": "hat_hood_cloth/base/male/L1_spellcast.png",
+        "hurt": "hat_hood_cloth/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "hat_hood_cloth/base/female/L1_idle.png",
+        "slash": "hat_hood_cloth/base/female/L1_slash.png",
+        "spellcast": "hat_hood_cloth/base/female/L1_spellcast.png",
+        "hurt": "hat_hood_cloth/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "hat/cloth/hood",
+     "auteurs": [
+      "Johannes Sjölund (wulax)",
+      "JaidynReiman"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+      "https://opengameart.org/content/lpc-expanded-hats-facial-helmets"
+     ],
+     "notes": "Brown hood by Wulax, original black/white recolors by ??, mapped to idle/run/jump/revised combat by JaidynReiman, along with additional recolors."
+    }
+   ]
+  },
+  "hat_helmet_nasal": {
+   "nom": "Nasal helm",
+   "recolors": {
+    "material": "metal",
+    "palettes": [
+     "ulpc",
+     "lpcr",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 130,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "hat_helmet_nasal/base/male/L1_idle.png",
+        "slash": "hat_helmet_nasal/base/male/L1_slash.png",
+        "spellcast": "hat_helmet_nasal/base/male/L1_spellcast.png",
+        "hurt": "hat_helmet_nasal/base/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "hat_helmet_nasal/base/female/L1_idle.png",
+        "slash": "hat_helmet_nasal/base/female/L1_slash.png",
+        "spellcast": "hat_helmet_nasal/base/female/L1_spellcast.png",
+        "hurt": "hat_helmet_nasal/base/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "hat/helmet/nasal",
+     "auteurs": [
+      "bluecarrot16"
+     ],
+     "licences": [
+      "CC-BY 3.0",
+      "CC-BY 4.0",
+      "OGA-BY 3.0",
+      "GPL 2.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-helmets",
+      "https://opengameart.org/content/lpc-expanded-hats-facial-helmets"
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "hat_formal_crown": {
+   "nom": "Crown",
+   "recolors": null,
+   "couches": [
+    {
+     "n": 1,
+     "z": 130,
+     "taille": 64,
+     "fichiers": {
+      "crown_gold": {
+       "male": {
+        "idle": "hat_formal_crown/crown_gold/male/L1_idle.png",
+        "slash": "hat_formal_crown/crown_gold/male/L1_slash.png",
+        "spellcast": "hat_formal_crown/crown_gold/male/L1_spellcast.png",
+        "hurt": "hat_formal_crown/crown_gold/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "hat_formal_crown/crown_gold/female/L1_idle.png",
+        "slash": "hat_formal_crown/crown_gold/female/L1_slash.png",
+        "spellcast": "hat_formal_crown/crown_gold/female/L1_spellcast.png",
+        "hurt": "hat_formal_crown/crown_gold/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "hat/formal/crown",
+     "auteurs": [
+      "DarkwallLKE",
+      "Charles Sanchez (CharlesGabriel)"
+     ],
+     "licences": [
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
+      "https://opengameart.org/content/lpc-crown",
+      "https://opengameart.org/content/lpc-expanded-hats-facial-helmets"
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "hat_formal_tiara": {
+   "nom": "Tiara",
+   "recolors": null,
+   "couches": [
+    {
+     "n": 1,
+     "z": 130,
+     "taille": 64,
+     "fichiers": {
+      "tiara_gold": {
+       "male": {
+        "idle": "hat_formal_tiara/tiara_gold/male/L1_idle.png",
+        "slash": "hat_formal_tiara/tiara_gold/male/L1_slash.png",
+        "spellcast": "hat_formal_tiara/tiara_gold/male/L1_spellcast.png",
+        "hurt": "hat_formal_tiara/tiara_gold/male/L1_hurt.png"
+       },
+       "female": {
+        "idle": "hat_formal_tiara/tiara_gold/female/L1_idle.png",
+        "slash": "hat_formal_tiara/tiara_gold/female/L1_slash.png",
+        "spellcast": "hat_formal_tiara/tiara_gold/female/L1_spellcast.png",
+        "hurt": "hat_formal_tiara/tiara_gold/female/L1_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "hat/formal/tiara",
+     "auteurs": [
+      "Luke Mehl"
+     ],
+     "licences": [
+      "CC-BY-SA 3.0",
+      "GPL 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/female-mage-clothing-set",
+      "https://opengameart.org/content/lpc-expanded-hats-facial-helmets"
+     ],
+     "notes": ""
+    }
+   ]
+  }
+ }
+}

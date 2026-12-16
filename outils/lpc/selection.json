@@ -1,0 +1,153 @@
+{
+ "_lisezmoi": "Éléments LPC utilisés par l'avatar d'Orion. id = nom de la définition dans sheet_definitions du générateur LPC. variant = variante d'image pour les éléments sans palette. Lancer telecharger.js puis assembler.js (voir LISEZMOI.txt).",
+ "depot": "https://raw.githubusercontent.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/master/",
+ "animations": [
+  "idle",
+  "slash",
+  "spellcast",
+  "hurt"
+ ],
+ "corps": [
+  "male",
+  "female"
+ ],
+ "elements": [
+  {
+   "id": "body"
+  },
+  {
+   "id": "heads_human_male",
+   "corps": [
+    "male"
+   ]
+  },
+  {
+   "id": "heads_human_female",
+   "corps": [
+    "female"
+   ]
+  },
+  {
+   "id": "hair_plain"
+  },
+  {
+   "id": "hair_bob"
+  },
+  {
+   "id": "hair_long"
+  },
+  {
+   "id": "hair_buzzcut"
+  },
+  {
+   "id": "hair_spiked"
+  },
+  {
+   "id": "hair_high_ponytail"
+  },
+  {
+   "id": "hair_shorthawk"
+  },
+  {
+   "id": "hair_natural"
+  },
+  {
+   "id": "hair_curly_short"
+  },
+  {
+   "id": "hair_braid"
+  },
+  {
+   "id": "torso_clothes_tshirt"
+  },
+  {
+   "id": "torso_clothes_longsleeve2"
+  },
+  {
+   "id": "torso_armour_plate"
+  },
+  {
+   "id": "torso_armour_leather"
+  },
+  {
+   "id": "torso_armour_legion"
+  },
+  {
+   "id": "torso_chainmail"
+  },
+  {
+   "id": "cape_solid"
+  },
+  {
+   "id": "cape_tattered"
+  },
+  {
+   "id": "legs_pants"
+  },
+  {
+   "id": "legs_armour"
+  },
+  {
+   "id": "feet_shoes_basic"
+  },
+  {
+   "id": "feet_boots_basic"
+  },
+  {
+   "id": "feet_armour"
+  },
+  {
+   "id": "weapon_sword_arming",
+   "variant": [
+    "steel",
+    "gold"
+   ]
+  },
+  {
+   "id": "weapon_magic_simple",
+   "variant": [
+    "simple"
+   ],
+   "plus": [
+    "walk"
+   ]
+  },
+  {
+   "id": "facial_glasses_round",
+   "variant": [
+    "base"
+   ]
+  },
+  {
+   "id": "facial_eyepatch_left",
+   "variant": [
+    "black"
+   ]
+  },
+  {
+   "id": "hat_headband_tied"
+  },
+  {
+   "id": "hat_bandana"
+  },
+  {
+   "id": "hat_hood_cloth"
+  },
+  {
+   "id": "hat_helmet_nasal"
+  },
+  {
+   "id": "hat_formal_crown",
+   "variant": [
+    "crown_gold"
+   ]
+  },
+  {
+   "id": "hat_formal_tiara",
+   "variant": [
+    "tiara_gold"
+   ]
+  }
+ ],
+ "_plus": "plus = animations en plus (walk : sert de pose de repos quand l'élément n'a pas d'animation idle)"
+}

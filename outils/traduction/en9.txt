@@ -72,3 +72,70 @@ Pendant les combats : pas de tremblement d'écran ni d'éclair blanc quand un co
 Effets réduits activés.	Reduced effects on.
 Effets normaux rétablis.	Normal effects restored.
 Vitesse des combats	Combat speed
+Silhouette	Build
+Masculine	Masculine
+Féminine	Feminine
+Teinte 6	Tone 6
+Teinte 7	Tone 7
+Carré	Bob
+Afro	Afro
+Bouclée	Curly
+Tresse	Braid
+Châtain	Chestnut
+Rose	Pink
+Gris	Gray
+Manches longues	Long sleeves
+Chemise et pantalon	Shirt and trousers
+Armure de plates	Plate armor
+Armure de cuir	Leather armor
+Cotte de mailles	Chainmail
+Armure du Monarque	Monarch's armor
+Tenue du Conquérant	Conqueror's outfit
+Robe de l'Érudit	Scholar's robe
+Arme	Weapon
+Épée	Sword
+Mains nues	Bare hands
+Épée dorée	Golden sword
+Bâton de mage	Mage staff
+Bandana	Bandana
+Casque	Helmet
+Capuche	Hood
+Cache-œil	Eyepatch
+Diadème	Tiara
+Objets à gagner	Items to earn
+Quête : {0}	Quest: {0}
+Exclusif : {0}	Exclusive: {0}
+Arène : {0}	Arena: {0}
+obtenu	earned
+à gagner	to earn
+7 journées parfaites	7 perfect days
+10 exercices notés	10 workouts logged
+atteindre le rang D	reach rank D
+accomplir 5 quêtes surprises	complete 5 surprise quests
+rattraper 3 pénalités	make up 3 penalties
+terminer 1 livre	finish 1 book
+réussir une quête spéciale de la semaine (Défi ×2)	complete a weekly special quest (Challenge ×2)
+fermer un portail de rang S dans l'Arène	close a rank S portal in the Arena
+8 bonnes réponses sur 10 au quiz de l'Arène	8 correct answers out of 10 in the Arena quiz
+Récompense de quête : {0}.	Quest reward: {0}.
+Tenue exclusive : {0}.	Exclusive outfit: {0}.
+Crée ton personnage	Create your character
+Mon personnage	My character
+Choisis ton apparence. Tu pourras la changer à tout moment depuis le Statut.	Choose your look. You can change it at any time from Status.
+Ton apparence change partout, en combat aussi.	Your look changes everywhere, in battle too.
+de dos · touche pour attaquer	from behind · tap to attack
+Voir l'attaque	See the attack
+D'autres coiffures, tenues, armes et accessoires s'achètent dans la Boutique avec l'or, ou se gagnent avec les quêtes et l'Arène.	More hairstyles, outfits, weapons and accessories can be bought in the Shop with gold, or earned through quests and the Arena.
+C'est moi !	That's me!
+Voir la Boutique	See the Shop
+Personnage créé. Il t'accompagne en combat dans l'Arène.	Character created. It fights by your side in the Arena.
+Apparence enregistrée.	Look saved.
+Crédits	Credits
+Personnage	Character
+Sons	Sounds
+Polices	Fonts
+Monstres, décors, salles et insignes de rang	Monsters, backgrounds, rooms and rank badges
+Images créées pour Orion avec DALL·E 3 (OpenAI).	Images created for Orion with DALL·E 3 (OpenAI).
+Créés directement dans le code de l'appli (Web Audio), originaux.	Created directly in the app's code (Web Audio), original.
+Chakra Petch, IBM Plex Sans et Share Tech Mono, sous licence SIL Open Font License 1.1.	Chakra Petch, IBM Plex Sans and Share Tech Mono, under the SIL Open Font License 1.1.
+Dessins du projet libre Liberated Pixel Cup (LPC), réunis par le Universal LPC Spritesheet Character Generator (github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator). Licences : {0}. Les couleurs ont été adaptées et les images découpées pour Orion ; le détail fichier par fichier (auteurs, licences, liens) est dans CREDITS.md.	Art from the free Liberated Pixel Cup (LPC) project, gathered by the Universal LPC Spritesheet Character Generator (github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator). Licenses: {0}. Colors were adapted and images cropped for Orion; file-by-file details (authors, licenses, links) are in CREDITS.md.
