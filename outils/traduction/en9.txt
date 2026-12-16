@@ -43,3 +43,32 @@ T-shirt	T-shirt
 Michel-Ange	Michelangelo
 Saint-Marin	San Marino
 Fine-tuning	Fine-tuning
+À toi ! Choisis une action.	Your turn! Choose an action.
+Lame de mana	Mana blade
+Coup étourdissant	Stunning blow
+Bouclier	Shield
+Potion	Potion
+coup de base	basic strike
+{0} mana	{0} mana
+dégâts réduits, +4 mana	less damage, +4 mana
+mana insuffisant	not enough mana
+déjà actif	already active
+plus de potion	no potions left
+PV au max	HP already full
+reste {0}	{0} left
+Ton action…	Your move…
+touche pour passer	tap to skip
+Tour de {0}…	{0}'s turn…
+CRITIQUE !	CRITICAL!
+Tu es à terre…	You're down…
+bouclier −{0}	shield −{0}
+poison −{0}	poison −{0}
+{0} s'effondre…	{0} collapses…
+Effets de combat : normaux	Combat effects: normal
+Effets de combat : réduits	Combat effects: reduced
+Affichage	Display
+Réduire les tremblements et les clignotements	Reduce screen shake and flashes
+Pendant les combats : pas de tremblement d'écran ni d'éclair blanc quand un coup touche.	During fights: no screen shake and no white flash when a hit lands.
+Effets réduits activés.	Reduced effects on.
+Effets normaux rétablis.	Normal effects restored.
+Vitesse des combats	Combat speed
