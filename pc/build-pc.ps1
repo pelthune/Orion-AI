@@ -52,6 +52,12 @@ $head = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-e
 $web = Join-Path $proj "graphismes\web\img"
 python -I -c "import shutil, sys; shutil.copytree(sys.argv[1], sys.argv[2])" $web (Join-Path $appDir "img")
 if (-not (Test-Path (Join-Path $appDir "img\art.js"))) { throw "Images introuvables : lance d'abord graphismes\preparer-images.ps1" }
+# Version publique : sans le portrait avatar-01, trop proche d'un personnage existant (droits).
+if ($public) {
+  Get-ChildItem (Join-Path $appDir "img") -File | Where-Object { $_.Name -match '^avatar-01[.-]' } | Remove-Item -Force
+  $artPath = Join-Path $appDir "img\art.js"
+  [IO.File]::WriteAllText($artPath, ([IO.File]::ReadAllText($artPath, $utf8) -replace '"avatar-01(-dos)?":"[^"]*",?', ''), $utf8)
+}
 
 "3/5 Icône"
 Add-Type -AssemblyName System.Drawing

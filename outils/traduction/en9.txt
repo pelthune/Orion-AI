@@ -139,3 +139,7 @@ Images créées pour Orion avec DALL·E 3 (OpenAI).	Images created for Orion wit
 Créés directement dans le code de l'appli (Web Audio), originaux.	Created directly in the app's code (Web Audio), original.
 Chakra Petch, IBM Plex Sans et Share Tech Mono, sous licence SIL Open Font License 1.1.	Chakra Petch, IBM Plex Sans and Share Tech Mono, under the SIL Open Font License 1.1.
 Dessins du projet libre Liberated Pixel Cup (LPC), réunis par le Universal LPC Spritesheet Character Generator (github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator). Licences : {0}. Les couleurs ont été adaptées et les images découpées pour Orion ; le détail fichier par fichier (auteurs, licences, liens) est dans CREDITS.md.	Art from the free Liberated Pixel Cup (LPC) project, gathered by the Universal LPC Spritesheet Character Generator (github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator). Licenses: {0}. Colors were adapted and images cropped for Orion; file-by-file details (authors, licenses, links) are in CREDITS.md.
+Avatar pixel, comme en combat	Pixel avatar, as in combat
+Le portrait s'affiche dans ton profil, avec ton aura. En combat, c'est ton avatar pixel qui se bat : coiffure, tenue, arme et accessoire se choisissent ci-dessous.	The portrait shows in your profile, with your aura. In combat, your pixel avatar does the fighting: choose its hair, outfit, weapon and accessory below.
+En combat	In combat
+Portraits, monstres, décors, salles et insignes de rang	Portraits, monsters, backgrounds, rooms and rank badges

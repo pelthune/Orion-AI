@@ -6,7 +6,7 @@ Ce fichier liste l'origine de chaque dessin et de chaque son d'Orion AI. À teni
 
 | Fichiers | Origine | Licence / droits |
 |---|---|---|
-| (retirés de l'appli à l'étape 3, gardés dans `graphismes/anciens-portraits/`) `avatar-01` à `avatar-12` (de face `.jpg`, de dos `-dos.png`), `avatar-monarque`, `avatar-conquerant`, `avatar-erudit` | Générés avec DALL·E 3 dans ChatGPT par l'auteur du projet, à partir des prompts de `graphismes/PROMPTS-DALLE3.md` | Conditions d'utilisation d'OpenAI : les images générées appartiennent à l'utilisateur, usage commercial autorisé, pas de crédit obligatoire. |
+| `graphismes/web/img/avatar-*.jpg` : portraits de face du profil, `avatar-02` à `avatar-12`, `avatar-monarque`, `avatar-conquerant`, `avatar-erudit` (`avatar-01` seulement dans la version perso, retiré des versions publiques). Les vues de dos `-dos.png` (plus utilisées : en combat, c'est l'avatar LPC) restent dans `graphismes/anciens-portraits/` | Générés avec DALL·E 3 dans ChatGPT par l'auteur du projet, à partir des prompts de `graphismes/PROMPTS-DALLE3.md` | Conditions d'utilisation d'OpenAI : les images générées appartiennent à l'utilisateur, usage commercial autorisé, pas de crédit obligatoire. |
 | `graphismes/web/img/monstre-*` (17 monstres) | Idem (DALL·E 3 via ChatGPT) | Idem |
 | `graphismes/web/img/decor-*` (6 décors de portail) | Idem | Idem |
 | `graphismes/web/img/salle-*` (4 salles) | Idem | Idem |
@@ -18,8 +18,8 @@ Ce fichier liste l'origine de chaque dessin et de chaque son d'Orion AI. À teni
 
 À noter : les images générées par IA ne sont en général pas protégées par le droit d'auteur, ce qui veut dire
 que d'autres pourraient aussi les réutiliser. Les personnages ne doivent pas imiter de personnage connu
-(étape 3 de la refonte : les portraits DALL·E, dont `avatar-01` trop proche d'un personnage existant,
-sont remplacés par l'avatar LPC ci-dessous).
+(`avatar-01`, trop proche d'un personnage existant, est retiré des versions publiques à la construction ;
+les autres portraits DALL·E servent de photo de profil, et l'avatar LPC ci-dessous sert en combat).
 
 <!-- LPC:DEBUT (section écrite par outils/lpc/credits.js, ne pas modifier à la main) -->
 ## Dessins du personnage : Liberated Pixel Cup (LPC)

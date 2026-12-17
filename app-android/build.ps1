@@ -69,6 +69,17 @@ if ($diag) { $cfgJs += " window.ORION_DIAG = true;" }
 $web = Join-Path (Split-Path $root) "graphismes\web"
 if (-not (Test-Path (Join-Path $web "img\art.js"))) { throw "Images introuvables : lance d'abord graphismes\preparer-images.ps1" }
 $artJs = [IO.File]::ReadAllText((Join-Path $web "img\art.js"), $utf8)
+# Versions publiques (APK, Google Play) : sans le portrait avatar-01, trop proche d'un personnage existant (droits).
+if ($public) {
+  $pubWeb = Join-Path $out "web-public"
+  if (Test-Path $pubWeb) { Remove-Item -Recurse -Force $pubWeb }
+  New-Item -ItemType Directory -Force (Join-Path $pubWeb "img") | Out-Null
+  Get-ChildItem (Join-Path $web "img") -File | Where-Object { $_.Name -notmatch '^avatar-01[.-]' } | Copy-Item -Destination (Join-Path $pubWeb "img")
+  $artJs = $artJs -replace '"avatar-01(-dos)?":"[^"]*",?', ''
+  [IO.File]::WriteAllText((Join-Path $pubWeb "img\art.js"), $artJs, $utf8)
+  $web = $pubWeb
+  "   images : avatar-01 retiré (version publique)"
+}
 Copy-Item (Join-Path $root "web\native.js") "$out\assets\native.js"
 # Politique de sécurité (CSP) : la page ne peut charger que ses propres scripts et les polices Google,
 # et ne peut contacter aucun serveur elle-même (tout passe par le pont natif, qui filtre les serveurs).

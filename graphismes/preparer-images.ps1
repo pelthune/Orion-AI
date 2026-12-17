@@ -95,8 +95,9 @@ $liste = [ordered]@{}
 foreach ($f in Get-ChildItem $entree -File | Where-Object { $_.Extension -match '^\.(png|jpe?g|webp)$' } | Sort-Object Name) {
     $nom = [IO.Path]::GetFileNameWithoutExtension($f.Name).ToLower()
     if ($nom -notmatch '^(avatar|monstre|decor|salle|rang)-[a-z0-9-]+$') { "ignoré (nom inattendu) : $($f.Name)"; continue }
-    # Refonte 2D (étape 3) : les portraits DALL·E sont remplacés par l'avatar LPC en couches (dessiné dans l'appli).
-    if ($nom -match '^avatar-') { "ignoré (remplacé par l'avatar LPC) : $($f.Name)"; continue }
+    # Les portraits DALL·E de face servent au profil ; en combat, c'est l'avatar LPC (dessiné dans l'appli) : les vues de dos ne servent plus.
+    # avatar-01 reste ici pour la version perso ; les versions publiques le retirent à la construction (droits).
+    if ($nom -match '^avatar-.*-dos$') { "ignoré (combat en avatar LPC) : $($f.Name)"; continue }
     $img = Lire $f.FullName
     $plein = $nom -match '^decor-' -or ($nom -match '^avatar-' -and $nom -notmatch '-dos$')
     if ($plein) {
