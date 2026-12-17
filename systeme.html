@@ -301,6 +301,8 @@ svg text{fill:var(--mute);font-family:var(--f-mono);font-size:10px}
 .lvlup .box.aved{padding:18px 14px}
 @media (min-width:480px){.lvlup .box.aved{padding:24px 28px}}
 .avprevs .avbox{margin:0}
+.avduo{margin-top:8px}
+.aved>.portrait{flex:none}
 .avx{position:sticky;top:0;align-self:flex-end;z-index:2;flex:none;width:48px;height:48px;margin:-8px -4px -60px 0;display:grid;place-items:center;border:1px solid var(--glow);border-radius:50%;background:var(--panel-solid);color:var(--text,#fff);font-size:24px;line-height:1;cursor:pointer;box-shadow:0 0 12px rgba(88,184,255,.45)}
 button.avprev{padding:0;cursor:pointer;color:inherit;font:inherit;display:block}
 .avprev small{position:absolute;left:0;right:0;bottom:3px;font-size:10px;color:var(--mute);text-align:center;line-height:1.1}
@@ -1338,7 +1340,13 @@ const AURA_GLOW = {azur:"#58b8ff", violette:"#a56bff", doree:"#ffc861", flammes:
 // Portrait choisi (illustration) pour le profil, ou "" pour l'avatar pixel (LPC).
 // Par défaut (joueur qui n'a rien choisi) : avatar-09 (masculin) ou avatar-02 (féminin), sinon le premier portrait du genre, hors avatar-01.
 function portraitDef(g){ const want = g === "f" ? "avatar-02" : "avatar-09"; return ART[want] ? want : PORTRAITS.find(k=>k !== "avatar-01" && portraitGender(k) === g) || PORTRAITS.find(k=>k !== "avatar-01") || ""; }
-function portraitOf(){ const a = S.avatar || {}, p = a.portrait; if(p === "dessin") return ""; return p && ART[p] && portraitOk(p) ? p : portraitDef(bodyG(avatarLook())); }
+// look (facultatif) : apparence à montrer (essayage, éditeur), pour que le portrait suive la silhouette tout de suite.
+function portraitOf(look){
+  const p = (S.avatar || {}).portrait; if(p === "dessin") return "";
+  const g = bodyG(look || avatarLook());
+  if(p && ART[p] && portraitOk(p)){ const ex = exclOf(p); if(ex) return exclKey(ex, g); const pg = portraitGender(p); if(!pg || pg === g) return p; }
+  return portraitDef(g);
+}
 // Après un changement de silhouette : un portrait de l'autre genre laisse la place au portrait par défaut du nouveau genre ;
 // un portrait exclusif passe à sa version masculine ou féminine si elle existe.
 function portraitSync(){
@@ -1440,7 +1448,7 @@ function accOverlay(p, acc, dos){
   return `<div class="acc" aria-hidden="true" style="position:absolute;pointer-events:none;z-index:1;left:${pos.x}%;top:${pos.y}%;width:${g.w * unit / 100}%;transform:translate(-50%,-50%) rotate(${pos.a || 0}deg)"><svg viewBox="${-g.w / 2} ${-g.h / 2} ${g.w} ${g.h}" width="100%" style="display:block;overflow:visible">${(ACC_DEFS + g.svg).replace(/\b(ac[MSGLFB])\b/g, "$1" + n)}</svg></div>`;
 }
 function avatarBox(look, width, pixel){
-  const c = myClass(), p = pixel ? "" : portraitOf();
+  const c = myClass(), p = pixel ? "" : portraitOf(look);
   if(LPC && !p){ const glow = AURA_GLOW[look.aura];
     return `<div class="avbox${c ? " awake" : ""}" role="img" aria-label="Avatar de ${esc(pn())}" style="width:${width}px;max-width:70%;${glow ? `--ag:${glow}99;box-shadow:0 0 30px ${glow},0 0 8px ${glow}` : ""}">${lpcHTML(look, {front:true, zoom:true})}</div>`; }
   if(p){
@@ -3042,7 +3050,7 @@ function vStatut(){
   const doneN = DAILY.filter(q=>S.daily.done[q.k]).length;
   const rp = rankProgress();
   return `<div class="grid">
-    ${win("Statut du joueur", `rang ${rp.r} · ${shop().gold} or`, `${avatarBox(avatarLook(), 160)}<div class="btns" style="justify-content:center;margin:6px 0 12px"><button class="btn ghost" type="button" data-act="${LPC ? "aved" : "tab"}" data-k="boutique">Personnaliser mon avatar</button></div><div class="stats">${stats}</div><div style="margin-top:12px"><div class="xpbar"><i style="width:${rp.pct.toFixed(1)}%"></i></div><div class="xptxt">${rp.text}</div></div>`, "", "c7")}
+    ${win("Statut du joueur", `rang ${rp.r} · ${shop().gold} or`, `${avatarBox(avatarLook(), 160)}${LPC && portraitOf() ? `<div class="avduo">${avatarBox(avatarLook(), 110, true)}</div>` : ""}<div class="btns" style="justify-content:center;margin:6px 0 12px"><button class="btn ghost" type="button" data-act="${LPC ? "aved" : "tab"}" data-k="boutique">Personnaliser mon avatar</button></div><div class="stats">${stats}</div><div style="margin-top:12px"><div class="xpbar"><i style="width:${rp.pct.toFixed(1)}%"></i></div><div class="xptxt">${rp.text}</div></div>`, "", "c7")}
     ${surpriseWin()}
     ${adviceWin()}
     ${classWin()}
@@ -3748,6 +3756,7 @@ function renderAvatarEd(){
     <div class="label" style="color:var(--glow)">[ Orion AI ]</div>
     <h2 id="avedT">${avEdFirst ? "Crée ton personnage" : "Mon personnage"}</h2>
     <p>${avEdFirst ? "Choisis ton apparence. Tu pourras la changer à tout moment depuis le Statut." : "Ton apparence change partout, en combat aussi."}</p>
+    ${portraitOf(L) ? avatarBox(L, 130) : ""}
     <div class="avprevs"><div class="avbox" style="width:148px;${gs}">${lpcHTML(L, {front:true, zoom:true})}</div>
       <button class="avbox avprev" type="button" id="avedBack" data-act="aved-try" style="width:128px;${gs}" aria-label="Voir l'attaque">${lpcHTML(L, {zoom:true, cls:"z2"})}<small>de dos · touche pour attaquer</small></button></div>
     ${cats}
