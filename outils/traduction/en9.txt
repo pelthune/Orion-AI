@@ -143,3 +143,4 @@ Avatar pixel, comme en combat	Pixel avatar, as in combat
 Le portrait s'affiche dans ton profil, avec ton aura. En combat, c'est ton avatar pixel qui se bat : coiffure, tenue, arme et accessoire se choisissent ci-dessous.	The portrait shows in your profile, with your aura. In combat, your pixel avatar does the fighting: choose its hair, outfit, weapon and accessory below.
 En combat	In combat
 Portraits, monstres, décors, salles et insignes de rang	Portraits, monsters, backgrounds, rooms and rank badges
+Fermer (tes choix sont gardés)	Close (your choices are kept)

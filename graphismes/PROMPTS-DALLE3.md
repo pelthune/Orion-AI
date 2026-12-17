@@ -83,6 +83,22 @@ Cadrage identique pour tous : buste, de face légèrement de trois quarts, regar
 **avatar-erudit.png** · Érudit de l'Arène (quiz parfait)
 > Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, glowing cyan magical rim light, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, wise calm expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. A young scholar with round glasses and neat dark hair, wearing a dark academic coat with glowing cyan runes, an open floating book of light beside the shoulder.
 
+### Portraits exclusifs, versions féminines (faites et intégrées le 2026-12-17)
+
+Les joueuses avec la silhouette « Féminine » verront ces versions à la place des portraits exclusifs masculins.
+Même style que les autres portraits. Enregistre chaque image sous le nom indiqué, dans `graphismes/a-integrer/`,
+puis préviens-moi : je lance `preparer-images.ps1` et l'appli les prend toute seule (rien d'autre à coder).
+Pas de vue de dos à faire : en combat, c'est l'avatar pixel.
+
+**avatar-monarque-f.png** · Monarque, version féminine
+> Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, intense violet and black magical aura, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, cold confident expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. A mysterious young woman ruler with glowing violet eyes and long dark hair, wearing a slim ornate black tiara with a violet gem, an ornate black armored coat with a dark violet cape, violet shadow flames rising behind the shoulders.
+
+**avatar-conquerant-f.png** · Conquérante des abysses, version féminine
+> Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, glowing golden magical rim light, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, determined expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. A battle-worn young woman hunter with shoulder-length dark brown hair and a small scar across the cheek, wearing black and gold armor with a torn dark cape, faint golden cracks of light in the armor.
+
+**avatar-erudit-f.png** · Érudite de l'Arène, version féminine
+> Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, glowing cyan magical rim light, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, wise calm expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. A young woman scholar with round glasses and dark hair tied in a neat low bun, wearing a dark academic coat with glowing cyan runes, an open floating book of light beside the shoulder.
+
 ### Avatars vus de dos (pour les combats, comme dans Pokémon)
 
 Pendant un combat, ton avatar apparaîtra **de dos, en bas à gauche**, face au monstre.

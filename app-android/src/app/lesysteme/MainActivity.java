@@ -260,8 +260,13 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        if (web == null) { super.onBackPressed(); return; }
+        // D'abord la page : une fenêtre ouverte (ex. « Mon personnage ») se ferme au lieu de quitter l'appli.
+        web.evaluateJavascript("(function(){try{return !!(window.orionBack && window.orionBack());}catch(e){return false;}})()", r -> {
+            if ("true".equals(r)) return;
+            if (web != null && web.canGoBack()) web.goBack();
+            else super.onBackPressed();
+        });
     }
 
     static int couleurFond() { return Color.rgb(4, 6, 12); }
