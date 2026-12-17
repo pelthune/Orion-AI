@@ -131,6 +131,29 @@ Pas de vue de dos à faire : en combat, c'est l'avatar pixel.
 **avatar-erudit-f.png** · Érudite de l'Arène, version féminine
 > Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, glowing cyan magical rim light, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, wise calm expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. A young woman scholar with round glasses and dark hair tied in a neat low bun, wearing a dark academic coat with glowing cyan runes, an open floating book of light beside the shoulder.
 
+### Portraits exclusifs, versions peau mate (faits et intégrés le 2026-12-17, version 3.13)
+
+Pour les Teintes 4 à 6 de l'avatar pixel (comme avatar-15, 16 et 17). Mêmes tenues et mêmes auras que les autres versions.
+Enregistre chaque image dans `graphismes/a-integrer/3.13/` (n'importe quel nom : je les renomme). Pas de vue de dos à faire.
+
+**avatar-monarque-mate.png** · Monarque, homme, peau mate
+> Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, intense violet and black magical aura, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, cold confident expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. A mysterious young man ruler with warm olive-tan skin, glowing violet eyes and wavy dark brown hair, wearing an ornate black armored coat with a dark violet cape, violet shadow flames rising behind the shoulders.
+
+**avatar-monarque-f-mate.png** · Monarque, femme, peau mate
+> Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, intense violet and black magical aura, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, cold confident expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. A mysterious young woman ruler with warm olive-tan skin, glowing violet eyes and long wavy dark brown hair, wearing a slim ornate black tiara with a violet gem, an ornate black armored coat with a dark violet cape, violet shadow flames rising behind the shoulders.
+
+**avatar-conquerant-mate.png** · Conquérant des abysses, homme, peau mate
+> Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, glowing golden magical rim light, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, determined expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. A battle-worn young man hunter with warm olive-tan skin, short wavy dark brown hair, light stubble and a small scar across the cheek, wearing black and gold armor with a torn dark cape, faint golden cracks of light in the armor.
+
+**avatar-conquerant-f-mate.png** · Conquérante des abysses, femme, peau mate
+> Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, glowing golden magical rim light, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, determined expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. A battle-worn young woman hunter with warm olive-tan skin, long dark brown hair in a thick side braid and a small scar across the cheek, wearing black and gold armor with a torn dark cape, faint golden cracks of light in the armor.
+
+**avatar-erudit-mate.png** · Érudit de l'Arène, homme, peau mate
+> Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, glowing cyan magical rim light, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, wise calm expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. A young man scholar with warm olive-tan skin, round glasses and short wavy dark brown hair, wearing a dark academic coat with glowing cyan runes, an open floating book of light beside the shoulder.
+
+**avatar-erudit-f-mate.png** · Érudite de l'Arène, femme, peau mate
+> Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, glowing cyan magical rim light, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, wise calm expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. A young woman scholar with warm olive-tan skin, round glasses and long dark brown hair tied in a neat low bun, wearing a dark academic coat with glowing cyan runes, an open floating book of light beside the shoulder.
+
 ### Portraits exclusifs, versions peau noire (faits et intégrés le 2026-12-17, version 3.10)
 
 Mêmes tenues, mêmes couleurs que les exclusifs existants : on reconnaît la récompense au premier coup d'œil.

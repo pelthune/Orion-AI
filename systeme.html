@@ -1334,16 +1334,17 @@ const PORTRAIT_EXCL = [
   {k:"avatar-conquerant", n:"Conquérant des abysses", how:"Fermer un portail de rang S dans l'Arène", ok:()=>typeof arcCleared === "function" && arcCleared("S")},
   {k:"avatar-erudit", n:"Érudit", how:"8 bonnes réponses sur 10 au quiz de l'Arène", ok:()=>typeof arcBest === "function" && arcBest("quiz") >= 8}
 ].filter(x=>ART[x.k]);
-// Variantes d'un portrait exclusif : « -f » pour la version féminine, « -fonce » pour la peau foncée (Teinte 7),
-// « -f-fonce » pour les deux. Une variante absente laisse la place à la suivante, jusqu'au portrait de base.
-const EXCL_VAR = ["", "-f", "-fonce", "-f-fonce"];
+// Variantes d'un portrait exclusif : « -f » pour la version féminine, « -mate » pour la peau mate (Teintes 4 à 6),
+// « -fonce » pour la peau foncée (Teinte 7), « -f-mate » et « -f-fonce » pour les deux.
+// Une variante absente laisse la place à la suivante, jusqu'au portrait de base (peau claire).
+const EXCL_VAR = ["", "-f", "-mate", "-f-mate", "-fonce", "-f-fonce"];
 const exclOf = k => PORTRAIT_EXCL.find(x=>EXCL_VAR.some(v=>x.k + v === k));
-const exclKey = (x, g, look) => { const dark = !!look && skinGroup(look.skin) === "f";
-  return (g === "f" ? (dark ? ["-f-fonce", "-f"] : ["-f"]) : (dark ? ["-fonce"] : [])).map(v=>x.k + v).find(k=>ART[k]) || x.k; };
+const exclKey = (x, g, look) => { const sk = look ? skinGroup(look.skin) : "c", t = sk === "f" ? "-fonce" : sk === "m" ? "-mate" : "";
+  return (g === "f" ? (t ? ["-f" + t, "-f"] : ["-f"]) : (t ? [t] : [])).map(v=>x.k + v).find(k=>ART[k]) || x.k; };
 const portraitOk = k => PORTRAITS.includes(k) || (!!ART[k] && PORTRAIT_EXCL.some(x=>EXCL_VAR.some(v=>x.k + v === k) && x.ok()));
 // Genre des portraits (prompts de PROMPTS-DALLE3.md) : numéros impairs = hommes, pairs = femmes.
 // "" = pour les deux (exclusifs sans version féminine, ou portrait sans genre connu).
-function portraitGender(k){ const m = /^avatar-(\d+)$/.exec(k); if(m) return +m[1] % 2 ? "m" : "f"; if(/^avatar-.+-f(-fonce)?$/.test(k)) return "f"; return ""; }
+function portraitGender(k){ const m = /^avatar-(\d+)$/.exec(k); if(m) return +m[1] % 2 ? "m" : "f"; if(/^avatar-.+-f(-fonce|-mate)?$/.test(k)) return "f"; return ""; }
 const bodyG = look => (look || {}).body === "f" ? "f" : "m";
 const AURA_GLOW = {azur:"#58b8ff", violette:"#a56bff", doree:"#ffc861", flammes:"#ff7a2f", monarque:"#7b2bff", ombre:"#5a2bb0"};
 // Portrait choisi (illustration) pour le profil, ou "" pour l'avatar pixel (LPC).

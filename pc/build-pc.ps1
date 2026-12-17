@@ -38,7 +38,7 @@ if ((Test-Path $cfgFile) -and -not $public) {
   $cfgJs = "window.SYSTEME_CONFIG = " + (@{ supabaseUrl = $cfg.supabaseUrl; supabaseKey = $cfg.supabaseKey } | ConvertTo-Json -Compress) + ";"
   "   synchro : $($cfg.supabaseUrl)"
 } else { $cfgJs = "window.SYSTEME_CONFIG = {};"; "   synchro : aucun serveur par défaut" }
-$cfgJs += ' window.ORION_VERSION = "3.12";'
+$cfgJs += ' window.ORION_VERSION = "3.13";'
 [IO.File]::WriteAllText((Join-Path $appDir "config.js"), $cfgJs, $utf8)
 # Marque la version publique : main.js y refuse alors le débogage à distance.
 [IO.File]::WriteAllText((Join-Path $appDir "build.json"), $(if ($public) { '{"public":true}' } else { '{"public":false}' }), $utf8)
