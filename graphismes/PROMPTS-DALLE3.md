@@ -72,6 +72,38 @@ Cadrage identique pour tous : buste, de face légèrement de trois quarts, regar
 **avatar-12.png** · Combattante
 > Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, glowing blue magical rim light, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, confident calm expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. An athletic young woman with tanned skin and a long brown braid, wearing a fitted black sleeveless martial arts top and taped forearms, a faint blue aura on her shoulders.
 
+### Portraits selon la peau et la coiffure (faits et intégrés le 2026-12-17, version 3.8)
+
+Le portrait du profil suit l'avatar pixel : silhouette, teinte de peau (claire = Teintes 1 à 3, mate = 4 à 6, foncée = 7) et crâne rasé.
+Numéros impairs = hommes, pairs = femmes (l'appli classe le genre toute seule). Enregistre chaque image sous son nom dans `graphismes/a-integrer/`.
+Pas de vue de dos à faire. Tant qu'une image manque, l'appli montre le portrait avec cheveux du même groupe.
+
+| | Claire, cheveux | Claire, rasé | Mate, cheveux | Mate, rasé | Foncée, cheveux | Foncée, rasé |
+|---|---|---|---|---|---|---|
+| Homme | 09 (existe) | **13** | **15** | **17** | 03 (existe) | 11 (existe) |
+| Femme | 02 (existe) | **14** | 12 (existe) | **16** | 04 (existe), ou **20** | **18** |
+
+**avatar-13.png** · Homme, peau claire, crâne rasé
+> Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, glowing blue magical rim light, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, confident calm expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. A muscular young man with fair light skin, grey eyes and a cleanly shaved bald head, wearing a fitted black sleeveless martial arts top and taped forearms, a faint blue aura on his shoulders.
+
+**avatar-15.png** · Homme, peau mate, cheveux courts
+> Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, glowing blue magical rim light, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, confident calm expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. A young man with warm olive-tan skin, dark brown eyes and short wavy dark brown hair, wearing a black tactical outfit with a scarf pulled down around the neck.
+
+**avatar-17.png** · Homme, peau mate, crâne rasé
+> Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, glowing blue magical rim light, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, confident calm expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. A muscular young man with warm olive-tan skin, dark brown eyes and a cleanly shaved bald head, wearing a fitted black sleeveless martial arts top and taped forearms, a faint blue aura on his shoulders.
+
+**avatar-14.png** · Femme, peau claire, crâne rasé
+> Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, glowing blue magical rim light, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, confident calm expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. An athletic young woman with fair light skin, green eyes and a cleanly shaved bald head, small silver earrings, wearing a fitted black sleeveless martial arts top and taped forearms, a faint blue aura on her shoulders.
+
+**avatar-16.png** · Femme, peau mate, crâne rasé
+> Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, glowing blue magical rim light, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, confident calm expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. An athletic young woman with warm olive-tan skin, dark brown eyes and a cleanly shaved bald head, small gold earrings, wearing a fitted black sleeveless martial arts top and taped forearms, a faint blue aura on her shoulders.
+
+**avatar-18.png** · Femme, peau noire, crâne rasé
+> Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, glowing blue magical rim light, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, confident calm expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. An athletic young woman with deep dark brown skin, dark eyes and a cleanly shaved bald head, small gold earrings, wearing a fitted black sleeveless martial arts top and taped forearms, a faint blue aura on her shoulders.
+
+**avatar-20.png** · (facultatif) Femme, peau noire, cheveux
+> Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, glowing blue magical rim light, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, confident calm expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. A young woman with deep dark brown skin, dark eyes and voluminous natural coily black hair, wearing a long black hunter coat with a high collar and subtle blue glowing seams.
+
 ### Avatars exclusifs (récompenses : quête spéciale, Arène)
 
 **avatar-monarque.png** · Monarque (récompense de la quête spéciale)

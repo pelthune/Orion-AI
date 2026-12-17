@@ -1341,19 +1341,37 @@ const AURA_GLOW = {azur:"#58b8ff", violette:"#a56bff", doree:"#ffc861", flammes:
 // Par défaut (joueur qui n'a rien choisi) : avatar-09 (masculin) ou avatar-02 (féminin), sinon le premier portrait du genre, hors avatar-01.
 function portraitDef(g){ const want = g === "f" ? "avatar-02" : "avatar-09"; return ART[want] ? want : PORTRAITS.find(k=>k !== "avatar-01" && portraitGender(k) === g) || PORTRAITS.find(k=>k !== "avatar-01") || ""; }
 // look (facultatif) : apparence à montrer (essayage, éditeur), pour que le portrait suive la silhouette tout de suite.
+// Portrait qui va avec l'avatar pixel : silhouette, teinte de peau (claire = Teintes 1 à 3, mate = 4 à 6, foncée = 7) et crâne rasé.
+// [avec cheveux, rasé] ; une image absente laisse la place à la version avec cheveux, puis au groupe « claire ».
+const PORTRAIT_AUTO = {
+  m:{c:["avatar-09", "avatar-13"], m:["avatar-15", "avatar-17"], f:["avatar-03", "avatar-11"]},
+  f:{c:["avatar-02", "avatar-14"], m:["avatar-12", "avatar-16"], f:["avatar-20", "avatar-18", "avatar-04"]}
+};
+const skinGroup = id => id === "s5" ? "f" : ["s3", "s7", "s4"].includes(id) ? "m" : "c";
+function portraitAuto(look){
+  const g = bodyG(look), row = PORTRAIT_AUTO[g][skinGroup(look.skin)], bald = look.hair === "rase";
+  const tries = [bald ? row[1] : row[0], row[0], row[2], PORTRAIT_AUTO[g].c[bald ? 1 : 0], PORTRAIT_AUTO[g].c[0]];
+  return tries.find(k=>k && ART[k]) || portraitDef(g);
+}
+// look (facultatif) : apparence à montrer (essayage, éditeur), pour que le portrait suive tout de suite.
+// Un portrait choisi à la main reste tant que la silhouette, le groupe de peau et le crâne rasé ne changent pas.
 function portraitOf(look){
   const p = (S.avatar || {}).portrait; if(p === "dessin") return "";
-  const g = bodyG(look || avatarLook());
-  if(p && ART[p] && portraitOk(p)){ const ex = exclOf(p); if(ex) return exclKey(ex, g); const pg = portraitGender(p); if(!pg || pg === g) return p; }
-  return portraitDef(g);
+  const cur = avatarLook(), L = look || cur, g = bodyG(L);
+  if(p && ART[p] && portraitOk(p)){
+    const ex = exclOf(p); if(ex) return exclKey(ex, g);
+    const pg = portraitGender(p); if(portraitAuto(L) === portraitAuto(cur) && (!pg || pg === g)) return p;
+  }
+  return portraitAuto(L);
 }
-// Après un changement de silhouette : un portrait de l'autre genre laisse la place au portrait par défaut du nouveau genre ;
-// un portrait exclusif passe à sa version masculine ou féminine si elle existe.
-function portraitSync(){
+// Après un changement d'apparence (prev = apparence d'avant) : un portrait choisi à la main laisse la place au portrait
+// qui va avec la nouvelle apparence ; un portrait exclusif ou l'avatar pixel restent (l'exclusif suit seulement le genre).
+function portraitSync(prev){
   const a = S.avatar; if(!a || !a.portrait || a.portrait === "dessin") return;
-  const g = bodyG(avatarLook()), ex = exclOf(a.portrait);
-  if(ex){ a.portrait = exclKey(ex, g); return; }
-  const pg = portraitGender(a.portrait); if(pg && pg !== g) delete a.portrait;
+  const now = avatarLook(), ex = exclOf(a.portrait);
+  if(ex){ a.portrait = exclKey(ex, bodyG(now)); return; }
+  const pg = portraitGender(a.portrait);
+  if((prev && portraitAuto(prev) !== portraitAuto(now)) || (pg && pg !== bodyG(now))) delete a.portrait;
 }
 /* Accessoires posés sur les portraits illustrés (face) et sur la vue de dos en combat.
    Face : x, y = milieu des yeux (% de l'image), d = écart entre les yeux (% de la largeur),
@@ -1466,7 +1484,7 @@ var avTry = null; // élément verrouillé en cours d'essayage : {cat, id}
 function avPick(cat, id){
   if(!AV[cat] || !avOpt(cat, id)) return;
   if(avOpt(cat, id)[2] < 0 && !avOwns(cat, id)){ toast("Boutique", EXCL_HOW[avKey(cat, id)] || "Récompense exclusive.", "gold"); return; }
-  if(avOwns(cat, id)){ avTry = null; S.avatar = Object.assign({}, S.avatar, avatarLook(), {[cat]:id}); portraitSync(); save(); }
+  if(avOwns(cat, id)){ avTry = null; const prev = avatarLook(); S.avatar = Object.assign({}, S.avatar, prev, {[cat]:id}); portraitSync(prev); save(); }
   else avTry = {cat, id};
   render();
 }
@@ -3778,7 +3796,7 @@ function avedAct(act, b){
 function avedSave(){
   if(!avEdOpen) return;
   const first = avEdFirst;
-  S.avatar = Object.assign({}, S.avatar, avEd, {made:true}); avTry = null; portraitSync();
+  const prev = avatarLook(); S.avatar = Object.assign({}, S.avatar, avEd, {made:true}); avTry = null; portraitSync(prev);
   closeAvatar(); save(); render();
   toast("Orion AI", first ? "Personnage créé. Il t'accompagne en combat dans l'Arène." : "Apparence enregistrée.", "gold");
   if(first) nextIntro();
