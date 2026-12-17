@@ -1369,7 +1369,8 @@ function portraitOf(look){
   const cur = avatarLook(), L = look || cur, g = bodyG(L);
   if(p && ART[p] && portraitOk(p)){
     const ex = exclOf(p); if(ex) return exclKey(ex, g, L);
-    const pg = portraitGender(p); if(portraitAuto(L) === portraitAuto(cur) && (!pg || pg === g)) return p;
+    // Tous les portraits se choisissent, quel que soit le genre : le choix reste tant que l'apparence ne change pas de groupe.
+    if(portraitAuto(L) === portraitAuto(cur)) return p;
   }
   return portraitAuto(L);
 }
@@ -1379,8 +1380,7 @@ function portraitSync(prev){
   const a = S.avatar; if(!a || !a.portrait || a.portrait === "dessin") return;
   const now = avatarLook(), ex = exclOf(a.portrait);
   if(ex){ a.portrait = exclKey(ex, bodyG(now), now); return; }
-  const pg = portraitGender(a.portrait);
-  if((prev && portraitAuto(prev) !== portraitAuto(now)) || (pg && pg !== bodyG(now))) delete a.portrait;
+  if(prev && portraitAuto(prev) !== portraitAuto(now)) delete a.portrait;
 }
 /* Accessoires posés sur les portraits illustrés (face) et sur la vue de dos en combat.
    Face : x, y = milieu des yeux (% de l'image), d = écart entre les yeux (% de la largeur),
@@ -1533,7 +1533,7 @@ function vBoutique(){
       <button class="btn" type="button" data-act="av-buy" ${sh.gold < tryOpt[2] ? "disabled" : ""}>Acheter</button><button class="btn ghost" type="button" data-act="av-cancel">Retirer</button></div>` : "";
   const pc = portraitOf();
   const g = bodyG(shown);
-  const portraits = PORTRAITS.length ? `<div class="label" id="portraitPick" style="margin-top:10px">Portrait</div><div class="pgrid" style="margin-top:6px">${PORTRAITS.filter(k=>{ const pg = portraitGender(k); return !pg || pg === g; }).map(k=>`<button type="button" data-act="portrait" data-k="${k}" aria-pressed="${pc === k}" aria-label="Portrait ${k.slice(7)}"><img src="${art(k)}" alt=""></button>`).join("")}${PORTRAIT_EXCL.map(x=>{ const ok = x.ok(), xk = exclKey(x, g, shown);
+  const portraits = PORTRAITS.length ? `<div class="label" id="portraitPick" style="margin-top:10px">Portrait</div><div class="pgrid" style="margin-top:6px">${[...PORTRAITS].sort((x, y)=>{ const r = k => { const pg = portraitGender(k); return !pg || pg === g ? 0 : 1; }; return r(x) - r(y) || (x < y ? -1 : 1); }).map(k=>`<button type="button" data-act="portrait" data-k="${k}" aria-pressed="${pc === k}" aria-label="Portrait ${k.slice(7)}"><img src="${art(k)}" alt=""></button>`).join("")}${PORTRAIT_EXCL.map(x=>{ const ok = x.ok(), xk = exclKey(x, g, shown);
       return `<button type="button" data-act="portrait" data-k="${xk}" aria-pressed="${pc === xk}" aria-label="${esc(x.n)}${ok ? "" : " (verrouillé)"}" title="${esc(x.n + " · " + (ok ? "exclusif" : x.how))}" style="position:relative;${ok ? "border-color:var(--gold)" : ""}"><img src="${art(xk)}" alt="" style="${ok ? "" : "filter:grayscale(1) brightness(.35)"}">${ok ? "" : `<span style="position:absolute;inset:0;display:grid;place-items:center;font-size:22px">🔒</span>`}</button>`; }).join("")}</div>
     <div class="btns" style="margin-top:8px"><button class="btn ghost" type="button" data-act="portrait" data-k="dessin" aria-pressed="${!pc}" style="${!pc ? "border-color:var(--glow);background:rgba(88,184,255,.18)" : ""}">${LPC ? "Avatar pixel, comme en combat" : "Avatar dessiné, pièce par pièce"}</button></div>
     <p style="margin:6px 0 0;font-size:12px;color:var(--mute)">${!pc ? "" : LPC ? "Le portrait s'affiche dans ton profil, avec ton aura. En combat, c'est ton avatar pixel qui se bat : coiffure, tenue, arme et accessoire se choisissent ci-dessous." : "L'aura s'affiche autour du portrait. Les accessoires se posent sur le portrait et sur ta vue de dos en combat."}</p>` : "";
