@@ -1,0 +1,202 @@
+# Quêtes du Système (sans IA). Une quête par ligne, 5 champs séparés par « | » :
+#   objectif | taille | stat | quête FR | quête EN
+# Objectifs : general, maison, mental (proposés à tout le monde), et ceux du questionnaire :
+#   sport, sommeil, hygiene, repas, apprentissage, lecture, epargne, social, conso, journal.
+# Taille : 1 = petite (moins de 10 min, rangs E-D), 2 = moyenne (15-30 min, rangs C-B), 3 = grande (rangs A-S).
+# Stats : FOR, VIT, INT, FORT, CHA, MEN, DIS.
+# Français neutre : pas d'accord au masculin ou au féminin (« tu as tenu bon », pas « tu es prêt »).
+# Après modification : node outils/quetes/injecter.js
+
+# ---------- Général ----------
+general | 1 | DIS | Fais maintenant une petite tâche que tu repousses, 5 minutes chrono | Do a small task you keep putting off right now, 5 minutes on the clock
+general | 1 | DIS | Prépare tes affaires pour demain avant ce soir | Get your things ready for tomorrow before tonight
+general | 1 | VIT | Bois un grand verre d'eau maintenant | Drink a big glass of water now
+general | 1 | MEN | Range ton téléphone dans une autre pièce pendant 20 minutes | Put your phone in another room for 20 minutes
+general | 1 | DIS | Écris les 3 choses les plus importantes à faire aujourd'hui | Write down the 3 most important things to do today
+general | 1 | VIT | Va prendre l'air dehors 5 minutes | Get some fresh air outside for 5 minutes
+general | 1 | DIS | Réponds à un message que tu laisses traîner | Reply to a message you have been leaving unanswered
+general | 1 | INT | Apprends un mot nouveau et utilise-le dans une phrase | Learn a new word and use it in a sentence
+general | 1 | DIS | Supprime 20 photos ou captures inutiles de ton téléphone | Delete 20 useless photos or screenshots from your phone
+general | 1 | VIT | Lève-toi et étire-toi pendant 3 minutes | Stand up and stretch for 3 minutes
+general | 2 | DIS | Bloque 25 minutes sans interruption pour une tâche importante | Block 25 uninterrupted minutes for an important task
+general | 2 | DIS | Vide ta boîte de réception : réponds, archive ou supprime | Clear your inbox: reply, archive or delete
+general | 2 | VIT | Fais une marche de 20 minutes, sans écouteurs | Take a 20-minute walk, without earphones
+general | 2 | INT | Regarde un documentaire ou une conférence de 20 minutes sur un sujet nouveau | Watch a 20-minute documentary or talk on a new topic
+general | 2 | DIS | Planifie ta semaine : 3 objectifs et quand les faire | Plan your week: 3 goals and when to do them
+general | 2 | MEN | Passe une heure sans réseaux sociaux | Spend an hour without social media
+general | 3 | DIS | Passe une demi-journée sans réseaux sociaux ni vidéos courtes | Spend half a day without social media or short videos
+general | 3 | DIS | Termine une tâche que tu repousses depuis plus d'une semaine | Finish a task you have been putting off for more than a week
+general | 3 | INT | Apprends les bases d'une compétence nouvelle pendant une heure | Learn the basics of a new skill for an hour
+general | 3 | VIT | Fais une balade d'une heure dans un endroit que tu ne connais pas | Take an hour-long walk somewhere you don't know
+
+# ---------- Maison et rangement ----------
+maison | 1 | DIS | Fais ton lit | Make your bed
+maison | 1 | DIS | Range 10 objets qui traînent | Put away 10 things lying around
+maison | 1 | DIS | Vide ou remplis le lave-vaisselle, ou fais la vaisselle | Empty or load the dishwasher, or do the dishes
+maison | 1 | DIS | Débarrasse et essuie ta table ou ton bureau | Clear and wipe your table or desk
+maison | 1 | DIS | Sors les poubelles | Take out the rubbish
+maison | 1 | DIS | Range ton sac ou ton portefeuille | Tidy your bag or wallet
+maison | 1 | VIT | Ouvre les fenêtres 5 minutes pour aérer | Open the windows for 5 minutes to air the place
+maison | 2 | DIS | Range un tiroir ou une étagère en entier | Tidy a whole drawer or shelf
+maison | 2 | DIS | Lance une machine de linge et étends-la | Run a load of laundry and hang it up
+maison | 2 | DIS | Passe l'aspirateur ou le balai dans une pièce | Vacuum or sweep one room
+maison | 2 | DIS | Nettoie l'évier et le plan de travail de la cuisine | Clean the kitchen sink and worktop
+maison | 2 | DIS | Plie et range le linge propre | Fold and put away the clean laundry
+maison | 2 | DIS | Trie tes papiers : garde, classe ou jette | Sort your papers: keep, file or throw away
+maison | 2 | FORT | Mets de côté 3 objets à donner ou à vendre | Set aside 3 things to give away or sell
+maison | 3 | DIS | Range et nettoie une pièce entière | Tidy and clean a whole room
+maison | 3 | DIS | Fais le tri complet de ton armoire | Sort out your whole wardrobe
+maison | 3 | DIS | Nettoie le réfrigérateur à fond | Clean the fridge thoroughly
+maison | 3 | FORT | Mets en vente ou donne les objets que tu n'utilises plus | Sell or give away the things you no longer use
+
+# ---------- Mental ----------
+mental | 1 | MEN | Respire lentement pendant 2 minutes : 4 secondes pour inspirer, 6 pour expirer | Breathe slowly for 2 minutes: 4 seconds in, 6 seconds out
+mental | 1 | MEN | Note 3 choses qui se sont bien passées aujourd'hui | Write down 3 things that went well today
+mental | 1 | MEN | Écoute une chanson que tu aimes, sans rien faire d'autre | Listen to a song you love, doing nothing else
+mental | 1 | MEN | Regarde par la fenêtre 2 minutes sans écran | Look out of the window for 2 minutes with no screen
+mental | 1 | MEN | Écris une chose dont tu es fier ou fière cette semaine | Write down one thing you are proud of this week
+mental | 1 | MEN | Souris à toi-même dans le miroir et dis-toi une phrase encourageante | Smile at yourself in the mirror and say something encouraging
+mental | 2 | MEN | Fais 10 minutes de méditation guidée | Do 10 minutes of guided meditation
+mental | 2 | MEN | Écris tout ce qui te tracasse, puis une petite action pour chaque point | Write down everything bothering you, then one small action for each
+mental | 2 | MEN | Fais une activité créative 20 minutes : dessin, musique, écriture | Do something creative for 20 minutes: drawing, music, writing
+mental | 2 | MEN | Passe 20 minutes dans la nature ou dans un parc | Spend 20 minutes in nature or in a park
+mental | 3 | MEN | Passe une soirée entière sans écran | Spend a whole evening without screens
+mental | 3 | MEN | Fais 30 minutes de méditation ou de yoga | Do 30 minutes of meditation or yoga
+mental | 3 | MEN | Écris une lettre à toi-même dans un an | Write a letter to yourself one year from now
+
+# ---------- Sport ----------
+sport | 1 | FOR | 10 squats, à ton rythme | 10 squats, at your own pace
+sport | 1 | FOR | 5 pompes, sur les genoux si besoin | 5 push-ups, on your knees if needed
+sport | 1 | FOR | 20 secondes de gainage | A 20-second plank
+sport | 1 | VIT | Monte les escaliers au lieu de l'ascenseur aujourd'hui | Take the stairs instead of the lift today
+sport | 1 | VIT | 5 minutes d'étirements | 5 minutes of stretching
+sport | 1 | FOR | 20 montées de genoux sur place | 20 high knees on the spot
+sport | 1 | FOR | 10 fentes, 5 de chaque côté | 10 lunges, 5 on each side
+sport | 2 | FOR | 3 séries de 10 squats et 5 pompes | 3 sets of 10 squats and 5 push-ups
+sport | 2 | VIT | 20 minutes de marche rapide | 20 minutes of brisk walking
+sport | 2 | FOR | 3 séries de gainage de 40 secondes | 3 sets of 40-second planks
+sport | 2 | VIT | 15 minutes de vélo, de corde à sauter ou de course douce | 15 minutes of cycling, skipping or gentle jogging
+sport | 2 | VIT | 15 minutes de mobilité : hanches, épaules, dos | 15 minutes of mobility: hips, shoulders, back
+sport | 2 | FOR | Un circuit de 15 minutes au poids du corps | A 15-minute bodyweight circuit
+sport | 3 | FOR | Une séance complète de 45 minutes, échauffement et étirements compris | A full 45-minute session, warm-up and stretching included
+sport | 3 | VIT | 30 minutes de course ou 45 minutes de vélo | 30 minutes of running or 45 minutes of cycling
+sport | 3 | FOR | 100 squats dans la journée, en plusieurs séries | 100 squats during the day, in several sets
+sport | 3 | FOR | 50 pompes dans la journée, en plusieurs séries | 50 push-ups during the day, in several sets
+sport | 3 | VIT | Une randonnée ou une longue marche d'au moins une heure | A hike or a long walk of at least an hour
+
+# ---------- Sommeil ----------
+sommeil | 1 | VIT | Ce soir, pose ton téléphone 15 minutes avant de dormir | Tonight, put your phone down 15 minutes before sleeping
+sommeil | 1 | VIT | Mets ton réveil à l'autre bout de la pièce | Put your alarm on the other side of the room
+sommeil | 1 | VIT | Pas de café ni de boisson énergisante après 15 h aujourd'hui | No coffee or energy drinks after 3 pm today
+sommeil | 1 | VIT | Aère ta chambre 5 minutes avant de te coucher | Air your bedroom for 5 minutes before going to bed
+sommeil | 1 | VIT | Prépare ta chambre : lumière douce et pièce rangée | Get your bedroom ready: soft light and a tidy room
+sommeil | 2 | VIT | Couche-toi 20 minutes plus tôt que d'habitude | Go to bed 20 minutes earlier than usual
+sommeil | 2 | VIT | Ce soir, 30 minutes sans écran avant de dormir : lis ou écoute de la musique | Tonight, 30 minutes without screens before sleeping: read or listen to music
+sommeil | 2 | VIT | Lève-toi à l'heure prévue, sans répéter le réveil | Get up at the planned time, without snoozing
+sommeil | 2 | MEN | Écris ce qui te trotte dans la tête avant de te coucher | Write down what is on your mind before going to bed
+sommeil | 3 | VIT | Couche-toi et lève-toi à heure fixe 3 jours de suite | Go to bed and get up at a fixed time 3 days in a row
+sommeil | 3 | VIT | Une heure sans écran avant de dormir, ce soir | An hour without screens before sleeping, tonight
+sommeil | 3 | DIS | Lève-toi une heure plus tôt et utilise ce temps pour toi | Get up an hour earlier and use that time for yourself
+
+# ---------- Hygiène ----------
+hygiene | 1 | VIT | Brosse-toi les dents 2 minutes montre en main | Brush your teeth for a full 2 minutes
+hygiene | 1 | VIT | Passe le fil dentaire | Floss your teeth
+hygiene | 1 | VIT | Hydrate ton visage ou tes mains | Moisturise your face or hands
+hygiene | 1 | VIT | Coupe ou lime tes ongles | Cut or file your nails
+hygiene | 1 | CHA | Choisis une tenue où tu te sens bien aujourd'hui | Pick an outfit you feel good in today
+hygiene | 2 | VIT | Prends 15 minutes pour prendre soin de toi : peau, cheveux, rasage | Take 15 minutes to look after yourself: skin, hair, shaving
+hygiene | 2 | VIT | Finis ta douche par 30 secondes d'eau fraîche | End your shower with 30 seconds of cool water
+hygiene | 2 | DIS | Lave tes draps et ta taie d'oreiller | Wash your sheets and pillowcase
+hygiene | 3 | DIS | Prépare une routine du soir et tiens-la 3 soirs de suite | Set up an evening routine and keep it 3 nights in a row
+hygiene | 3 | VIT | Prends rendez-vous chez le dentiste ou le médecin si tu repousses | Book the dentist or doctor appointment you keep putting off
+
+# ---------- Repas ----------
+repas | 1 | VIT | Ajoute un fruit à ton prochain repas | Add a piece of fruit to your next meal
+repas | 1 | VIT | Bois de l'eau à chaque repas aujourd'hui | Drink water with every meal today
+repas | 1 | VIT | Mange sans écran à ton prochain repas | Eat your next meal without a screen
+repas | 1 | VIT | Ajoute des légumes à ton prochain repas | Add vegetables to your next meal
+repas | 1 | DIS | Remplace un grignotage par un fruit ou des noix | Swap one snack for fruit or nuts
+repas | 2 | DIS | Prépare ton déjeuner de demain à l'avance | Prepare tomorrow's lunch in advance
+repas | 2 | VIT | Cuisine un repas maison simple | Cook a simple homemade meal
+repas | 2 | FORT | Fais une liste de courses pour la semaine | Write a shopping list for the week
+repas | 2 | VIT | Aujourd'hui, pas de boisson sucrée | No sugary drinks today
+repas | 3 | DIS | Prépare plusieurs repas pour les jours à venir | Prepare several meals for the coming days
+repas | 3 | VIT | Cuisine une recette que tu n'as jamais faite | Cook a recipe you have never made
+repas | 3 | VIT | Une journée entière sans plat industriel | A whole day without processed food
+
+# ---------- Apprentissage et études ----------
+apprentissage | 1 | INT | Relis tes notes du dernier cours ou de la dernière session pendant 5 minutes | Review your notes from the last class or session for 5 minutes
+apprentissage | 1 | INT | Fais 5 minutes de fiches ou de vocabulaire | Do 5 minutes of flashcards or vocabulary
+apprentissage | 1 | INT | Écris une question que tu te poses sur ton sujet, puis cherche la réponse | Write down a question you have about your subject, then look up the answer
+apprentissage | 1 | DIS | Prépare ton espace de travail : bureau dégagé, téléphone loin | Get your workspace ready: clear desk, phone away
+apprentissage | 1 | INT | Résume en 3 phrases ce que tu as appris hier | Sum up in 3 sentences what you learned yesterday
+apprentissage | 2 | INT | 25 minutes de concentration sur tes études ou ta compétence, téléphone loin | 25 focused minutes on your studies or skill, phone away
+apprentissage | 2 | INT | Fais une fiche de révision sur un chapitre | Make a revision sheet for a chapter
+apprentissage | 2 | INT | Explique à voix haute une notion, comme à un ami | Explain a concept out loud, as if to a friend
+apprentissage | 2 | INT | Fais un exercice ou un petit projet pratique | Do an exercise or a small hands-on project
+apprentissage | 2 | INT | Teste-toi sans regarder tes notes, puis corrige | Test yourself without looking at your notes, then check
+apprentissage | 3 | INT | Deux sessions de 25 minutes avec une pause entre les deux | Two 25-minute sessions with a break in between
+apprentissage | 3 | INT | Fais un sujet d'examen ou un exercice complet en temps limité | Do a past exam paper or a full exercise against the clock
+apprentissage | 3 | INT | Termine un petit projet que tu pourras montrer | Finish a small project you can show someone
+apprentissage | 3 | INT | Une heure d'apprentissage concentré, avec une fiche de ce que tu as compris | An hour of focused learning, with a summary of what you understood
+
+# ---------- Lecture ----------
+lecture | 1 | INT | Lis 5 pages | Read 5 pages
+lecture | 1 | INT | Lis un article de fond plutôt que de faire défiler | Read an in-depth article instead of scrolling
+lecture | 1 | INT | Pose ton livre en évidence là où tu passes le plus de temps | Put your book in plain sight where you spend the most time
+lecture | 1 | INT | Note une phrase de ta lecture qui t'a marqué l'esprit | Write down a sentence from your reading that stayed with you
+lecture | 2 | INT | Lis 20 pages | Read 20 pages
+lecture | 2 | INT | Lis 20 minutes avant de dormir, à la place de ton téléphone | Read for 20 minutes before sleeping, instead of your phone
+lecture | 2 | FORT | Note une idée de ton livre et comment l'appliquer cette semaine | Write down an idea from your book and how to apply it this week
+lecture | 3 | INT | Lis 50 pages dans la journée | Read 50 pages during the day
+lecture | 3 | INT | Termine un chapitre et écris-en un résumé | Finish a chapter and write a summary of it
+lecture | 3 | INT | Commence un livre d'un genre que tu ne lis jamais | Start a book from a genre you never read
+
+# ---------- Épargne et argent ----------
+epargne | 1 | FORT | Note toutes tes dépenses de la journée | Write down all of today's spending
+epargne | 1 | FORT | Repère une dépense inutile que tu peux éviter cette semaine | Spot one unnecessary expense you can avoid this week
+epargne | 1 | FORT | Vérifie le solde de ton compte | Check your account balance
+epargne | 1 | FORT | Mets de côté une petite somme, même 2 € | Put a small amount aside, even 2 €
+epargne | 1 | DIS | Attends 24 heures avant tout achat non prévu aujourd'hui | Wait 24 hours before any unplanned purchase today
+epargne | 2 | FORT | Fais le point sur tes abonnements et résilie-en un inutile | Review your subscriptions and cancel a useless one
+epargne | 2 | FORT | Prépare un budget simple pour le mois | Draw up a simple budget for the month
+epargne | 2 | FORT | Une journée sans aucune dépense | A day without spending anything
+epargne | 2 | FORT | Compare le prix d'une dépense régulière et trouve moins cher | Compare the price of a regular expense and find a cheaper option
+epargne | 3 | FORT | Fais un virement automatique vers ton épargne | Set up an automatic transfer to your savings
+epargne | 3 | FORT | Une semaine sans achat plaisir non prévu | A week without unplanned treat purchases
+epargne | 3 | FORT | Fais le bilan de tes dépenses du mois dernier par catégorie | Review last month's spending by category
+
+# ---------- Social ----------
+social | 1 | CHA | Prends des nouvelles de quelqu'un que tu apprécies | Check in on someone you care about
+social | 1 | CHA | Dis merci à quelqu'un en expliquant pourquoi | Thank someone and say why
+social | 1 | CHA | Fais un compliment sincère à quelqu'un | Give someone a sincere compliment
+social | 1 | CHA | Dis bonjour à un voisin ou à un commerçant en souriant | Say hello to a neighbour or shopkeeper with a smile
+social | 1 | CHA | Envoie un message à un ami que tu n'as pas vu depuis longtemps | Message a friend you haven't seen in a long time
+social | 2 | CHA | Appelle un proche plutôt que de lui écrire | Call someone close instead of texting them
+social | 2 | CHA | Pose une vraie question à quelqu'un et écoute la réponse jusqu'au bout | Ask someone a real question and listen to the whole answer
+social | 2 | CHA | Propose un moment à une personne que tu n'as pas vue depuis longtemps | Suggest meeting up with someone you haven't seen in a long time
+social | 2 | CHA | Lance une petite conversation avec quelqu'un de nouveau | Start a short conversation with someone new
+social | 3 | CHA | Organise une sortie ou un repas avec des amis | Organise an outing or a meal with friends
+social | 3 | CHA | Rends un vrai service à quelqu'un sans rien attendre | Do someone a real favour without expecting anything back
+social | 3 | CHA | Participe à une activité de groupe ou à un événement | Join a group activity or an event
+
+# ---------- Réduire une consommation ----------
+conso | 1 | DIS | À la prochaine envie, attends 10 minutes avant de décider | Next time you feel the urge, wait 10 minutes before deciding
+conso | 1 | DIS | Note à quel moment l'envie arrive aujourd'hui | Note when the urge comes today
+conso | 1 | VIT | Remplace une fois l'envie par un verre d'eau | Replace the urge once with a glass of water
+conso | 1 | MEN | Écris pourquoi tu veux réduire, en une phrase | Write in one sentence why you want to cut down
+conso | 2 | DIS | À la prochaine envie, attends 20 minutes et marche un peu | Next time you feel the urge, wait 20 minutes and walk a little
+conso | 2 | DIS | Éloigne ce qui déclenche l'envie de ton environnement | Remove what triggers the urge from your surroundings
+conso | 2 | DIS | Une demi-journée sans consommer | Half a day without consuming
+conso | 3 | DIS | Une journée entière sans consommer | A whole day without consuming
+conso | 3 | MEN | Prépare un plan pour les 3 situations où l'envie est la plus forte | Make a plan for the 3 situations where the urge is strongest
+
+# ---------- Journal ----------
+journal | 1 | MEN | Écris une phrase sur ta journée | Write one sentence about your day
+journal | 1 | MEN | Note ton humeur du moment, de 1 à 10, et pourquoi | Note your current mood from 1 to 10, and why
+journal | 1 | MEN | Écris une réussite d'aujourd'hui, même petite | Write down one win from today, however small
+journal | 2 | MEN | Écris 10 minutes dans ton journal sans t'arrêter | Write in your journal for 10 minutes without stopping
+journal | 2 | MEN | Écris un échec récent et ce qu'il t'a appris | Write about a recent setback and what it taught you
+journal | 2 | MEN | Écris ce que tu as appris cette semaine | Write what you learned this week
+journal | 3 | MEN | Fais le bilan de ton mois : réussites, difficultés, objectif suivant | Review your month: wins, difficulties, next goal
+journal | 3 | MEN | Écris où tu veux être dans un an et 3 étapes pour y arriver | Write where you want to be in a year and 3 steps to get there

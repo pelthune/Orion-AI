@@ -173,3 +173,23 @@ Mistral (crédit nécessaire)	Mistral (credit needed)
 Entreprise française. Attention : une clé gratuite ne peut plus utiliser les modèles (erreur 402), il faut du crédit.	French company. Careful: a free key can no longer use the models (error 402), credit is needed.
 Clé d'essai gratuite, limitée (environ 20 messages par minute et un quota par mois), usage personnel seulement.	Free trial key, limited (about 20 messages a minute and a monthly quota), personal use only.
 Crée une clé API, puis copie-la tout de suite (elle ne s'affiche qu'une fois). Il faut du crédit sur ton compte Mistral.	Create an API key, then copy it right away (it is only shown once). Your Mistral account needs credit.
+Quêtes du Système	System quests
+{0}/{1} aujourd'hui	{0}/{1} today
+Limite du jour atteinte : reviens demain pour de nouvelles quêtes.	Daily limit reached: come back tomorrow for new quests.
+Choisies selon tes objectifs et ton rang. Jusqu'à 3 par jour : la 1re rapporte l'XP complète, la 2e la moitié, la 3e un quart.	Picked for your goals and rank. Up to 3 a day: the 1st gives full XP, the 2nd half, the 3rd a quarter.
+Une autre	Another one
+court	short
+moyen	medium
+long	long
+✨ Quête sur mesure par Orion	✨ Custom quest by Orion
+Orion prépare ta quête…	Orion is preparing your quest…
+Orion n'a pas pu préparer de quête sur mesure. Réessaie plus tard.	Orion couldn't prepare a custom quest. Try again later.
+Connecter une IA	Connect an AI
+Connecte une IA pour des quêtes sur mesure.	Connect an AI for custom quests.
+Connecte une IA pour des questions inédites.	Connect an AI for brand-new questions.
+🔌 Assistant de connexion	🔌 Connection assistant
+Assistant de connexion	Connection assistant
+Ajouter ma clé	Add my key
+👉 Y aller	👉 Go there
+Sans connexion à l'IA, je réponds à quelques sujets : bilan, sommeil, sport, quêtes, et aux questions sur l'appli (comment marchent les portails, le quiz, la boutique, les rangs…).	Without an AI connection, I answer a few topics: summary, sleep, sport, quests, and questions about the app (how portals, the quiz, the shop, ranks work…).
+Connecte une IA pour qu'Orion cherche et résume. Le bouton « Ouvrir » marche déjà.	Connect an AI so Orion can search and summarise. The “Open” button already works.

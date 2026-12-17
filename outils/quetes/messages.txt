@@ -1,0 +1,338 @@
+# Messages du Système (sans IA). Un message par ligne : événement | FR | EN
+# Ton motivant, jamais culpabilisant. Français neutre (pas d'accord masculin ou féminin).
+# Événements : quete, journee, serie, gelee, penalite, penfaite, niveau, rang, matin, aprem, soir, retour3, retour7, sysq
+# Après modification : node outils/quetes/injecter.js
+
+# ---------- quete : une quête du jour validée ----------
+quete | Une de plus. Le Système prend note. | One more. The System takes note.
+quete | Bien joué. Chaque quête compte. | Well played. Every quest counts.
+quete | C'est comme ça qu'on monte de niveau. | That's how you level up.
+quete | Validé. Continue sur ta lancée. | Confirmed. Keep the momentum.
+quete | Petit pas, vraie progression. | Small step, real progress.
+quete | Le chasseur avance. | The hunter moves forward.
+quete | Fait. Tu peux te féliciter. | Done. You can be pleased with yourself.
+quete | Encore une victoire sur la journée. | Another win over the day.
+quete | Ta régularité paie. | Your consistency is paying off.
+quete | Quête accomplie. Tes statistiques montent. | Quest complete. Your stats are rising.
+quete | Tu tiens parole envers toi-même. | You keep your word to yourself.
+quete | Une brique de plus sur ton édifice. | One more brick in your wall.
+quete | Mission remplie. | Mission accomplished.
+quete | Le Système approuve. | The System approves.
+quete | Ça, c'est fait. Au suivant. | That's done. Next one.
+quete | Chaque geste te rapproche du rang supérieur. | Every action brings you closer to the next rank.
+quete | Bonne exécution. | Clean execution.
+quete | Tu construis quelque chose, jour après jour. | You are building something, day after day.
+quete | Simple, mais essentiel. Bravo. | Simple, but essential. Well done.
+quete | La discipline se gagne comme ça. | This is how discipline is earned.
+quete | Encore un point pour toi. | Another point for you.
+quete | Tu avances plus que tu ne le crois. | You are moving further than you think.
+quete | Exécuté sans faute. | Executed flawlessly.
+quete | Le progrès aime les gens réguliers. | Progress loves consistent people.
+quete | Belle prise, chasseur. | Nice catch, hunter.
+
+# ---------- journee : toutes les quêtes du jour faites ----------
+journee | Toutes les quêtes du jour sont faites. Journée maîtrisée. | All of today's quests are done. Day mastered.
+journee | Tableau complet. Le Système est impressionné. | Full board. The System is impressed.
+journee | Journée parfaite en vue. Profite du reste. | A perfect day in sight. Enjoy the rest of it.
+journee | Tout est fait. Tu as gagné ton repos. | Everything is done. You have earned your rest.
+journee | 100 % aujourd'hui. Rien à ajouter. | 100% today. Nothing to add.
+journee | Les quêtes du jour sont terminées. Beau travail. | Today's quests are finished. Great work.
+journee | Tu as tout validé. C'est la marque des grands chasseurs. | You validated everything. The mark of great hunters.
+journee | Mission du jour : accomplie. | Mission of the day: accomplished.
+journee | Rien ne t'a échappé aujourd'hui. | Nothing got past you today.
+journee | Journée bouclée. Ton rang te remercie. | Day wrapped up. Your rank thanks you.
+journee | Tout est coché. Le reste de la journée t'appartient. | Everything is ticked off. The rest of the day is yours.
+journee | Sans-faute aujourd'hui. | A clean sweep today.
+journee | Tu as tenu toute la ligne. | You held the whole line.
+journee | Le donjon du jour est fermé. | Today's dungeon is cleared.
+journee | Toutes les quêtes sont faites : la série continue demain. | All quests done: the streak goes on tomorrow.
+journee | Une journée comme celle-ci fait la différence. | A day like this makes the difference.
+journee | Objectifs du jour atteints. Respect. | Today's goals reached. Respect.
+journee | Tu as fait ce que tu avais prévu. C'est rare, et c'est fort. | You did what you planned. That's rare, and strong.
+journee | Ton futur toi te remercie. | Your future self thanks you.
+journee | Le Système n'a plus rien à te demander aujourd'hui. | The System has nothing more to ask of you today.
+journee | Tout est fait, et bien fait. | All done, and well done.
+journee | Journée complète. Tu montes en puissance. | Full day. You are powering up.
+
+# ---------- serie : journée parfaite, la série continue ----------
+serie | La série continue. Ne change rien. | The streak goes on. Change nothing.
+serie | Un jour de plus dans la série. Ça devient une habitude. | One more day in the streak. It's becoming a habit.
+serie | Ta série grandit. Ta discipline aussi. | Your streak is growing. So is your discipline.
+serie | Encore une journée parfaite au compteur. | Another perfect day on the counter.
+serie | La régularité, c'est ta nouvelle force. | Consistency is your new strength.
+serie | La série tient. Le Système est fier de toi. | The streak holds. The System is proud of you.
+serie | Chaque jour de série te rend plus solide. | Every day of the streak makes you stronger.
+serie | Rien ne t'arrête en ce moment. | Nothing can stop you right now.
+serie | Série prolongée. Tu bâtis une vraie routine. | Streak extended. You are building a real routine.
+serie | Jour après jour, tu deviens quelqu'un de régulier. | Day after day, you are becoming a consistent person.
+serie | La série avance, et toi avec. | The streak moves on, and so do you.
+serie | Tu enchaînes. C'est exactement ça, progresser. | You keep going. That's exactly what progress is.
+serie | Une journée parfaite de plus. Impressionnant. | One more perfect day. Impressive.
+serie | Ta série inspire le respect. | Your streak commands respect.
+serie | Le plus dur est fait : tu as pris le rythme. | The hardest part is done: you found the rhythm.
+serie | Ta constance paie, jour après jour. | Your steadiness pays off, day after day.
+serie | Encore un jour sans faille. | Another flawless day.
+serie | La série se renforce. Toi aussi. | The streak gets stronger. So do you.
+serie | Les habitudes se forgent exactement comme ça. | Habits are forged exactly like this.
+serie | Belle série. Garde ce cap. | Nice streak. Hold this course.
+
+# ---------- gelee : série gelée par une pénalité ----------
+gelee | Ta série est en pause, pas perdue. Une pénalité et elle repart. | Your streak is paused, not lost. One penalty quest and it starts again.
+gelee | Petit accroc. Ta série t'attend, intacte. | Small hiccup. Your streak is waiting for you, intact.
+gelee | Ça arrive à tous les chasseurs. On repart. | It happens to every hunter. Let's go again.
+gelee | Ta série est gelée, rien n'est effacé. Le rattrapage est à ta portée. | Your streak is frozen, nothing is erased. Catching up is within reach.
+gelee | Une journée ratée ne défait pas tout ce que tu as construit. | One missed day doesn't undo everything you built.
+gelee | Pause dans la série. La pénalité est courte : tu peux la faire. | A pause in the streak. The penalty is short: you can do it.
+gelee | Ce n'est qu'un détour. Ta série reprend dès que la pénalité est faite. | Just a detour. Your streak resumes as soon as the penalty is done.
+gelee | Tes progrès sont toujours là. Seule la série attend. | Your progress is still there. Only the streak is waiting.
+gelee | Les meilleurs tombent aussi. Ce qui compte, c'est de se relever. | The best fall too. What matters is getting back up.
+gelee | Hier n'a pas suivi le plan. Aujourd'hui est une nouvelle chance. | Yesterday didn't go to plan. Today is a new chance.
+gelee | Aucune XP perdue. Juste une petite quête pour relancer la série. | No XP lost. Just a small quest to restart the streak.
+gelee | Respire. Une pénalité, et tout repart. | Breathe. One penalty quest and everything restarts.
+gelee | Ta série est en sommeil. Réveille-la avec ta pénalité. | Your streak is asleep. Wake it up with your penalty quest.
+gelee | Le Système ne juge pas. Il t'attend. | The System doesn't judge. It waits for you.
+gelee | Un jour moins bien, ça arrive. Le plus important : la suite. | A weaker day happens. What matters most is what comes next.
+gelee | Ta série est gelée, mais ta volonté ne l'est pas. | Your streak is frozen, but your will isn't.
+gelee | On reprend doucement. La pénalité t'attend dans l'onglet Quêtes. | Let's ease back in. The penalty quest is waiting in the Quests tab.
+gelee | Ce n'est pas un échec, c'est une donnée. On ajuste et on continue. | It's not a failure, it's data. Adjust and carry on.
+gelee | Ta série tient bon : elle attend juste ton retour. | Your streak holds on: it's just waiting for you to come back.
+gelee | Tu as déjà prouvé que tu en es capable. Recommence. | You've already proved you can do it. Go again.
+
+# ---------- penalite : quête de pénalité créée (sans série en cours) ----------
+penalite | Une petite quête de rattrapage t'attend. Rien de grave. | A small catch-up quest is waiting. Nothing serious.
+penalite | Quête de rattrapage ajoutée. Tu as 48 heures, largement de quoi faire. | Catch-up quest added. You have 48 hours, plenty of time.
+penalite | Le Système te propose de te rattraper. Aucune XP perdue. | The System offers you a way to catch up. No XP lost.
+penalite | Une occasion de rebondir. | A chance to bounce back.
+penalite | Rattrapage disponible. Tu peux le faire. | Catch-up available. You can do it.
+penalite | Pas de punition, juste un nouvel essai. | No punishment, just another try.
+penalite | Hier est passé. Cette quête t'aide à repartir. | Yesterday is gone. This quest helps you restart.
+penalite | Petit détour par la zone de pénalité. Rien d'insurmontable. | A short detour through the penalty zone. Nothing you can't handle.
+penalite | Une seconde chance t'attend dans l'onglet Quêtes. | A second chance is waiting in the Quests tab.
+penalite | On ne compte pas les chutes, on compte les retours. | We don't count the falls, we count the comebacks.
+penalite | Ta quête de rattrapage est prête. À toi de jouer. | Your catch-up quest is ready. Your move.
+penalite | Le Système croit en ton retour. | The System believes in your comeback.
+penalite | Un raté, une quête, et on n'en parle plus. | One miss, one quest, and we move on.
+penalite | Rattrape-toi tranquillement, tu as le temps. | Catch up calmly, you have time.
+penalite | Tout le monde rate un jour. Tu as un plan pour repartir. | Everyone misses a day. You have a plan to restart.
+
+# ---------- penfaite : pénalité rattrapée ----------
+penfaite | Rattrapage réussi. C'est ça, la vraie discipline. | Catch-up done. That's real discipline.
+penfaite | Pénalité effacée. Tu es de retour. | Penalty cleared. You're back.
+penfaite | Tu as rattrapé le coup. Respect. | You made up for it. Respect.
+penfaite | Revenir après un raté, c'est la marque des forts. | Coming back after a miss is the mark of the strong.
+penfaite | C'est réglé. On repart du bon pied. | Sorted. Back on the right foot.
+penfaite | Rattrapage validé. Le Système est fier de toi. | Catch-up confirmed. The System is proud of you.
+penfaite | Tu as transformé un raté en victoire. | You turned a miss into a win.
+penfaite | Plus rien ne bloque ta série. | Nothing is blocking your streak anymore.
+penfaite | Dette réglée. La route est libre. | Debt settled. The road is clear.
+penfaite | Bien rattrapé. Ça demande du courage. | Nicely caught up. That takes courage.
+penfaite | Tu ne lâches rien. Ça se voit. | You never give up. It shows.
+penfaite | Rattrapage fait. Tu as repris la main. | Catch-up done. You are back in control.
+penfaite | La zone de pénalité se vide. Bravo. | The penalty zone is clearing. Well done.
+penfaite | Voilà comment on rebondit. | That's how you bounce back.
+penfaite | Pénalité réglée. Tes progrès reprennent leur cours. | Penalty settled. Your progress is back on track.
+penfaite | Tu as tenu ta promesse envers toi-même. | You kept your promise to yourself.
+penfaite | Rattrapé. Le plus dur, c'était de s'y remettre. | Caught up. The hardest part was getting back to it.
+penfaite | Un retour comme celui-ci compte double dans ta tête. | A comeback like this counts double in your mind.
+penfaite | Tout est en ordre. Continue. | Everything is in order. Keep going.
+penfaite | Rebond réussi, chasseur. | Successful rebound, hunter.
+
+# ---------- niveau : niveau gagné ----------
+niveau | Ton pouvoir grandit. | Your power grows.
+niveau | Un niveau de plus. Le chemin continue. | One more level. The road goes on.
+niveau | Tu viens de franchir un cap. | You just crossed a milestone.
+niveau | Le Système enregistre ta progression. | The System records your progress.
+niveau | Plus fort qu'hier. | Stronger than yesterday.
+niveau | Chaque niveau est la preuve de tes efforts. | Every level is proof of your effort.
+niveau | Ta montée en puissance continue. | Your rise continues.
+niveau | Tu évolues. Le Système le voit. | You are evolving. The System sees it.
+niveau | Nouveau niveau, mêmes bonnes habitudes. | New level, same good habits.
+niveau | Le chasseur que tu étais hier serait impressionné. | The hunter you were yesterday would be impressed.
+niveau | Niveau débloqué. Le prochain t'attend. | Level unlocked. The next one awaits.
+niveau | Ta persévérance prend forme. | Your perseverance is taking shape.
+niveau | Encore un palier franchi. | Another step climbed.
+niveau | Tu n'es plus au même endroit qu'au départ. | You are no longer where you started.
+niveau | Les efforts invisibles deviennent visibles. | Invisible efforts become visible.
+niveau | Tu gagnes en force, quête après quête. | You are gaining strength, quest after quest.
+niveau | Le Système te reconnaît : tu progresses. | The System recognises you: you are progressing.
+niveau | Un pas de plus vers le sommet. | One step closer to the top.
+niveau | Ton potentiel se libère. | Your potential is unlocking.
+niveau | Niveau atteint. Savoure, puis continue. | Level reached. Savour it, then carry on.
+niveau | Ce niveau, tu l'as mérité. | You earned this level.
+niveau | Rien ne remplace la régularité. La preuve. | Nothing beats consistency. Here's the proof.
+
+# ---------- rang : nouveau rang ----------
+rang | Un nouveau rang. Peu de chasseurs vont aussi loin. | A new rank. Few hunters go this far.
+rang | Ton rang reflète enfin tes efforts. | Your rank finally reflects your efforts.
+rang | Le Système te promeut. Mérité. | The System promotes you. Well deserved.
+rang | Tu entres dans une nouvelle catégorie de chasseurs. | You are entering a new class of hunters.
+rang | Des semaines de régularité pour en arriver là. Bravo. | Weeks of consistency to get here. Well done.
+rang | Nouveau rang débloqué. Les portails plus durs t'attendent. | New rank unlocked. Tougher portals await.
+rang | Ta progression est officielle. | Your progress is official.
+rang | Tu as changé de dimension. | You've moved up a dimension.
+rang | Rang supérieur atteint. Ta discipline a parlé. | Higher rank reached. Your discipline has spoken.
+rang | Le chasseur grandit. Le monde le remarque. | The hunter grows. The world notices.
+rang | Promotion confirmée. Tu peux te féliciter. | Promotion confirmed. You can be proud of yourself.
+rang | Ce rang, tu l'as construit jour après jour. | You built this rank day after day.
+rang | Une étape majeure. Prends le temps de la savourer. | A major milestone. Take time to savour it.
+rang | Ton ascension continue. | Your ascent continues.
+rang | Peu y arrivent. Toi, tu as réussi. | Few make it. You made it.
+rang | La preuve que les petits efforts font les grands rangs. | Proof that small efforts make great ranks.
+rang | Nouveau rang, nouvelles ambitions. | New rank, new ambitions.
+rang | Le Système salue ta régularité. | The System salutes your consistency.
+rang | Tu viens d'écrire une nouvelle page de ton histoire. | You just wrote a new page of your story.
+rang | Ta force se mesure désormais à un autre niveau. | Your strength is now measured on another scale.
+
+# ---------- matin : salut du matin ----------
+matin | Nouvelle journée, nouvelles quêtes. | New day, new quests.
+matin | Le Système est prêt. Et toi ? | The System is ready. Are you?
+matin | Une bonne journée commence par une petite quête. | A good day starts with a small quest.
+matin | Le portail du jour est ouvert. | Today's portal is open.
+matin | Commence par la plus simple, le reste suivra. | Start with the easiest, the rest will follow.
+matin | Aujourd'hui compte. | Today counts.
+matin | Un pas aujourd'hui vaut mieux qu'un grand plan demain. | One step today beats a big plan tomorrow.
+matin | Tes quêtes t'attendent. À toi de jouer. | Your quests are waiting. Your move.
+matin | Chaque matin est une nouvelle chance de progresser. | Every morning is a new chance to progress.
+matin | Le chasseur se lève. La journée peut commencer. | The hunter rises. The day can begin.
+matin | Fixe ton objectif du jour, puis fonce. | Set today's goal, then go for it.
+matin | Un verre d'eau, une quête, et c'est parti. | A glass of water, a quest, and off you go.
+matin | Ta progression continue aujourd'hui. | Your progress continues today.
+matin | Quelques quêtes, et ta journée aura du sens. | A few quests, and your day will have meaning.
+matin | Le Système a préparé ta journée. | The System has prepared your day.
+matin | Une journée de plus pour devenir plus fort. | One more day to grow stronger.
+matin | Petit à petit, le chasseur monte. | Little by little, the hunter rises.
+matin | Envie d'une bonne journée ? Le Système, oui. | Ready to have a good day? The System is.
+matin | Tes statistiques n'attendent que toi. | Your stats are just waiting for you.
+matin | La première quête est la plus importante. | The first quest is the most important.
+
+# ---------- aprem : salut de l'après-midi ----------
+aprem | L'après-midi est encore jeune. Une quête ? | The afternoon is still young. A quest?
+aprem | Il reste du temps pour avancer aujourd'hui. | There's still time to move forward today.
+aprem | Petite pause, puis une quête ? | A short break, then a quest?
+aprem | La journée n'est pas finie. Ta progression non plus. | The day isn't over. Neither is your progress.
+aprem | Bon retour. Où en sont tes quêtes ? | Welcome back. How are your quests going?
+aprem | Le Système garde ta place au chaud. | The System is keeping your spot warm.
+aprem | Une quête maintenant, et ta soirée sera plus légère. | A quest now, and your evening will be lighter.
+aprem | Tu as encore toutes tes chances pour aujourd'hui. | You still have every chance today.
+aprem | Un petit effort cet après-midi, une grande fierté ce soir. | A little effort this afternoon, a big pride tonight.
+aprem | Reprends tes quêtes là où tu les avais laissées. | Pick up your quests where you left off.
+aprem | L'après-midi est parfait pour une quête du Système. | The afternoon is perfect for a System quest.
+aprem | Ta journée peut encore devenir parfaite. | Your day can still become perfect.
+aprem | Le chasseur revient. Le Système est prêt. | The hunter returns. The System is ready.
+aprem | Une quête de plus avant ce soir ? | One more quest before tonight?
+aprem | Ce que tu fais cet après-midi compte autant que ce matin. | What you do this afternoon counts as much as this morning.
+
+# ---------- soir : salut du soir ----------
+soir | Bonsoir. Fais le point sur tes quêtes avant de dormir. | Good evening. Check your quests before sleeping.
+soir | La journée se termine. Il reste peut-être une quête à cocher. | The day is ending. There may be one quest left to tick.
+soir | Ce soir, un petit effort, et demain une grande fierté. | A small effort tonight, a big pride tomorrow.
+soir | Fin de journée : regarde tout ce que tu as fait. | End of day: look at everything you did.
+soir | Le Système te souhaite une bonne soirée. | The System wishes you a good evening.
+soir | Termine en beauté : une dernière quête ? | Finish strong: one last quest?
+soir | Ta journée compte, même si tout n'est pas fait. | Your day counts, even if not everything is done.
+soir | Prépare demain ce soir, et tu partiras avec un temps d'avance. | Prepare tomorrow tonight, and you'll start ahead.
+soir | Repose-toi bien : un chasseur reposé est un chasseur fort. | Rest well: a rested hunter is a strong hunter.
+soir | Encore un peu de temps pour boucler la journée. | Still a bit of time to wrap up the day.
+soir | Le soir est parfait pour une quête calme. | The evening is perfect for a quiet quest.
+soir | Bilan du jour : chaque quête faite est une victoire. | Day's review: every quest done is a win.
+soir | Avant de dormir, pose les écrans. Ton sommeil te le rendra. | Before sleeping, put the screens away. Your sleep will thank you.
+soir | Bonne soirée, chasseur. Demain, on continue. | Good evening, hunter. Tomorrow, we carry on.
+soir | La nuit approche. Tes progrès restent. | Night is coming. Your progress stays.
+soir | Tu as fait ta part aujourd'hui. Respire. | You did your part today. Breathe.
+soir | Une dernière vérification de tes quêtes ? | One last check of your quests?
+soir | Ce soir, savoure chaque petit pas. | Tonight, be proud of every small step.
+soir | Demain sera encore meilleur. | Tomorrow will be even better.
+soir | Le Système veille. Bonne nuit quand tu y seras. | The System keeps watch. Good night when you get there.
+
+# ---------- retour3 : retour après 3 à 6 jours d'absence ----------
+retour3 | Content de te revoir. Le Système t'attendait. | Good to see you again. The System was waiting for you.
+retour3 | Te revoilà ! On reprend doucement, une quête à la fois. | There you are! Let's ease back in, one quest at a time.
+retour3 | Quelques jours de pause, et alors ? L'important, c'est d'être là. | A few days off, so what? What matters is being here.
+retour3 | Bon retour. Tes progrès t'ont attendu, intacts. | Welcome back. Your progress waited for you, intact.
+retour3 | Le chasseur revient. Commence par une petite quête. | The hunter returns. Start with a small quest.
+retour3 | Revenir, c'est déjà une victoire. | Coming back is already a win.
+retour3 | Rien n'est perdu : ton niveau et ton rang sont toujours là. | Nothing is lost: your level and rank are still here.
+retour3 | Le Système est ravi de ton retour. On repart ? | The System is glad you're back. Shall we go again?
+retour3 | Une pause, ça arrive. Reprenons ensemble. | A break happens. Let's start again together.
+retour3 | Ton retour compte plus que ton absence. | Your return counts more than your absence.
+retour3 | Te revoilà. Une quête de 5 minutes pour relancer la machine ? | You're back. A 5-minute quest to restart the engine?
+retour3 | Les portails sont toujours ouverts. Bon retour, chasseur. | The portals are still open. Welcome back, hunter.
+retour3 | On ne recommence pas à zéro : on repart d'où tu étais. | You don't start from zero: you start from where you were.
+retour3 | Ravi de te retrouver. Une petite quête pour fêter ça ? | Great to see you. A small quest to celebrate?
+retour3 | Le Système t'a gardé une place. | The System kept a place for you.
+retour3 | Bon retour ! Choisis une quête facile pour commencer. | Welcome back! Pick an easy quest to start with.
+retour3 | Ton retour, c'est tout ce qui compte. | You came back, that's all that matters.
+retour3 | Nouvelle reprise, même chasseur. Allons-y. | Fresh restart, same hunter. Let's go.
+retour3 | Quelques jours loin du Système ? Il ne t'en veut pas. | A few days away from the System? It holds no grudge.
+retour3 | Ton aventure reprend maintenant. | Your adventure resumes now.
+
+# ---------- retour7 : retour après une semaine ou plus ----------
+retour7 | Ça fait plaisir de te revoir ! Tout est encore là. | So good to see you again! Everything is still here.
+retour7 | Longue absence, beau retour. On recommence petit. | Long absence, great comeback. Let's start small.
+retour7 | Le Système ne t'a pas oublié. Bienvenue à nouveau. | The System didn't forget you. Welcome back.
+retour7 | Le plus dur, c'était d'ouvrir l'appli. C'est fait. | The hardest part was opening the app. Done.
+retour7 | Te revoilà après un moment. Une seule quête aujourd'hui suffit. | Back after a while. Just one quest today is enough.
+retour7 | Ta progression t'attendait sagement. Reprenons. | Your progress waited patiently. Let's resume.
+retour7 | Chaque grand chasseur a connu des pauses. Bon retour. | Every great hunter has taken breaks. Welcome back.
+retour7 | Pas de bilan, pas de reproche : juste une nouvelle quête. | No review, no blame: just a new quest.
+retour7 | Bienvenue à nouveau. Commence par la quête la plus simple. | Welcome back. Start with the simplest quest.
+retour7 | Le chemin reprend ici, à ton rythme. | The road starts again here, at your pace.
+retour7 | Revenir après longtemps demande du courage. Bravo. | Coming back after a long time takes courage. Well done.
+retour7 | Ton rang et ton niveau sont intacts. On repart ? | Your rank and level are intact. Shall we go?
+retour7 | C'est un nouveau départ, pas un recommencement. | It's a fresh start, not a restart.
+retour7 | Le Système est heureux de te retrouver. | The System is happy to see you again.
+retour7 | Une petite quête aujourd'hui, et l'élan reviendra. | One small quest today, and the momentum will come back.
+retour7 | Tu es de retour. C'est le premier pas. | You're back. That's the first step.
+retour7 | Les portails t'attendaient. Bienvenue, chasseur. | The portals were waiting for you. Welcome, hunter.
+retour7 | On reprend en douceur : 5 minutes, c'est déjà bien. | Let's ease back in: 5 minutes is already good.
+retour7 | Ton histoire continue. Content que tu sois là. | Your story continues. Glad you're here.
+retour7 | Ce retour, c'est la meilleure quête du jour. | This comeback is the best quest of the day.
+
+# ---------- sysq : quête du Système accomplie ----------
+sysq | Quête du Système accomplie. Bien vu. | System quest complete. Nicely done.
+sysq | Le Système avait raison de te la proposer. | The System was right to offer you that one.
+sysq | Bonus empoché. | Bonus pocketed.
+sysq | Une quête en plus, un pas en plus. | One extra quest, one extra step.
+sysq | Tu en fais plus que demandé. Respect. | You're doing more than asked. Respect.
+sysq | Proposition acceptée, mission remplie. | Offer accepted, mission accomplished.
+sysq | Le Système apprécie ton initiative. | The System appreciates your initiative.
+sysq | Quête bonus terminée. Ta progression accélère. | Bonus quest done. Your progress speeds up.
+sysq | Petit défi relevé. | Small challenge met.
+sysq | Encore une preuve de ta motivation. | More proof of your motivation.
+sysq | Bonne pioche. Une autre plus tard ? | Good pick. Another one later?
+sysq | Tu as transformé une suggestion en victoire. | You turned a suggestion into a win.
+sysq | Fait. Le Système en prend bonne note. | Done. The System takes good note.
+sysq | Quête du Système validée. Tes stats te disent merci. | System quest confirmed. Your stats say thanks.
+sysq | Initiative récompensée. | Initiative rewarded.
+sysq | Ça, c'est l'esprit d'un chasseur. | That's the spirit of a hunter.
+sysq | Défi du Système relevé avec succès. | System challenge successfully met.
+sysq | Une quête de plus dans ta collection. | One more quest in your collection.
+sysq | C'est en faisant ce genre de quêtes qu'on change. | Quests like this are how people change.
+sysq | Joli travail sur cette quête bonus. | Nice work on that bonus quest.
+
+# ---------- compléments ----------
+penalite | Le Système te tend la main : une petite quête et c'est reparti. | The System holds out a hand: one small quest and you're off again.
+penalite | Rien n'est cassé. Juste une quête de plus à cocher. | Nothing is broken. Just one more quest to tick.
+penalite | Un faux pas n'efface pas le chemin parcouru. | One misstep doesn't erase how far you've come.
+penalite | La pénalité est simple, et elle relance tout. | The penalty quest is simple, and it restarts everything.
+penalite | Demain est une page blanche. Cette quête t'aide à bien l'écrire. | Tomorrow is a blank page. This quest helps you write it well.
+aprem | La moitié de la journée est passée. La meilleure moitié commence. | Half the day is gone. The better half begins.
+aprem | Un coup d'œil à tes quêtes ? Il en reste peut-être une facile. | A look at your quests? There may be an easy one left.
+aprem | L'énergie de l'après-midi, c'est le moment d'une petite quête. | Afternoon energy: the moment for a small quest.
+aprem | Ta progression du jour n'attend qu'un geste. | Today's progress is just one action away.
+aprem | Le Système t'attendait. On continue ? | The System was waiting for you. Shall we continue?
+journee | Tu as tout donné aujourd'hui. Le Système l'a vu. | You gave everything today. The System saw it.
+journee | Journée exemplaire. Garde ce souvenir pour les jours difficiles. | An exemplary day. Keep this memory for the hard days.
+journee | Toutes les quêtes sont faites. Rien ne te résiste. | All quests are done. Nothing can resist you.
+serie | Tu prouves chaque jour que c'est possible. | Every day, you prove it's possible.
+serie | Ta série devient ta signature. | Your streak is becoming your signature.
+serie | Un jour de plus où tu as choisi d'avancer. | One more day where you chose to move forward.
+niveau | Ton aura grandit. | Your aura grows.
+niveau | Encore un niveau, et ce n'est que le début. | Another level, and it's only the beginning.
+niveau | Tes efforts d'hier deviennent ta force d'aujourd'hui. | Yesterday's efforts become today's strength.
+rang | Un rang de plus. Le sommet se rapproche. | One more rank. The summit is getting closer.
+rang | Ton nom monte dans le classement des chasseurs. | Your name rises in the hunter rankings.
+quete | Tu viens de faire ce que beaucoup repoussent. | You just did what many put off.
+quete | Coché. Ça fait du bien, non ? | Ticked. Feels good, doesn't it?
+sysq | Tu as dit oui au défi. Bien joué. | You said yes to the challenge. Well played.
+sysq | Une quête du Système de moins, un chasseur plus fort. | One System quest less, one stronger hunter.

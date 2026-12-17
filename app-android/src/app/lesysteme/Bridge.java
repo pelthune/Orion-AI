@@ -346,8 +346,23 @@ public class Bridge {
             if (k.isEmpty()) return "vide";
             if (!cleValide(p.split(":")[0], k)) return "format";
             ecrireCle(f[0], k);
+            // La clé est rangée : on vide le presse-papiers pour qu'aucune autre appli ne puisse la lire ensuite.
+            try {
+                if (android.os.Build.VERSION.SDK_INT >= 28) cm.clearPrimaryClip();
+                else cm.setPrimaryClip(ClipData.newPlainText("", ""));
+            } catch (Exception ignored) { }
             return "ok";
         } catch (Exception e) { return "vide"; }
+    }
+
+    /** Clé masquée pour l'affichage (« gsk_••••3F9a ») : la page ne reçoit jamais la clé entière. */
+    @JavascriptInterface
+    public String cleMasquee(String p) {
+        String[] f = fournisseur(p);
+        if (f == null) return "";
+        String k = lireCle(f[0]);
+        if (k.length() < 12) return k.isEmpty() ? "" : "••••";
+        return k.substring(0, 4) + "••••" + k.substring(k.length() - 4);
     }
 
     private volatile ServerSocket serveurIa;
@@ -358,7 +373,9 @@ public class Bridge {
     private static void repondre(Socket c, String statut, String message) throws java.io.IOException {
         byte[] page = ("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
                 + "<title>Orion AI</title><body style='font-family:sans-serif;background:#04060c;color:#dcefff;text-align:center;padding:40px 20px'>"
-                + "<h2>" + message + "</h2><p><a style='color:#58b8ff;font-size:20px' href='app.lesysteme://ia'>Revenir dans Orion AI</a></p>")
+                + "<h2>" + message + "</h2><p><a id=r style='display:inline-block;margin-top:12px;padding:16px 28px;border:2px solid #58b8ff;border-radius:10px;color:#58b8ff;font-size:20px;text-decoration:none' href='app.lesysteme://ia'>Revenir dans Orion AI · Back to Orion AI</a></p>"
+                + "<p style='color:#8aa0b8;font-size:14px'>Si l'appli ne s'ouvre pas, reviens-y depuis la liste des applis récentes. · If the app doesn't open, switch back to it from your recent apps.</p>"
+                + "<script>setTimeout(function(){location.href='app.lesysteme://ia'},600)</script>")
                 .getBytes(StandardCharsets.UTF_8);
         OutputStream os = c.getOutputStream();
         os.write(("HTTP/1.1 " + statut + "\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nContent-Length: "
@@ -416,15 +433,15 @@ public class Bridge {
                         String code = u.getQueryParameter("code");
                         if (code == null) {
                             erreur = "Connexion refusée sur OpenRouter.";
-                            repondre(c, "200 OK", "Connexion annulée.");
+                            repondre(c, "200 OK", "Connexion annulée. · Connection cancelled.");
                             break;
                         }
                         try {
                             ecrireCle(f[0], echanger(code, secret));
                             erreur = "";
-                            repondre(c, "200 OK", "C'est connecté !");
+                            repondre(c, "200 OK", "C'est connecté ! · Connected!");
                         } catch (Exception e) {
-                            repondre(c, "200 OK", "La connexion n'a pas abouti.");
+                            repondre(c, "200 OK", "La connexion n'a pas abouti. · The connection failed.");
                         }
                         break;
                     } catch (java.net.SocketTimeoutException attente) {

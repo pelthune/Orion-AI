@@ -141,7 +141,7 @@ ipcMain.on("pasteKey", (e, p) => {
   const k = String(clipboard.readText() || "").trim();
   if (!k) { e.returnValue = "vide"; return; }
   if (!keyLooksRight(String(p).split(":")[0], k)) return;
-  try { setKey(String(p), k); e.returnValue = "ok"; } catch (err) { /* chiffrement indisponible */ }
+  try { setKey(String(p), k); e.returnValue = "ok"; clipboard.clear(); } catch (err) { /* chiffrement indisponible */ }
 });
 
 // OpenRouter sans copier-coller : le navigateur revient sur une adresse locale du PC, ouverte quelques minutes (preuve PKCE).

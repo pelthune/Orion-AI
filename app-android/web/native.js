@@ -452,6 +452,27 @@ async function testKey(p){
   if(r.status === -1) return "reseau";
   return r.status === 401 || r.status === 403 || (r.status === 400 && /api.?key/i.test(String(r.body))) ? "refusee" : "inconnu";
 }
+/* Test complet d'une clé pour l'assistant de connexion : la clé est-elle acceptée, puis un tout petit message
+   (1 mot-jeton) pour repérer aussi un quota dépassé ou un crédit manquant.
+   Renvoie {r, msg} avec r = ok, refusee, reseau, quota, credit ou inconnu. */
+async function testKeyFull(p){
+  const first = await testKey(p);
+  if(first === "refusee" || first === "reseau") return {r:first, msg:""};
+  let url, headers = {"content-type":"application/json"}, body, key = p;
+  if(p === "anthropic"){ url = CLAUDE_API; headers = {...CLAUDE_HEADERS}; body = {model:MODELS.sonnet.id, max_tokens:1, messages:[{role:"user", content:"Hi"}]}; }
+  else if(p === "gemini" || p === "geminilibre"){ url = COMPAT.geminilibre.base + "/chat/completions"; key = "gemini"; body = {model:COMPAT.geminilibre.fallback, max_tokens:1, messages:[{role:"user", content:"Hi"}]}; }
+  else if(COMPAT[p]){ url = COMPAT[p].base + "/chat/completions"; body = {model:orModel(p), max_tokens:1, messages:[{role:"user", content:"Hi"}]}; }
+  else return {r:first, msg:""};
+  const r = await http("POST", url, headers, body, kp(key));
+  if(r.status === 200) return {r:"ok", msg:""};
+  if(r.status === -1) return {r:"reseau", msg:""};
+  const e = apiError(p === "geminilibre" ? "geminilibre" : p, r.status, r.body), m = String((e && e.message) || "").slice(0, 200);
+  if(r.status === 401 || r.status === 403 || e.code === "bad_key") return {r:"refusee", msg:m};
+  if(r.status === 402 || e.code === "no_credit" || /credit|billing|balance|payment/i.test(m)) return {r:"credit", msg:m};
+  if(r.status === 429 || e.code === "rate_limited") return {r:"quota", msg:m};
+  // Clé acceptée par la liste des modèles mais petit message refusé pour une autre raison (modèle indisponible…) : la clé marche.
+  return {r:first === "ok" ? "ok" : "inconnu", msg:m};
+}
 // Connexion OpenRouter en un bouton : renvoie un message d'erreur, ou "" si la clé est enregistrée.
 let orWait = null;
 window.__nativeOrAuth = err => { const w = orWait; orWait = null; if(w) w(String(err || "")); };
@@ -834,6 +855,8 @@ window.SystemeApp = {
   connectOpenRouter:() => connectOpenRouter(),
   pasteKey:p => String(N.collerCle(kp(p))),
   testKey:p => testKey(p),
+  testKeyFull:p => testKeyFull(p),
+  keyHint:p => N.cleMasquee ? String(N.cleMasquee(kp(p)) || "") : "",
   ttsSettings:N.ttsSettings ? () => N.ttsSettings() : null,
   reminders:list => { try{ N.setReminders(JSON.stringify(list || [])); }catch(e){} },
   notify:N.notifier ? (t, b) => { try{ N.notifier(String(t || "Orion AI").slice(0, 80), String(b || "").slice(0, 400)); }catch(e){} } : null,
