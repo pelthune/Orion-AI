@@ -158,3 +158,4 @@ Puissance conseillée {0}, tu as {1} : il te manque	Recommended power {0}, you h
 Tu as la puissance conseillée ({0}) : environ {1} % de chances de victoire.	You have the recommended power ({0}): about {1}% chance to win.
 Prochain palier : {0}	Next tier: {0}
 Chaque rang a plusieurs paliers, à fermer dans l'ordre : le % indique où se situe le portail entre son rang et le suivant (E · 50 % = à mi-chemin entre E et D). Sous chaque palier, tes chances de victoire avec tes stats actuelles. Chaque entrée : {0}.	Each rank has several tiers, to clear in order: the % shows where the portal sits between its rank and the next one (E · 50 % = halfway between E and D). Under each tier, your chance to win with your current stats. Each entry: {0}.
+Changer de portrait	Change portrait
