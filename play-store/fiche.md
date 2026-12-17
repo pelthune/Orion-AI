@@ -1,37 +1,60 @@
 # Fiche Google Play — Orion AI
 
-## Textes à copier
+## Textes à copier : français (langue par défaut)
 **Nom de l'application** (30 caractères max)
 Orion AI : quêtes & progrès
 
 **Description courte** (80 caractères max)
-Transforme tes habitudes en quêtes : stats, rangs, avatar et assistant Orion.
+Ta vie devient un jeu : quêtes du quotidien, niveaux, Arène et coach vocal.
 
 **Description complète**
-Orion AI transforme ta progression personnelle en jeu de rôle.
+Orion AI transforme ton quotidien en aventure. Réussis tes quêtes, gagne de l'XP et monte de niveau, à ton rythme.
 
 • Choisis ce que tu veux suivre : sport, hygiène, repas, sommeil, apprentissage, lecture, épargne, confiance…
 • Valide tes quêtes du jour, gagne de l'XP et monte en rang, de E jusqu'au très difficile rang S.
-• Personnalise ton avatar et débloque des titres honorifiques avec l'or gagné.
-• Crée des classes spéciales : quand un grand événement arrive dans ta vie, ton personnage s'éveille, pour de bon.
-• Reçois des rappels et des conseils pour garder l'équilibre.
-• Assistant « Orion » (facultatif) : il répond à l'écrit ou à la voix et remplit l'application pour toi.
+• Personnalise ton avatar et débloque des titres avec l'or gagné.
+• L'Arène : 4 mini-jeux en récompense, dont des portails à explorer avec de vrais combats contre des monstres.
+• Des rappels et des séries de jours pour garder la motivation.
+• Orion, ton assistant (facultatif) : il t'écoute, te parle à voix haute et remplit l'application pour toi.
+• En français ou en anglais, au choix.
 
 L'assistant demande ta propre clé API (Anthropic, Google, OpenRouter, Groq, Mistral, Cohere ou NVIDIA). Certaines offres sont gratuites mais limitées,
-d'autres payantes selon l'usage. La synchronisation, facultative, utilise ton propre projet Supabase.
-Aucune publicité, aucune mesure d'audience. L'application ne remplace pas un avis médical.
+d'autres payantes selon l'usage. Sans clé, Orion donne des réponses préparées. La synchronisation, facultative, utilise ton propre projet Supabase.
+Aucune publicité, aucune mesure d'audience, aucun abonnement. L'application ne remplace pas un avis médical.
 
-**Catégorie :** Productivité
+## Textes à copier : anglais (ajoute la langue « English (United Kingdom) » ou « English (United States) » dans « Traductions »)
+**App name**
+Orion AI: Quests & Progress
+
+**Short description**
+Turn your life into a game: daily quests, levels, an Arena and a voice coach.
+
+**Full description**
+Orion AI turns your everyday life into an adventure. Complete your quests, earn XP and level up, at your own pace.
+
+• Choose what you want to track: sport, hygiene, meals, sleep, learning, reading, savings, confidence…
+• Complete your daily quests, earn XP and rank up, from E all the way to the very hard S rank.
+• Customise your avatar and unlock titles with the gold you earn.
+• The Arena: 4 reward mini-games, including portals to explore with real monster fights.
+• Reminders and day streaks to keep you motivated.
+• Orion, your assistant (optional): it listens, speaks out loud and fills in the app for you.
+• In English or French, your choice.
+
+The assistant needs your own API key (Anthropic, Google, OpenRouter, Groq, Mistral, Cohere or NVIDIA). Some plans are free but limited,
+others are paid by usage. Without a key, Orion gives prepared answers. Optional sync uses your own Supabase project.
+No ads, no analytics, no subscription. This app is not a substitute for medical advice.
+
+**Catégorie :** Santé et remise en forme (ou Productivité)
 **Politique de confidentialité :**
 https://github.com/pelthune/Orion-AI/blob/main/PRIVACY.md
 **Lien de suppression de compte :**
 https://github.com/pelthune/Orion-AI/blob/main/PRIVACY.md#supprimer-tes-données
 
-## Images
+## Images (toutes dans ce dossier)
 - Icône 512 × 512 : `app-android/icone-512.png`
 - Bannière 1024 × 500 : `play-store/banniere.png`
-- Captures d'écran (au moins 2) : à faire sur ton téléphone, sans données personnelles (utilise un profil de test).
-  Google refuse les images dont le grand côté dépasse 2 fois le petit : recadre-les en 9:16.
+- Captures d'écran téléphone : `play-store/captures/capture-fr-*.png` (fiche française) et `capture-en-*.png` (fiche anglaise), 5 de chaque, 1080 × 1920.
+  Pour les refaire : `..\pc\node_modules\electron\dist\electron.exe captures.js` dans ce dossier.
 
 ## Questionnaire « Sécurité des données » (propositions, à vérifier : tu en es responsable)
 Les données qui quittent l'appareil (IA ou synchro, à l'initiative de l'utilisateur) sont à déclarer.
@@ -47,7 +70,7 @@ Les données qui quittent l'appareil (IA ou synchro, à l'initiative de l'utilis
 - Publicités : non.
 - Accès à l'application : tout est accessible sans identifiants. Pour tester l'assistant, une clé API est nécessaire :
   indique-le à l'équipe de vérification.
-- Contenu généré par IA : oui ; bouton « Signaler cette réponse » sous les réponses.
+- Contenu généré par IA : oui ; bouton « Signaler cette réponse » sous chaque réponse d'Orion (« Report this answer » en anglais).
 - Public visé : 15 ans et plus (ne coche aucune tranche « enfants »).
 - Classification du contenu : réponds honnêtement ; mentionne le suivi du tabac et de l'alcool (pour les réduire).
 - Santé : l'app suit sommeil, sport et consommations ; remplis la déclaration « applications de santé » si elle est demandée.
@@ -62,7 +85,7 @@ Les données qui quittent l'appareil (IA ou synchro, à l'initiative de l'utilis
 3. Activer « Play App Signing » (proposé par défaut). La clé de `app-android/signature/` devient ta clé d'envoi :
    garde-la sauvegardée et privée.
 4. Test fermé : envoyer `app-android/play/orionai.aab`, ajouter au moins 12 testeurs, les garder inscrits
-   14 jours d'affilée.
+   14 jours d'affilée (obligatoire pour les comptes personnels récents : la production n'est pas débloquée avant).
 5. Remplir la fiche et les déclarations ci-dessus.
 6. Demander l'accès à la production, puis publier.
 
@@ -71,4 +94,6 @@ Les données qui quittent l'appareil (IA ou synchro, à l'initiative de l'utilis
   Avant de passer de l'un à l'autre, active la synchro, sinon la désinstallation efface les données.
 - Chaque nouvel envoi demande un numéro de version plus grand : `$versionCode` dans `app-android/build.ps1`.
 - Connexion Google (synchro) et fonctions vocales : à vérifier sur un vrai téléphone pendant le test fermé.
+- La vérification anti-copie de l'appli laisse passer les installations faites par le Play Store (Google re-signe l'appli) :
+  si un testeur voit « Cette copie d'Orion AI a été modifiée », préviens-moi.
 - Nouveau fichier : `powershell -ExecutionPolicy Bypass -File app-android\build.ps1 -play`

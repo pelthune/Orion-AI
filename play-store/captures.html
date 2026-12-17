@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden}
+#p{position:relative;width:1080px;height:1920px;background:radial-gradient(ellipse at 50% 18%,#1b3a8a 0,#0a1450 45%,#050a2c 100%);font-family:"Segoe UI",sans-serif;color:#fff;overflow:hidden}
+#p:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#ffffff55 1px,transparent 1.5px);background-size:46px 46px;opacity:.35}
+h1{position:absolute;left:60px;right:60px;top:70px;margin:0;text-align:center;font-family:"Segoe UI Black","Segoe UI";font-weight:900;font-size:76px;line-height:1.05;text-shadow:0 0 30px rgba(90,170,255,.55)}
+h1 em{font-style:normal;color:#5fe3ff}
+.sous{position:absolute;left:80px;right:80px;top:265px;text-align:center;font-size:36px;font-weight:600;color:#d5e2ff}
+.tel{position:absolute;left:50%;top:380px;width:820px;height:1458px;transform:translateX(-50%);border-radius:56px;padding:18px;background:linear-gradient(160deg,#5fe3ff,#3a5cff 45%,#8a5cf0);box-shadow:0 0 70px rgba(95,227,255,.45)}
+.tel img{display:block;width:820px;height:1458px;border-radius:40px;object-fit:cover;object-position:top}
+</style></head><body><div id="p"><h1 id="t"></h1><div class="sous" id="s"></div><div class="tel"><img id="i"></div></div>
+<script>
+const C = {
+ fr: [["combat","Affronte des<br><em>monstres épiques</em>","4 mini-jeux dans l'Arène"],
+      ["statut","Ton personnage<br><em>évolue avec toi</em>","Niveaux, rangs, stats et avatar"],
+      ["quetes","Des quêtes<br><em>pour ta vraie vie</em>","Coche, gagne de l'XP, monte de niveau"],
+      ["orion","Orion, ton coach<br><em>qui te parle</em>","Il t'écoute, te répond et te motive"],
+      ["boutique","Débloque des avatars<br><em>avec ton or</em>","Personnalise ton héros"]],
+ en: [["combat","Fight<br><em>epic monsters</em>","4 mini-games in the Arena"],
+      ["statut","Your character<br><em>grows with you</em>","Levels, ranks, stats and avatar"],
+      ["quetes","Quests for<br><em>your real life</em>","Check them off, earn XP, level up"],
+      ["orion","Orion, the coach<br><em>who talks to you</em>","It listens, answers and motivates you"],
+      ["boutique","Unlock avatars<br><em>with your gold</em>","Customise your hero"]]};
+const q = new URLSearchParams(location.search), L = q.get("l"), n = +q.get("n"), c = C[L][n];
+document.getElementById("t").innerHTML = c[1]; document.getElementById("s").textContent = c[2];
+const i = document.getElementById("i"); i.onload = () => document.title = "pret"; i.src = `captures-brutes/${L}/c-${c[0]}.png`;
+window.NOM = `capture-${L}-${n + 1}-${c[0]}`;
+</script></body></html>
