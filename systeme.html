@@ -1328,13 +1328,16 @@ const PORTRAIT_EXCL = [
   {k:"avatar-conquerant", n:"Conquérant des abysses", how:"Fermer un portail de rang S dans l'Arène", ok:()=>typeof arcCleared === "function" && arcCleared("S")},
   {k:"avatar-erudit", n:"Érudit", how:"8 bonnes réponses sur 10 au quiz de l'Arène", ok:()=>typeof arcBest === "function" && arcBest("quiz") >= 8}
 ].filter(x=>ART[x.k]);
-// Version féminine d'un portrait exclusif : même nom + « -f » (si l'image existe), sinon le même portrait pour tous.
-const exclOf = k => PORTRAIT_EXCL.find(x=>x.k === k || x.k + "-f" === k);
-const exclKey = (x, g) => g === "f" && ART[x.k + "-f"] ? x.k + "-f" : x.k;
-const portraitOk = k => PORTRAITS.includes(k) || (!!ART[k] && PORTRAIT_EXCL.some(x=>(x.k === k || x.k + "-f" === k) && x.ok()));
+// Variantes d'un portrait exclusif : « -f » pour la version féminine, « -fonce » pour la peau foncée (Teinte 7),
+// « -f-fonce » pour les deux. Une variante absente laisse la place à la suivante, jusqu'au portrait de base.
+const EXCL_VAR = ["", "-f", "-fonce", "-f-fonce"];
+const exclOf = k => PORTRAIT_EXCL.find(x=>EXCL_VAR.some(v=>x.k + v === k));
+const exclKey = (x, g, look) => { const dark = !!look && skinGroup(look.skin) === "f";
+  return (g === "f" ? (dark ? ["-f-fonce", "-f"] : ["-f"]) : (dark ? ["-fonce"] : [])).map(v=>x.k + v).find(k=>ART[k]) || x.k; };
+const portraitOk = k => PORTRAITS.includes(k) || (!!ART[k] && PORTRAIT_EXCL.some(x=>EXCL_VAR.some(v=>x.k + v === k) && x.ok()));
 // Genre des portraits (prompts de PROMPTS-DALLE3.md) : numéros impairs = hommes, pairs = femmes.
 // "" = pour les deux (exclusifs sans version féminine, ou portrait sans genre connu).
-function portraitGender(k){ const m = /^avatar-(\d+)$/.exec(k); if(m) return +m[1] % 2 ? "m" : "f"; if(/^avatar-.+-f$/.test(k)) return "f"; return ""; }
+function portraitGender(k){ const m = /^avatar-(\d+)$/.exec(k); if(m) return +m[1] % 2 ? "m" : "f"; if(/^avatar-.+-f(-fonce)?$/.test(k)) return "f"; return ""; }
 const bodyG = look => (look || {}).body === "f" ? "f" : "m";
 const AURA_GLOW = {azur:"#58b8ff", violette:"#a56bff", doree:"#ffc861", flammes:"#ff7a2f", monarque:"#7b2bff", ombre:"#5a2bb0"};
 // Portrait choisi (illustration) pour le profil, ou "" pour l'avatar pixel (LPC).
@@ -1359,7 +1362,7 @@ function portraitOf(look){
   const p = (S.avatar || {}).portrait; if(p === "dessin") return "";
   const cur = avatarLook(), L = look || cur, g = bodyG(L);
   if(p && ART[p] && portraitOk(p)){
-    const ex = exclOf(p); if(ex) return exclKey(ex, g);
+    const ex = exclOf(p); if(ex) return exclKey(ex, g, L);
     const pg = portraitGender(p); if(portraitAuto(L) === portraitAuto(cur) && (!pg || pg === g)) return p;
   }
   return portraitAuto(L);
@@ -1369,7 +1372,7 @@ function portraitOf(look){
 function portraitSync(prev){
   const a = S.avatar; if(!a || !a.portrait || a.portrait === "dessin") return;
   const now = avatarLook(), ex = exclOf(a.portrait);
-  if(ex){ a.portrait = exclKey(ex, bodyG(now)); return; }
+  if(ex){ a.portrait = exclKey(ex, bodyG(now), now); return; }
   const pg = portraitGender(a.portrait);
   if((prev && portraitAuto(prev) !== portraitAuto(now)) || (pg && pg !== bodyG(now))) delete a.portrait;
 }
@@ -1524,7 +1527,7 @@ function vBoutique(){
       <button class="btn" type="button" data-act="av-buy" ${sh.gold < tryOpt[2] ? "disabled" : ""}>Acheter</button><button class="btn ghost" type="button" data-act="av-cancel">Retirer</button></div>` : "";
   const pc = portraitOf();
   const g = bodyG(shown);
-  const portraits = PORTRAITS.length ? `<div class="label" style="margin-top:10px">Portrait</div><div class="pgrid" style="margin-top:6px">${PORTRAITS.filter(k=>{ const pg = portraitGender(k); return !pg || pg === g; }).map(k=>`<button type="button" data-act="portrait" data-k="${k}" aria-pressed="${pc === k}" aria-label="Portrait ${k.slice(7)}"><img src="${art(k)}" alt=""></button>`).join("")}${PORTRAIT_EXCL.map(x=>{ const ok = x.ok(), xk = exclKey(x, g);
+  const portraits = PORTRAITS.length ? `<div class="label" style="margin-top:10px">Portrait</div><div class="pgrid" style="margin-top:6px">${PORTRAITS.filter(k=>{ const pg = portraitGender(k); return !pg || pg === g; }).map(k=>`<button type="button" data-act="portrait" data-k="${k}" aria-pressed="${pc === k}" aria-label="Portrait ${k.slice(7)}"><img src="${art(k)}" alt=""></button>`).join("")}${PORTRAIT_EXCL.map(x=>{ const ok = x.ok(), xk = exclKey(x, g, shown);
       return `<button type="button" data-act="portrait" data-k="${xk}" aria-pressed="${pc === xk}" aria-label="${esc(x.n)}${ok ? "" : " (verrouillé)"}" title="${esc(x.n + " · " + (ok ? "exclusif" : x.how))}" style="position:relative;${ok ? "border-color:var(--gold)" : ""}"><img src="${art(xk)}" alt="" style="${ok ? "" : "filter:grayscale(1) brightness(.35)"}">${ok ? "" : `<span style="position:absolute;inset:0;display:grid;place-items:center;font-size:22px">🔒</span>`}</button>`; }).join("")}</div>
     <div class="btns" style="margin-top:8px"><button class="btn ghost" type="button" data-act="portrait" data-k="dessin" aria-pressed="${!pc}" style="${!pc ? "border-color:var(--glow);background:rgba(88,184,255,.18)" : ""}">${LPC ? "Avatar pixel, comme en combat" : "Avatar dessiné, pièce par pièce"}</button></div>
     <p style="margin:6px 0 0;font-size:12px;color:var(--mute)">${!pc ? "" : LPC ? "Le portrait s'affiche dans ton profil, avec ton aura. En combat, c'est ton avatar pixel qui se bat : coiffure, tenue, arme et accessoire se choisissent ci-dessous." : "L'aura s'affiche autour du portrait. Les accessoires se posent sur le portrait et sur ta vue de dos en combat."}</p>` : "";

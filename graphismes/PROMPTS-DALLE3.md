@@ -131,6 +131,33 @@ Pas de vue de dos à faire : en combat, c'est l'avatar pixel.
 **avatar-erudit-f.png** · Érudite de l'Arène, version féminine
 > Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, glowing cyan magical rim light, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, wise calm expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. A young woman scholar with round glasses and dark hair tied in a neat low bun, wearing a dark academic coat with glowing cyan runes, an open floating book of light beside the shoulder.
 
+### Portraits exclusifs, versions peau noire (faits et intégrés le 2026-12-17, version 3.10)
+
+Mêmes tenues, mêmes couleurs que les exclusifs existants : on reconnaît la récompense au premier coup d'œil.
+Seuls la peau (foncée, comme avatar-03, 11, 18 et 20) et les cheveux changent.
+Enregistre chaque image sous son nom dans `graphismes/a-integrer/3.10/`. Pas de vue de dos à faire.
+Une fois les images prêtes, je fais en sorte que l'appli les montre quand l'avatar pixel a la peau foncée (Teinte 7).
+
+**avatar-monarque-fonce.png** · Monarque, peau noire
+> Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, intense violet and black magical aura, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, cold confident expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. A mysterious young Black man ruler with deep dark brown skin, glowing violet eyes and short black twists, wearing an ornate black armored coat with a dark violet cape, violet shadow flames rising behind the shoulders.
+
+**avatar-conquerant-fonce.png** · Conquérant des abysses, peau noire
+> Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, glowing golden magical rim light, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, determined expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. A battle-worn young Black man hunter with deep dark brown skin, short cropped black hair with a fade and a small scar across the cheek, wearing black and gold armor with a torn dark cape, faint golden cracks of light in the armor.
+
+**avatar-erudit-fonce.png** · Érudit de l'Arène, peau noire
+> Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, glowing cyan magical rim light, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, wise calm expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. A young Black man scholar with deep dark brown skin, round glasses and short neat black coily hair, wearing a dark academic coat with glowing cyan runes, an open floating book of light beside the shoulder.
+
+Versions féminines (facultatives, pour que les joueuses à la peau foncée aient aussi les leurs) :
+
+**avatar-monarque-f-fonce.png** · Monarque, femme, peau noire
+> Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, intense violet and black magical aura, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, cold confident expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. A mysterious young Black woman ruler with deep dark brown skin, glowing violet eyes and long black locs, wearing a slim ornate black tiara with a violet gem, an ornate black armored coat with a dark violet cape, violet shadow flames rising behind the shoulders.
+
+**avatar-conquerant-f-fonce.png** · Conquérante des abysses, femme, peau noire
+> Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, glowing golden magical rim light, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, determined expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. A battle-worn young Black woman hunter with deep dark brown skin, black box braids tied back and a small scar across the cheek, wearing black and gold armor with a torn dark cape, faint golden cracks of light in the armor.
+
+**avatar-erudit-f-fonce.png** · Érudite de l'Arène, femme, peau noire
+> Original dark fantasy anime game character portrait, cel-shaded with soft painterly lighting, crisp clean line art, glowing cyan magical rim light, high detail face, head and shoulders, centered, slight three-quarter view, looking at the viewer, wise calm expression, plain flat solid dark navy background (#0B1020), no text, no logo, no frame, no watermark. A young Black woman scholar with deep dark brown skin, round glasses and natural coily black hair in a neat low bun, wearing a dark academic coat with glowing cyan runes, an open floating book of light beside the shoulder.
+
 ### Avatars vus de dos (pour les combats, comme dans Pokémon)
 
 Pendant un combat, ton avatar apparaîtra **de dos, en bas à gauche**, face au monstre.
