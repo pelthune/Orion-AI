@@ -117,7 +117,7 @@ const MODELS = {
   openrouter:{id:"openrouter/free", label:"OpenRouter (gratuit)", provider:"openrouter"},
   geminilibre:{label:"Google Gemini (gratuit)", provider:"geminilibre"},
   groq:{label:"Groq (gratuit)", provider:"groq"},
-  mistral:{label:"Mistral (offre gratuite)", provider:"mistral"},
+  mistral:{label:"Mistral (crédit nécessaire)", provider:"mistral"},
   cohere:{label:"Cohere (clé d'essai gratuite)", provider:"cohere"},
   nvidia:{label:"NVIDIA (essai gratuit)", provider:"nvidia"}
 };

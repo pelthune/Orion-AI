@@ -159,3 +159,17 @@ Tu as la puissance conseillée ({0}) : environ {1} % de chances de victoire.	You
 Prochain palier : {0}	Next tier: {0}
 Chaque rang a plusieurs paliers, à fermer dans l'ordre : le % indique où se situe le portail entre son rang et le suivant (E · 50 % = à mi-chemin entre E et D). Sous chaque palier, tes chances de victoire avec tes stats actuelles. Chaque entrée : {0}.	Each rank has several tiers, to clear in order: the % shows where the portal sits between its rank and the next one (E · 50 % = halfway between E and D). Under each tier, your chance to win with your current stats. Each entry: {0}.
 Changer de portrait	Change portrait
+❓ Aide	❓ Help
+Aide	Help
+❓ Aide : connecter l'IA, questions fréquentes	❓ Help: connect the AI, FAQ
+Tous les thèmes	All themes
+Thème	Theme
+facile	easy
+moyenne	medium
+difficile	hard
+Questions d'Orion	Orion's questions
+Difficulté adaptée à ton rang {0} : {1} faciles, {2} moyennes, {3} difficiles.	Difficulty matched to your rank {0}: {1} easy, {2} medium, {3} hard.
+Mistral (crédit nécessaire)	Mistral (credit needed)
+Entreprise française. Attention : une clé gratuite ne peut plus utiliser les modèles (erreur 402), il faut du crédit.	French company. Careful: a free key can no longer use the models (error 402), credit is needed.
+Clé d'essai gratuite, limitée (environ 20 messages par minute et un quota par mois), usage personnel seulement.	Free trial key, limited (about 20 messages a minute and a monthly quota), personal use only.
+Crée une clé API, puis copie-la tout de suite (elle ne s'affiche qu'une fois). Il faut du crédit sur ton compte Mistral.	Create an API key, then copy it right away (it is only shown once). Your Mistral account needs credit.
