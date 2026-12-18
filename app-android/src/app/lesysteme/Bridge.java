@@ -13,7 +13,9 @@ import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.provider.CalendarContract;
+import android.provider.Settings;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -530,7 +532,14 @@ public class Bridge {
 
     // ---------------------------------------------------------------- micro (reconnaissance vocale du téléphone)
 
-    /** Événements renvoyés : __nativeDict(type, texte) avec type = ready | partial | final | end | error. */
+    /** Réglage « Supprimer les animations » du téléphone (échelle de durée des animations à 0). */
+    @JavascriptInterface
+    public boolean animationsReduites() {
+        try { return Settings.Global.getFloat(act.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f; }
+        catch (Exception e) { return false; }
+    }
+
+    /** Événements renvoyés : __nativeDict(type, texte) avec type = ready | partial | final | end | error | rms (volume du micro). */
     @JavascriptInterface
     public void startListening() {
         if (!permis(Manifest.permission.RECORD_AUDIO)) {
@@ -546,11 +555,18 @@ public class Bridge {
             // Un nouveau service à chaque écoute : évite les erreurs « occupé » ou « client » d'une écoute précédente.
             if (reco != null) { try { reco.cancel(); reco.destroy(); } catch (Exception ignored) { } reco = null; }
             final boolean[] pret = {false};
+            final long[] dernierVolume = {0}; // dernier envoi du volume à la page (ms depuis le démarrage)
             reco = SpeechRecognizer.createSpeechRecognizer(act);
             reco.setRecognitionListener(new RecognitionListener() {
                 @Override public void onReadyForSpeech(Bundle b) { pret[0] = true; js("__nativeDict", "ready", ""); }
                 @Override public void onBeginningOfSpeech() { }
-                @Override public void onRmsChanged(float v) { }
+                // Volume du micro pour le halo d'Orion : au plus un envoi toutes les 100 ms (10 par seconde).
+                @Override public void onRmsChanged(float v) {
+                    long t = SystemClock.uptimeMillis();
+                    if (t - dernierVolume[0] < 100) return;
+                    dernierVolume[0] = t;
+                    js("__nativeDict", "rms", String.valueOf(Math.round(v * 10) / 10f));
+                }
                 @Override public void onBufferReceived(byte[] b) { }
                 @Override public void onEndOfSpeech() { }
                 @Override public void onError(int err) {

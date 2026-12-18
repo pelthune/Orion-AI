@@ -21,6 +21,8 @@ const nid = () => "n" + (++seq) + "-" + Date.now();
 const httpWait = {};
 window.__nativeHttp = (id, status, body) => { const w = httpWait[id]; if(w){ delete httpWait[id]; w({status, body}); } };
 const DESKTOP = !!N.desktop; // version PC (Electron) : pas de micro, de voix ni d'agenda du téléphone
+// Réglage « Supprimer les animations » du téléphone : la page coupe ses animations (classe reduce-motion).
+try{ if(typeof N.animationsReduites === "function" && N.animationsReduites()) document.documentElement.classList.add("reduce-motion"); }catch(e){}
 function http(method, url, headers, body, keyProvider){
   if(N.httpAsync) return N.httpAsync(method, url, headers || {}, body == null ? "" : (typeof body === "string" ? body : JSON.stringify(body)), keyProvider || "");
   return new Promise(res => {
@@ -563,7 +565,7 @@ sample.limits = async () => ({maxPromptBytes:262144, tools:{maxCount:40}, modelT
 sample.json = async (input, opts) => { const r = await sample(input, opts); const m = r.text.match(/[\[{][\s\S]*[\]}]/); if(!m) throw {code:"invalid_json", message:"Pas de JSON.", text:r.text}; return JSON.parse(m[0]); };
 
 /* ---------------- micro (reconnaissance vocale du téléphone) ---------------- */
-const dh = {partial:[], final:[], state:[]};
+const dh = {partial:[], final:[], state:[], level:[]};
 let dState = "idle", dStart = null, dStopping = false;
 const off = (arr, f) => () => { const i = arr.indexOf(f); if(i >= 0) arr.splice(i, 1); };
 function setDState(s, reason){ dState = s; dh.state.forEach(f => { try{ f(reason ? {state:s, reason} : {state:s}); }catch(e){} }); }
@@ -571,6 +573,7 @@ window.__nativeDict = (type, text) => {
   if(type === "ready"){ setDState("listening"); if(dStart){ dStart.res(); dStart = null; } }
   else if(type === "partial") dh.partial.forEach(f => f({text}));
   else if(type === "final"){ dh.partial.forEach(f => f({text:""})); if(text) dh.final.forEach(f => f({text:" " + text})); }
+  else if(type === "rms"){ const v = Math.min(1, Math.max(0, (parseFloat(text) + 2) / 12)); if(isFinite(v)) dh.level.forEach(f => { try{ f({level:v}); }catch(e){} }); } // volume du micro, ramené de 0 à 1
   else if(type === "end"){ const r = dStopping ? "stopped" : "viewer_stopped"; dStopping = false; setDState("idle", r); }
   else if(type === "error"){
     const reason = text === "permission" ? "dismissed" : text === "unavailable" ? "unavailable" : text === "nomatch" ? "viewer_stopped" : "upstream_error";
@@ -588,6 +591,7 @@ const DICT = {
   active(){ return dState !== "idle"; },
   onPartial(f){ dh.partial.push(f); return off(dh.partial, f); },
   onFinal(f){ dh.final.push(f); return off(dh.final, f); },
+  onLevel(f){ dh.level.push(f); return off(dh.level, f); }, // volume du micro (0 à 1), au plus 10 fois par seconde
   onState(f){ dh.state.push(f); return off(dh.state, f); }
 };
 
