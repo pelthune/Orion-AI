@@ -836,11 +836,17 @@ window.claude = {
     return null; // tts, desktop… : la page utilise la voix du téléphone via speechSynthesis
   }
 };
+/* ---------------- sauvegarde de la partie : sélecteur de fichiers du téléphone ---------------- */
+let fileWait = null;
+window.__nativeFile = (etat, texte) => { const w = fileWait; fileWait = null; if(w) w({etat, texte}); };
+function fileCall(go){ return new Promise(res => { if(fileWait) fileWait({etat:"cancel", texte:""}); fileWait = res; try{ go(); }catch(e){ fileWait = null; res({etat:"error", texte:""}); } }); }
 window.SystemeApp = {
   native:true,
   desktop:DESKTOP,
   minimize:() => { if(N.minimize) N.minimize(); },
   quit:() => { if(N.quit) N.quit(); },
+  saveFile:N.saveFile ? (name, text) => fileCall(() => N.saveFile(String(name), String(text))).then(r => r.etat) : null,
+  openFile:N.openFile ? () => fileCall(() => N.openFile()) : null,
   hasKey:p => N.hasKey(kp(p || MODELS[modelChoice()].provider)),
   setKey:(p, k) => N.setKey(kp(p), String(k || "").trim()),
   clearKey:p => N.clearKey(kp(p)),

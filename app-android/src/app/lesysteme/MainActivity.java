@@ -59,12 +59,15 @@ public class MainActivity extends Activity {
 
     static final int REQ_PERMS = 41;
     static final int REQ_DICTEE = 42;
+    static final int REQ_ENREGISTRER = 43; // sauvegarde de la partie : choisir où écrire le fichier
+    static final int REQ_OUVRIR = 44;      // sauvegarde de la partie : choisir le fichier à importer
     private static final int FOND = 0xFF04060C;
 
-    /** Retour de la fenêtre de dictée Google (secours du micro). */
+    /** Retour de la fenêtre de dictée Google (secours du micro) et du sélecteur de fichiers (sauvegarde de la partie). */
     @Override
     protected void onActivityResult(int code, int resultat, Intent data) {
         super.onActivityResult(code, resultat, data);
+        if ((code == REQ_ENREGISTRER || code == REQ_OUVRIR) && bridge != null) { bridge.resultatFichier(code, resultat, data); return; }
         if (code != REQ_DICTEE || bridge == null) return;
         java.util.ArrayList<String> r = resultat == RESULT_OK && data != null
                 ? data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS) : null;

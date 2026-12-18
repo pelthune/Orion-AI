@@ -622,6 +622,84 @@ public class Bridge {
     @JavascriptInterface
     public void stopListening() { act.runOnUiThread(() -> { if (reco != null) reco.stopListening(); }); }
 
+    // ---------------------------------------------------------------- sauvegarde de la partie (fichier choisi par le joueur)
+
+    private static final int MAX_FICHIER = 20 * 1024 * 1024;
+    private volatile String aEnregistrer = null;
+
+    /** Enregistre la sauvegarde (texte JSON préparé par la page, sans clé API) là où le joueur le choisit.
+     *  Réponse : window.__nativeFile("saved" | "cancel" | "error", ""). */
+    @JavascriptInterface
+    public void saveFile(String nom, String contenu) {
+        aEnregistrer = contenu;
+        act.runOnUiThread(() -> {
+            Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("application/json");
+            i.putExtra(Intent.EXTRA_TITLE, nom == null ? "orion.json" : nom);
+            try { act.startActivityForResult(i, MainActivity.REQ_ENREGISTRER); }
+            catch (Exception e) { aEnregistrer = null; js("__nativeFile", "error", ""); }
+        });
+    }
+
+    /** Ouvre un fichier choisi par le joueur. Réponse : window.__nativeFile("opened", texte) ou ("cancel" | "toobig" | "error", ""). */
+    @JavascriptInterface
+    public void openFile() {
+        act.runOnUiThread(() -> {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("*/*");
+            try { act.startActivityForResult(i, MainActivity.REQ_OUVRIR); }
+            catch (Exception e) { js("__nativeFile", "error", ""); }
+        });
+    }
+
+    /** Retour du sélecteur de fichiers (MainActivity.onActivityResult). */
+    void resultatFichier(int code, int resultat, Intent data) {
+        final Uri uri = resultat == android.app.Activity.RESULT_OK && data != null ? data.getData() : null;
+        if (code == MainActivity.REQ_ENREGISTRER) {
+            final String contenu = aEnregistrer;
+            aEnregistrer = null;
+            if (uri == null || contenu == null) { js("__nativeFile", "cancel", ""); return; }
+            pool.execute(() -> {
+                OutputStream o = null;
+                try {
+                    try { o = act.getContentResolver().openOutputStream(uri, "wt"); }
+                    catch (Exception e) { o = act.getContentResolver().openOutputStream(uri, "w"); }
+                    if (o == null) throw new java.io.IOException("flux");
+                    o.write(contenu.getBytes(StandardCharsets.UTF_8));
+                    o.flush();
+                    js("__nativeFile", "saved", "");
+                } catch (Exception e) {
+                    js("__nativeFile", "error", "");
+                } finally {
+                    if (o != null) try { o.close(); } catch (Exception ignored) { }
+                }
+            });
+            return;
+        }
+        if (uri == null) { js("__nativeFile", "cancel", ""); return; }
+        pool.execute(() -> {
+            InputStream in = null;
+            try {
+                in = act.getContentResolver().openInputStream(uri);
+                if (in == null) throw new java.io.IOException("flux");
+                ByteArrayOutputStream b = new ByteArrayOutputStream();
+                byte[] buf = new byte[65536];
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    b.write(buf, 0, n);
+                    if (b.size() > MAX_FICHIER) { js("__nativeFile", "toobig", ""); return; }
+                }
+                js("__nativeFile", "opened", new String(b.toByteArray(), StandardCharsets.UTF_8));
+            } catch (Exception e) {
+                js("__nativeFile", "error", "");
+            } finally {
+                if (in != null) try { in.close(); } catch (Exception ignored) { }
+            }
+        });
+    }
+
     // ---------------------------------------------------------------- agenda du téléphone (comptes Google inclus)
 
     /** Liste les rendez-vous entre deux instants (ms). Réponse : __nativeCal(id, ok, json). */
