@@ -45,7 +45,11 @@ $env:JAVA_HOME = $jdk
 $env:Path = "$jdk\bin;$env:Path"
 $utf8 = New-Object System.Text.UTF8Encoding $false
 
-function Run($exe, [string[]]$a) { & $exe @a; if ($LASTEXITCODE -ne 0) { throw "Échec : $exe $($a -join ' ')" } }
+# En cas d'échec, la commande est affichée sans les mots de passe (pass:…, -storepass, -keypass).
+function Run($exe, [string[]]$a) { & $exe @a; if ($LASTEXITCODE -ne 0) {
+  $vu = @(); $cache = $false
+  foreach ($x in $a) { if ($cache) { $vu += "***"; $cache = $false } elseif ($x -in "-storepass", "-keypass") { $vu += $x; $cache = $true } elseif ($x -like "pass:*") { $vu += "pass:***" } else { $vu += $x } }
+  throw "Échec : $exe $($vu -join ' ')" } }
 
 if (Test-Path $out) { Remove-Item -Recurse -Force $out }
 New-Item -ItemType Directory -Force "$out\classes", "$out\dex", "$out\gen", "$out\assets" | Out-Null

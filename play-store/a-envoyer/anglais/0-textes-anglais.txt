@@ -1,0 +1,25 @@
+===== NOM DE L'APPLICATION =====
+
+Orion AI
+
+
+===== BRÈVE DESCRIPTION =====
+
+Turn your life into a game: daily quests, levels, an Arena and a voice coach.
+
+
+===== DESCRIPTION COMPLÈTE (copie tout ce qui est en dessous) =====
+
+Orion AI turns your everyday life into an adventure. Complete your quests, earn XP and level up, at your own pace.
+
+• Choose what you want to track: sport, hygiene, meals, sleep, learning, reading, savings, confidence…
+• Complete your daily quests, earn XP and rank up, from E all the way to the very hard S rank.
+• Customise your avatar and unlock titles with the gold you earn.
+• The Arena: 4 reward mini-games, including portals to explore with real monster fights.
+• Reminders and day streaks to keep you motivated.
+• Orion, your assistant (optional): it listens, speaks out loud and fills in the app for you.
+• In English or French, your choice.
+
+The assistant needs your own API key (Anthropic, Google, OpenRouter, Groq, Mistral, Cohere or NVIDIA). Some plans are free but limited, others are paid by usage. Without a key, Orion gives prepared answers. Optional sync uses your own Supabase project.
+
+No ads, no analytics, no subscription. This app is not a substitute for medical advice.

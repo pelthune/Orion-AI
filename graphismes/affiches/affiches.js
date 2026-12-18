@@ -1,0 +1,28 @@
+// Textes des affiches. art = hauteur (en px sur 1536) où s'arrête le dessin.
+window.AFFICHES = [
+  { img: "75.webp", art: 905, nom: "affiche-1-aventure",
+    titre: "Ta vie devient<br><em>ton aventure.</em>",
+    sous: "Transforme ton quotidien en jeu vidéo : réussis tes quêtes, gagne de l'XP, monte de niveau.",
+    points: ["Des quêtes du quotidien faites pour toi", "Ton personnage évolue avec toi", "4 mini-jeux dans l'Arène"],
+    accroche: "Commence au niveau 1 dès aujourd'hui !" },
+  { img: "74.webp", art: 1040, nom: "affiche-2-ensemble",
+    titre: "Chacun progresse<br><em>à son rythme.</em>",
+    sous: "Pas de compétition, pas de jugement : juste toi, un peu mieux chaque jour.",
+    points: ["Des petits défis faciles à réussir", "Orion te parle à voix haute", "Gratuit, en français ou en anglais"] },
+  { img: "71.webp", art: 1060, nom: "affiche-3-quetes",
+    titre: "Chaque petite victoire<br><em>compte.</em>",
+    sous: "Boire de l'eau, marcher, lire, bien dormir… Tu coches, tu gagnes de l'XP !",
+    points: ["Des rappels pour ne rien oublier", "Des séries de jours qui motivent", "Des récompenses à débloquer"] },
+  { img: "72.webp", art: 1000, nom: "affiche-4-voix",
+    titre: "Parle à Orion.<br><em>Il te répond.</em>",
+    sous: "Ton assistant à la voix : pose une question, demande un conseil, il t'écoute et te parle.",
+    points: ["Pas besoin d'écrire : tu parles", "En français ou en anglais", "Toujours là pour te motiver"] },
+  { img: "73.webp", art: 1000, nom: "affiche-5-coach",
+    titre: "Un coach dans ta poche,<br><em>jour et nuit.</em>",
+    sous: "Un coup de mou ? Orion t'encourage et t'aide à repartir du bon pied.",
+    points: ["Des idées pour bien remplir ta journée", "Tes données restent sur ton appareil", "Sans publicité"] },
+  { img: "70.webp", art: 1000, nom: "affiche-6-gratuit",
+    titre: "100 % gratuit.<br><em>Sur téléphone et PC.</em>",
+    sous: "Installe Orion AI en une minute et lance ta première quête.",
+    points: ["Android 8 ou plus récent", "Windows 10 et 11", "Sans pub, sans abonnement"] }
+];

@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8">
+<script src="qr.js"></script><script src="affiches.js"></script>
+<style>
+html,body{margin:0;width:1024px;height:1536px;overflow:hidden;background:#070b3c}
+#p{position:relative;width:1024px;height:1536px;font-family:"Segoe UI",sans-serif;color:#fff}
+#img{position:absolute;left:0;top:0;width:1024px;height:1536px}
+#fondu{position:absolute;left:0;right:0}
+#bloc{position:absolute;left:52px;right:52px;bottom:30px;display:flex;flex-direction:column}
+h1{margin:0;font-family:"Segoe UI Black","Segoe UI",sans-serif;font-weight:900;font-size:58px;line-height:1.02;letter-spacing:-.5px;text-shadow:0 0 24px rgba(80,170,255,.45)}
+h1 em{font-style:normal;color:#5fe3ff}
+.sous{margin:14px 0 0;font-size:27px;line-height:1.28;color:#e4ecff;font-weight:600}
+ul{list-style:none;margin:16px 0 0;padding:0}
+li{font-size:27px;font-weight:700;line-height:1.5;display:flex;align-items:center;gap:14px}
+li b{flex:none;width:34px;height:34px;border-radius:50%;background:#2fdc7a;color:#062a14;font-size:24px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px rgba(47,220,122,.6)}
+.acc{margin-top:10px;font-size:26px;font-weight:800;color:#ffd75e}
+.rang{display:flex;align-items:center;gap:24px;margin-top:6px}
+.g{flex:1}
+.pied{flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 14px 10px;border-radius:20px;background:rgba(20,40,120,.55);border:2px solid rgba(95,227,255,.6);box-shadow:0 0 30px rgba(95,227,255,.3)}
+.qr{width:168px;height:168px;border-radius:10px;overflow:hidden;background:#fff}
+.qr svg{width:100%;height:100%;display:block}
+.t1{font-family:"Segoe UI Black","Segoe UI";font-weight:900;font-size:27px;color:#5fe3ff;line-height:1;letter-spacing:.5px}
+.url{margin-top:16px;padding-top:12px;border-top:2px solid rgba(95,227,255,.35);font-size:22px;font-weight:600;color:#c9d6ff;text-align:center}
+.url b{color:#fff}
+</style></head><body><div id="p">
+<img id="img"><div id="fondu"></div>
+<div id="bloc"><h1 id="titre"></h1><p class="sous" id="sous"></p>
+<div class="rang"><div class="g"><ul id="pts"></ul><div class="acc" id="acc"></div></div>
+<div class="pied"><div class="qr" id="qr"></div><div class="t1">SCANNE-MOI</div></div></div>
+<div class="url"><b>Télécharge gratuitement</b> · github.com/pelthune/Orion-AI · Android &amp; Windows</div>
+</div></div>
+<script>
+const Q0 = new URLSearchParams(location.search), a = window.A = AFFICHES[+(Q0.get("n") || 0)];
+if (Q0.get("zoom")) document.documentElement.style.zoom = Q0.get("zoom");
+document.getElementById("img").src = "images/" + a.img;
+document.getElementById("titre").innerHTML = a.titre;
+document.getElementById("sous").textContent = a.sous;
+document.getElementById("pts").innerHTML = a.points.map(t => `<li><b>✓</b>${t}</li>`).join("");
+const acc = document.getElementById("acc"); if (a.accroche) acc.textContent = a.accroche; else acc.remove();
+document.getElementById("qr").innerHTML = QR.svg("https://github.com/pelthune/Orion-AI/releases/latest", "#0a1040", "#fff", 3);
+const im = document.getElementById("img");
+im.onload = () => {
+  // Couleur du bas de l'image, pour un fondu sans raccord.
+  const c = document.createElement("canvas"); c.width = 1024; c.height = 1536; const g = c.getContext("2d"); g.drawImage(im, 0, 0, 1024, 1536);
+  const px = g.getImageData(20, 1500, 1, 1).data, col = `rgb(${px[0]},${px[1]},${px[2]})`;
+  document.body.style.background = col;
+  const f = document.getElementById("fondu"); f.style.top = (a.art - 110) + "px"; f.style.bottom = "0";
+  f.style.background = `linear-gradient(to bottom, rgba(${px[0]},${px[1]},${px[2]},0) 0, ${col} 110px, ${col} 100%)`;
+  // Le texte ne doit pas monter sur le dessin.
+  const b = document.getElementById("bloc"); window.DEBORDE = Math.round(a.art - 20 - b.offsetTop);
+  document.title = "pret";
+};
+</script></body></html>

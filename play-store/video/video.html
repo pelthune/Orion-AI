@@ -1,0 +1,229 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head><body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+"use strict";
+// Vidéo de présentation d'Orion AI : 30 s, 1920 × 1080, musique synthétisée (128 BPM, 16 mesures).
+const W = 1920, H = 1080, BAR = 60 / 128 * 4, BEAT = BAR / 4, DUREE = 30;
+const cv = document.getElementById("c"), g = cv.getContext("2d");
+const IMG = "../../graphismes/web/img/", BRUT = "../captures-brutes/fr/";
+const SRC = {
+  quetes: BRUT + "c-quetes.png", statut: BRUT + "c-statut.png", combat: BRUT + "c-combat.png", orion: BRUT + "c-orion.png", boutique: BRUT + "c-boutique.png",
+  heros: "../../graphismes/affiches/images/75.webp", dos: IMG + "avatar-01-dos.png",
+  grotte: IMG + "decor-e-grottes.jpg", abysses: IMG + "decor-s-abysses.jpg", forge: IMG + "decor-a-forge.jpg",
+  m1: IMG + "monstre-e-gobelin.png", m2: IMG + "monstre-e-loup-gris.png", m3: IMG + "monstre-d-araignee-geante.png", m4: IMG + "monstre-a-wyverne.png", m5: IMG + "monstre-s-boss-roi-des-abysses.png",
+};
+["e", "d", "c", "b", "a", "s"].forEach(r => SRC["r" + r] = IMG + "rang-" + r + ".png");
+for (let i = 1; i <= 12; i++) SRC["a" + i] = IMG + "avatar-" + String(i).padStart(2, "0") + ".jpg";
+const I = {};
+const charge = Promise.all(Object.entries(SRC).map(([k, s]) => new Promise(r => { const im = new Image(); im.onload = () => { I[k] = im; r(); }; im.onerror = () => { console.error("image manquante", s); r(); }; im.src = s; })));
+
+// ---------- outils de dessin ----------
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lin = (t, a, b) => clamp((t - a) / (b - a));
+const eOut = x => 1 - Math.pow(1 - x, 3);
+const eBack = x => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const eIn = x => x * x * x;
+function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function cover(im, x, y, w, h, fy = .5) { if (!im) return; const s = Math.max(w / im.width, h / im.height), iw = im.width * s, ih = im.height * s; g.drawImage(im, x + (w - iw) / 2, y + (h - ih) * fy, iw, ih); }
+function texte(t, x, y, taille, coul = "#fff", align = "left", poids = "900", famille = '"Segoe UI Black","Segoe UI",sans-serif', lueur = "rgba(90,180,255,.8)") {
+  g.font = `${poids} ${taille}px ${famille}`; g.textAlign = align; g.textBaseline = "alphabetic";
+  g.shadowColor = lueur; g.shadowBlur = taille * .35; g.fillStyle = coul; g.fillText(t, x, y); g.shadowBlur = 0;
+}
+// Texte en deux lignes (blanc puis cyan), qui arrive en glissant.
+function titre(l1, l2, x, y, t0, t, taille = 92, align = "left") {
+  const a = eOut(lin(t, t0, t0 + .45)), b = eOut(lin(t, t0 + .15, t0 + .6));
+  g.save(); g.globalAlpha = a; texte(l1, x - (1 - a) * 80 * (align === "left" ? 1 : 0), y, taille, "#fff", align); g.restore();
+  g.save(); g.globalAlpha = b; texte(l2, x - (1 - b) * 80 * (align === "left" ? 1 : 0), y + taille * 1.08, taille, "#5fe3ff", align); g.restore();
+}
+function sous(s, x, y, t0, t, taille = 40, align = "left") { const a = eOut(lin(t, t0, t0 + .5)); g.save(); g.globalAlpha = a; texte(s, x, y + (1 - a) * 20, taille, "#d6e3ff", align, "600", '"Segoe UI",sans-serif', "rgba(0,0,0,.6)"); g.restore(); }
+// Fond étoilé animé.
+const ETOILES = Array.from({ length: 220 }, (_, i) => ({ x: (Math.sin(i * 91.7) * .5 + .5) * W, y: (Math.sin(i * 37.3) * .5 + .5) * H, r: .6 + (i % 5) * .35, v: 8 + (i % 7) * 6, p: i }));
+function fond(t, teinte = "#0b1a6b") {
+  const gr = g.createRadialGradient(W * .5, H * .35, 50, W * .5, H * .5, W * .8); gr.addColorStop(0, teinte); gr.addColorStop(.55, "#070d3d"); gr.addColorStop(1, "#02041a");
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  for (const s of ETOILES) { const y = (s.y + t * s.v) % H; g.globalAlpha = .35 + .35 * Math.sin(t * 3 + s.p); g.fillStyle = "#cfe3ff"; g.beginPath(); g.arc(s.x, y, s.r, 0, 7); g.fill(); }
+  g.globalAlpha = 1;
+}
+// Téléphone avec une capture de l'appli.
+function telephone(im, cx, cy, h, rot = 0, sc = 1, scroll = 0) {
+  const w = h * 9 / 16; g.save(); g.translate(cx, cy); g.rotate(rot); g.scale(sc, sc);
+  g.shadowColor = "rgba(95,227,255,.55)"; g.shadowBlur = 60;
+  const gr = g.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2); gr.addColorStop(0, "#5fe3ff"); gr.addColorStop(.5, "#3a5cff"); gr.addColorStop(1, "#8a5cf0");
+  rr(-w / 2 - 14, -h / 2 - 14, w + 28, h + 28, 46); g.fillStyle = gr; g.fill(); g.shadowBlur = 0;
+  rr(-w / 2, -h / 2, w, h, 34); g.save(); g.clip(); g.fillStyle = "#050a24"; g.fillRect(-w / 2, -h / 2, w, h);
+  if (im) g.drawImage(im, 0, scroll * im.height, im.width, im.width * 16 / 9, -w / 2, -h / 2, w, h);
+  g.restore(); g.restore();
+}
+function pastille(s, x, y, a, coul = "#2fdc7a", taille = 44) {
+  if (a <= 0) return; g.save(); g.globalAlpha = clamp(a); g.translate(x, y); const k = eBack(clamp(a)); g.scale(k, k);
+  g.font = `900 ${taille}px "Segoe UI Black","Segoe UI"`; const w = g.measureText(s).width + taille * 1.1;
+  rr(-w / 2, -taille * .85, w, taille * 1.5, taille * .75); g.fillStyle = coul; g.shadowColor = coul; g.shadowBlur = 30; g.fill(); g.shadowBlur = 0;
+  g.fillStyle = "#06240f"; g.textAlign = "center"; g.fillText(s, 0, taille * .32); g.restore();
+}
+function rayons(x, y, t, a, coul = "255,215,94") { if (a <= 0) return; g.save(); g.translate(x, y); g.rotate(t * .6); g.globalAlpha = a * .5;
+  for (let i = 0; i < 16; i++) { g.rotate(Math.PI / 8); g.beginPath(); g.moveTo(0, 0); g.lineTo(900, -60); g.lineTo(900, 60); g.closePath(); g.fillStyle = `rgba(${coul},.35)`; g.fill(); } g.restore(); }
+function flash(t, t0, d = .25) { const a = 1 - lin(t, t0, t0 + d); if (t >= t0 && a > 0) { g.fillStyle = `rgba(255,255,255,${a * .55})`; g.fillRect(0, 0, W, H); } }
+function orbe(x, y, r, t, a = 1) { g.save(); g.globalAlpha = a; const p = 1 + .08 * Math.sin(t * 8);
+  const gr = g.createRadialGradient(x, y, 0, x, y, r * 2.2 * p); gr.addColorStop(0, "rgba(160,230,255,.95)"); gr.addColorStop(.25, "rgba(60,150,255,.6)"); gr.addColorStop(1, "rgba(30,60,200,0)");
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 2.2 * p, 0, 7); g.fill(); g.lineWidth = 6; g.strokeStyle = "rgba(95,227,255,.9)"; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.restore(); }
+
+// ---------- scènes (en mesures de 1,875 s) ----------
+const S = n => n * BAR;
+function frame(t) {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
+  if (t < S(2)) intro(t);
+  else if (t < S(4)) quetes(t - S(2));
+  else if (t < S(6)) niveau(t - S(4));
+  else if (t < S(9)) combat(t - S(6));
+  else if (t < S(11)) voix(t - S(9));
+  else if (t < S(13)) avatars(t - S(11));
+  else fin(t - S(13));
+  // fondu d'ouverture et de fermeture
+  const noir = Math.max(1 - lin(t, 0, .6), lin(t, DUREE - .7, DUREE));
+  if (noir > 0) { g.fillStyle = `rgba(0,0,0,${noir})`; g.fillRect(0, 0, W, H); }
+}
+function intro(t) {
+  fond(t, "#0a1660");
+  orbe(W / 2, H / 2 - 40, 70 + 30 * eOut(lin(t, 0, 1.5)), t, lin(t, .1, .8));
+  const q = lin(t, .35, .9);
+  if (t < S(1) + .2) { g.save(); g.globalAlpha = eOut(q) * (1 - lin(t, S(1) - .1, S(1) + .2)); texte("Et si ta vie devenait un jeu ?", W / 2, H / 2 + 190, 74, "#fff", "center"); g.restore(); }
+  if (t > S(1)) { const a = eBack(lin(t, S(1), S(1) + .55)); g.save(); g.translate(W / 2, H / 2 + 200); g.scale(a, a); g.globalAlpha = clamp(a);
+    texte("ORION AI", 0, 0, 190, "#fff", "center", "900", '"Segoe UI Black","Segoe UI"', "rgba(95,227,255,1)"); g.restore();
+    g.save(); g.globalAlpha = lin(t, S(1) + .5, S(1) + 1); texte("Ta vie devient ton aventure.", W / 2, H / 2 + 300, 48, "#5fe3ff", "center", "700", '"Segoe UI"'); g.restore(); }
+}
+function quetes(t) {
+  fond(t, "#0d2a7a");
+  const a = eOut(lin(t, 0, .6)); telephone(I.quetes, W * .7 + (1 - a) * 700, H / 2 + 20, 900, -.04 * (1 - a) + .03 * Math.sin(t), 1);
+  titre("Des quêtes", "pour ta vraie vie", 140, 330, .05, t, 104);
+  sous("Coche, gagne de l'XP, monte de niveau", 145, 590, .4, t);
+  const items = [["💧", "Boire de l'eau"], ["👟", "Marcher 10 min"], ["📖", "Lire 10 pages"], ["🌙", "Bien dormir"]];
+  items.forEach(([e, s], i) => { const t0 = .55 + i * BEAT * 1.5, k = eOut(lin(t, t0, t0 + .3)); if (k <= 0) return; const y = 690 + i * 88;
+    g.save(); g.globalAlpha = k; g.translate((1 - k) * -60, 0); rr(140, y - 52, 640, 72, 18); g.fillStyle = "rgba(20,40,120,.75)"; g.fill(); g.strokeStyle = "rgba(95,227,255,.5)"; g.lineWidth = 2; g.stroke();
+    g.font = '44px "Segoe UI Emoji"'; g.textAlign = "left"; g.fillText(e, 158, y); texte(s, 228, y - 4, 38, "#fff", "left", "700", '"Segoe UI"', "rgba(0,0,0,0)");
+    const c = lin(t, t0 + BEAT * .75, t0 + BEAT * .75 + .2); if (c > 0) { g.fillStyle = "#2fdc7a"; g.beginPath(); g.arc(735, y - 16, 24 * eBack(c), 0, 7); g.fill(); g.strokeStyle = "#062a14"; g.lineWidth = 6; g.beginPath(); g.moveTo(723, y - 16); g.lineTo(732, y - 6); g.lineTo(749, y - 28); g.stroke(); }
+    g.restore(); pastille("+10 XP", 900, y - 20 - 50 * lin(t, t0 + BEAT * .75, t0 + 1.2), lin(t, t0 + BEAT * .75, t0 + BEAT * .75 + .15) * (1 - lin(t, t0 + 1, t0 + 1.3)), "#2fdc7a", 34);
+  });
+}
+function niveau(t) {
+  fond(t, "#2a1a7a");
+  rayons(W * .68, H * .46, t, lin(t, 1.1, 1.5));
+  const a = eOut(lin(t, 0, .6)); telephone(I.statut, W * .24 - (1 - a) * 700, H / 2 + 20, 900, .02 * Math.sin(t));
+  titre("Ton personnage", "évolue avec toi", W * .68, 210, .05, t, 92, "center");
+  // compteur de niveau
+  const n = t < 1.2 ? 8 : 9, k = t < 1.2 ? 1 : eBack(lin(t, 1.2, 1.6));
+  g.save(); g.translate(W * .68, 560); g.scale(k, k); texte("NIVEAU", 0, -80, 44, "#d6e3ff", "center", "700", '"Segoe UI"'); texte(String(n), 0, 120, 230, t < 1.2 ? "#fff" : "#ffd75e", "center", "900", '"Segoe UI Black"', t < 1.2 ? "rgba(90,180,255,.8)" : "rgba(255,200,60,1)"); g.restore();
+  if (t > 1.2) { g.save(); g.globalAlpha = lin(t, 1.2, 1.4); texte("LEVEL UP !", W * .68, 790, 70, "#ffd75e", "center", "900", '"Segoe UI Black"', "rgba(255,200,60,1)"); g.restore(); }
+  flash(t, 1.2);
+  // rangs E → S
+  ["e", "d", "c", "b", "a", "s"].forEach((r, i) => { const t0 = 1.9 + i * .22, k = eBack(lin(t, t0, t0 + .3)); if (k <= 0 || !I["r" + r]) return;
+    g.save(); g.translate(W * .68 - 375 + i * 150, 930); g.scale(k, k); g.drawImage(I["r" + r], -60, -60, 120, 120); g.restore(); });
+}
+function combat(t) {
+  const fin2 = BAR * 1.5, decor = t < fin2 ? I.grotte : I.abysses;
+  let sx = 0, sy = 0; const coup = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => i * BEAT * 1).find(c => t >= c && t < c + .15);
+  if (coup !== undefined) { const f = 1 - (t - coup) / .15; sx = Math.sin(t * 90) * 14 * f; sy = Math.cos(t * 70) * 10 * f; }
+  g.save(); g.translate(sx, sy); const z = 1.08 + t * .02; g.save(); g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2, -H / 2); cover(decor, -40, -40, W + 80, H + 80); g.restore();
+  g.fillStyle = "rgba(5,8,40,.35)"; g.fillRect(-50, -50, W + 100, H + 100);
+  // monstres qui arrivent sur les temps forts
+  const M = ["m1", "m2", "m3", "m4", "m5"], d = BAR * 3 / 5, i = Math.min(4, Math.floor(t / d)), tl = t - i * d, im = I[M[i]];
+  if (im) { const k = eBack(lin(tl, 0, .35)), boss = i === 4, hh = boss ? 760 : 600, ww = hh * im.width / im.height;
+    g.save(); g.translate(W * .64, H * .6); g.scale(k, k); const f = tl > d * .55 ? 1 : 0;
+    if (f) g.filter = `brightness(${1 + 2 * (1 - lin(tl, d * .55, d * .55 + .12))})`;
+    g.drawImage(im, -ww / 2, -hh / 2, ww, hh); g.filter = "none"; g.restore();
+    if (tl > d * .55) { const p = lin(tl, d * .55, d); g.save(); g.globalAlpha = 1 - p; texte("-" + (12 + i * 7), W * .8, H * .48 - p * 120, 110, "#ff5470", "center", "900", '"Segoe UI Black"', "rgba(255,60,90,1)"); g.restore(); }
+  }
+  if (I.dos) { const hh = 640, ww = hh * I.dos.width / I.dos.height; const k = eOut(lin(t, 0, .5)); g.drawImage(I.dos, 60 - (1 - k) * 400, H - hh + 40, ww, hh); }
+  g.restore();
+  const gr = g.createLinearGradient(0, 0, 0, 380); gr.addColorStop(0, "rgba(2,4,26,.85)"); gr.addColorStop(1, "rgba(2,4,26,0)"); g.fillStyle = gr; g.fillRect(0, 0, W, 380);
+  titre("Affronte des", "monstres épiques", W / 2, 130, .05, t, 96, "center");
+  pastille("4 mini-jeux dans l'Arène", W - 330, H - 90, lin(t, .8, 1.1), "#ffd75e", 38);
+  flash(t, 0, .2); for (let k = 0; k < 5; k++) flash(t, k * d + d * .55, .12);
+}
+function voix(t) {
+  fond(t, "#0b2f8a");
+  const a = eOut(lin(t, 0, .6)); telephone(I.orion, W * .73 + (1 - a) * 700, H / 2 + 20, 900, .02 * Math.sin(t * 1.3), 1, .02);
+  titre("Orion t'écoute", "et te parle", 140, 300, .05, t, 100);
+  sous("Pas besoin d'écrire : parle-lui, il te répond", 145, 545, .35, t);
+  orbe(330, 760, 70, t, lin(t, .3, .7));
+  // onde sonore
+  g.save(); g.globalAlpha = lin(t, .5, .8); for (let i = 0; i < 26; i++) { const h = 20 + 90 * Math.abs(Math.sin(t * 9 + i * .7)) * (0.4 + .6 * Math.abs(Math.sin(i * 1.3))); g.fillStyle = i % 2 ? "#5fe3ff" : "#3a8cff"; rr(470 + i * 22, 760 - h / 2, 12, h, 6); g.fill(); } g.restore();
+  const bulle = (s, y, t0, droite) => { const k = eBack(lin(t, t0, t0 + .35)); if (k <= 0) return; g.save(); g.translate(droite ? 1040 : 140, y); g.scale(k, k);
+    g.font = '600 34px "Segoe UI"'; const w = g.measureText(s).width + 56; const x = droite ? -w : 0; rr(x, -50, w, 76, 30); g.fillStyle = droite ? "#2a6cf0" : "rgba(255,255,255,.95)"; g.fill();
+    g.fillStyle = droite ? "#fff" : "#0a1450"; g.textAlign = "left"; g.fillText(s, x + 28, 0); g.restore(); };
+  bulle("Pas trop la motivation aujourd'hui…", 905, 1.2, false);
+  bulle("On ne lâche rien : 12 jours de série ! 💪", 1000, 2.2, true);
+}
+function avatars(t) {
+  fond(t, "#2a137a");
+  titre("Crée ton héros", "et débloque des avatars", W / 2, 170, .05, t, 90, "center");
+  for (let i = 0; i < 12; i++) { const col = i % 6, lig = Math.floor(i / 6), t0 = .3 + i * .07, k = eBack(lin(t, t0, t0 + .35)); if (k <= 0 || !I["a" + (i + 1)]) continue;
+    const x = 255 + col * 282, y = 520 + lig * 300 + 10 * Math.sin(t * 2 + i); g.save(); g.translate(x, y); g.scale(k, k);
+    const choisi = Math.floor((t - 1) / .25) % 12 === i && t > 1; g.shadowColor = choisi ? "#ffd75e" : "rgba(95,227,255,.6)"; g.shadowBlur = choisi ? 50 : 20;
+    rr(-120, -130, 240, 260, 26); g.fillStyle = choisi ? "#ffd75e" : "#5fe3ff"; g.fill(); g.shadowBlur = 0; rr(-112, -122, 224, 244, 20); g.save(); g.clip(); cover(I["a" + (i + 1)], -112, -122, 224, 244, .2); g.restore(); g.restore(); }
+}
+function fin(t) {
+  const z = 1.15 - t * .02; g.save(); g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2, -H / 2); cover(I.heros, 0, 0, W, H, .28); g.restore();
+  const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, "rgba(3,6,40,.2)"); gr.addColorStop(.45, "rgba(3,6,40,.55)"); gr.addColorStop(1, "rgba(3,6,40,.92)"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.fillStyle = "rgba(3,6,40,.35)"; g.fillRect(0, 0, W, H);
+  const x = W * .69, k = eBack(lin(t, .1, .6));
+  g.save(); g.translate(x, 330); g.scale(k, k); g.globalAlpha = clamp(k); texte("ORION AI", 0, 0, 170, "#fff", "center", "900", '"Segoe UI Black"', "rgba(95,227,255,1)"); g.restore();
+  g.save(); g.globalAlpha = lin(t, .5, .9); texte("Ta vie devient ton aventure.", x, 440, 56, "#5fe3ff", "center", "700", '"Segoe UI"'); g.restore();
+  ["Gratuit", "Sans pub", "Français / English"].forEach((s, i) => pastille(s, x + [-310, -87, 223][i], 590, lin(t, 1 + i * .25, 1.3 + i * .25), i === 0 ? "#2fdc7a" : i === 1 ? "#5fe3ff" : "#ffd75e", 36));
+  g.save(); g.globalAlpha = lin(t, 2, 2.5); texte("Télécharge-la sur Android", x, 760, 60, "#fff", "center", "900", '"Segoe UI Black"'); texte("et sur Windows", x, 830, 40, "#d6e3ff", "center", "600", '"Segoe UI"'); g.restore();
+  g.save(); g.globalAlpha = lin(t, 2.6, 3); texte("Commence au niveau 1 dès aujourd'hui !", x, 960, 42, "#ffd75e", "center", "800", '"Segoe UI"', "rgba(255,200,60,.8)"); g.restore();
+  flash(t, 0, .3);
+}
+
+// ---------- musique (Web Audio) ----------
+function musique(ac, dest, t0) {
+  const master = ac.createGain(); master.gain.value = .9; const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
+  master.connect(comp); comp.connect(dest); comp.connect(ac.destination);
+  const bruit = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = bruit.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const env = (gn, t, a, v, dec) => { gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(v, t + a); gn.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); };
+  const kick = t => { const o = ac.createOscillator(), gn = ac.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + .12); env(gn, t, .002, 1, .38); o.connect(gn); gn.connect(master); o.start(t); o.stop(t + .45); };
+  const bruitage = (t, type, f, v, dec, q = 1) => { const s = ac.createBufferSource(); s.buffer = bruit; const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const gn = ac.createGain(); env(gn, t, .002, v, dec); s.connect(fl); fl.connect(gn); gn.connect(master); s.start(t); s.stop(t + dec + .05); };
+  const clap = t => bruitage(t, "bandpass", 1400, .5, .16, .8), hat = (t, v = .12) => bruitage(t, "highpass", 8000, v, .05);
+  const note = (t, f, dur, type, v, cut, att = .01, det = 0) => { const o = ac.createOscillator(), fl = ac.createBiquadFilter(), gn = ac.createGain(); o.type = type; o.frequency.value = f; o.detune.value = det; fl.type = "lowpass"; fl.frequency.value = cut;
+    gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(v, t + att); gn.gain.setValueAtTime(v, t + Math.max(att, dur - .08)); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur + .15); o.connect(fl); fl.connect(gn); gn.connect(master); o.start(t); o.stop(t + dur + .2); return fl; };
+  const pluck = (t, f, v = .09) => { const fl = note(t, f, .18, "sawtooth", v, 3200); fl.frequency.setValueAtTime(4000, t); fl.frequency.exponentialRampToValueAtTime(500, t + .2); };
+  const ding = (t, f) => { note(t, f, .35, "sine", .22, 8000, .005); note(t, f * 2, .25, "triangle", .08, 8000, .005); };
+  const whoosh = t => { const s = ac.createBufferSource(); s.buffer = bruit; const fl = ac.createBiquadFilter(); fl.type = "bandpass"; fl.Q.value = 2; fl.frequency.setValueAtTime(300, t - .45); fl.frequency.exponentialRampToValueAtTime(5000, t); const gn = ac.createGain(); gn.gain.setValueAtTime(0.0001, t - .45); gn.gain.exponentialRampToValueAtTime(.35, t - .02); gn.gain.exponentialRampToValueAtTime(0.0001, t + .15); s.connect(fl); fl.connect(gn); gn.connect(master); s.start(t - .45); s.stop(t + .2); };
+  // Am – F – C – G
+  const ACC = [[110, [220, 261.63, 329.63]], [87.31, [174.61, 220, 261.63]], [130.81, [261.63, 329.63, 392]], [98, [196, 246.94, 293.66]]];
+  for (let bar = 0; bar < 16; bar++) {
+    const tb = t0 + bar * BAR, [basse, acc] = ACC[bar % 4], plein = bar >= 2 && bar < 15, intro = bar < 2;
+    // nappe
+    if (bar < 15) acc.forEach(f => [-8, 8].forEach(dt => note(tb, f, BAR - .05, "sawtooth", intro ? .035 : .045, intro ? 700 + bar * 500 : 1600, .25, dt)));
+    // arpège
+    if (bar < 15) for (let s = 0; s < 16; s++) { const f = [acc[0] * 2, acc[1] * 2, acc[2] * 2, acc[1] * 2][s % 4] * (s >= 8 && bar % 2 ? 2 : 1); pluck(tb + s * BEAT / 4, f, intro ? .05 + .03 * (s / 16) : .075); }
+    if (plein) for (let b = 0; b < 4; b++) { const tt = tb + b * BEAT; kick(tt); if (b % 2) clap(tt); hat(tt + BEAT / 2, .14); hat(tt + BEAT / 4, .05); hat(tt + BEAT * 3 / 4, .05); note(tt + BEAT / 2, basse, BEAT / 2 - .03, "sawtooth", .28, 420); note(tt + BEAT / 2, basse / 2, BEAT / 2 - .03, "sine", .3, 300); }
+    if (bar === 1) { const s = ac.createBufferSource(); s.buffer = bruit; const fl = ac.createBiquadFilter(); fl.type = "highpass"; fl.frequency.setValueAtTime(200, tb); fl.frequency.exponentialRampToValueAtTime(6000, tb + BAR); const gn = ac.createGain(); gn.gain.setValueAtTime(.001, tb); gn.gain.exponentialRampToValueAtTime(.25, tb + BAR - .02); gn.gain.exponentialRampToValueAtTime(.0001, tb + BAR + .05); s.connect(fl); fl.connect(gn); gn.connect(master); s.start(tb); s.stop(tb + BAR + .1); }
+  }
+  // accord final + impact
+  const tf = t0 + 15 * BAR; kick(tf); bruitage(tf, "lowpass", 900, .6, 1.2); [220, 261.63, 329.63, 440].forEach(f => [-10, 10].forEach(dt => note(tf, f, 3, "sawtooth", .04, 1800, .02, dt)));
+  // effets synchronisés avec l'image
+  [2, 4, 6, 9, 11, 13].forEach(b => whoosh(t0 + b * BAR));
+  [0, 1, 2, 3].forEach(i => ding(t0 + S(2) + .55 + i * BEAT * 1.5 + BEAT * .75, [880, 988, 1175, 1319][i]));
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => ding(t0 + S(4) + 1.2 + i * .06, f));
+  [0, 1, 2, 3, 4, 5].forEach(i => ding(t0 + S(4) + 1.9 + i * .22, 660 + i * 110));
+  for (let k = 0; k < 5; k++) { const tt = t0 + S(6) + k * (BAR * 3 / 5) + (BAR * 3 / 5) * .55; bruitage(tt, "lowpass", 2500, .5, .2); kick(tt); }
+  [0, 1, 2].forEach(i => ding(t0 + S(13) + 1 + i * .25, [784, 988, 1175][i]));
+}
+
+// ---------- modes : aperçu d'une image, ou enregistrement ----------
+window.PRET = charge.then(() => document.fonts.ready).then(() => true);
+window.apercu = t => { frame(t); return true; };
+window.enregistrer = async () => {
+  const ac = new AudioContext({ sampleRate: 48000 }); await ac.resume(); const dest = ac.createMediaStreamDestination();
+  const flux = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+  const types = ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
+  const type = types.find(x => MediaRecorder.isTypeSupported(x)); window.TYPE = type;
+  const rec = new MediaRecorder(flux, { mimeType: type, videoBitsPerSecond: 12e6, audioBitsPerSecond: 192e3 }); const morceaux = [];
+  rec.ondataavailable = e => e.data.size && morceaux.push(e.data);
+  frame(0); const t0 = ac.currentTime + .4; musique(ac, dest, t0); rec.start(250);
+  await new Promise(r => { const boucle = () => { const t = ac.currentTime - t0; frame(Math.max(0, Math.min(DUREE, t))); if (t < DUREE + .15) requestAnimationFrame(boucle); else r(); }; boucle(); });
+  await new Promise(r => { rec.onstop = r; rec.stop(); });
+  const blob = new Blob(morceaux, { type }); const buf = new Uint8Array(await blob.arrayBuffer()); let s = ""; for (let i = 0; i < buf.length; i += 32768) s += String.fromCharCode.apply(null, buf.subarray(i, i + 32768));
+  window.RESULTAT = btoa(s); return type;
+};
+</script></body></html>
