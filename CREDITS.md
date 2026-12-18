@@ -7,7 +7,8 @@ Ce fichier liste l'origine de chaque dessin et de chaque son d'Orion AI. À teni
 | Fichiers | Origine | Licence / droits |
 |---|---|---|
 | `graphismes/web/img/avatar-*.jpg` : portraits de face du profil, `avatar-02` à `avatar-18` et `avatar-20`, `avatar-monarque`, `avatar-conquerant`, `avatar-erudit` et leurs versions féminines `-f`, peau mate `-mate` et `-f-mate`, peau foncée `-fonce` et `-f-fonce`, et chacune au crâne rasé `-rase` (`avatar-01` seulement dans la version perso, retiré des versions publiques). Les vues de dos `-dos.png` (plus utilisées : en combat, c'est l'avatar LPC) restent dans `graphismes/anciens-portraits/` | Générés avec DALL·E 3 dans ChatGPT par l'auteur du projet, à partir des prompts de `graphismes/PROMPTS-DALLE3.md` | Conditions d'utilisation d'OpenAI : les images générées appartiennent à l'utilisateur, usage commercial autorisé, pas de crédit obligatoire. |
-| `graphismes/web/img/monstre-*` (17 monstres) | Idem (DALL·E 3 via ChatGPT) | Idem |
+| `graphismes/web/img/monstre-*` (21 monstres) | Idem (DALL·E 3 via ChatGPT) | Idem |
+| `graphismes/web/img/archi-*.webp` et `butin-*.webp` (objets et cadre), 3.17 | Idem (DALL·E 3 via ChatGPT) | Idem |
 | `graphismes/web/img/decor-*` (6 décors de portail) | Idem | Idem |
 | `graphismes/web/img/salle-*` (4 salles) | Idem | Idem |
 | `graphismes/web/img/rang-*` (6 insignes de rang) | Idem | Idem |
@@ -87,6 +88,10 @@ L'avatar en couches (corps, tête, cheveux, tenues, armes, accessoires) utilise 
 | Nasal helm (`hat_helmet_nasal`) | `hat/helmet/nasal` | bluecarrot16 | CC-BY 3.0, CC-BY 4.0, OGA-BY 3.0, GPL 2.0, GPL 3.0 | <https://opengameart.org/content/lpc-helmets> <https://opengameart.org/content/lpc-expanded-hats-facial-helmets> |
 | Crown (`hat_formal_crown`) | `hat/formal/crown` | DarkwallLKE, Charles Sanchez (CharlesGabriel) | CC-BY-SA 3.0, GPL 3.0 | <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles> <https://opengameart.org/content/lpc-crown> <https://opengameart.org/content/lpc-expanded-hats-facial-helmets> |
 | Tiara (`hat_formal_tiara`) | `hat/formal/tiara` | Luke Mehl | CC-BY-SA 3.0, GPL 3.0 | <https://opengameart.org/content/female-mage-clothing-set> <https://opengameart.org/content/lpc-expanded-hats-facial-helmets> |
+| Revised Heater Shield Paint (`shield_heater_revised_paint`) | `shield/heater/revised/paint` | bluecarrot16, ElizaWy, JaidynReiman | OGA-BY 3.0 | <https://github.com/ElizaWy/LPC/tree/main/Characters/Props/Shield%2001%20-%20Heater%20Shield> <https://opengameart.org/content/lpc-expanded-sit-run-jump-more> — original by ElizaWy, extended to all animation frames and v3 character base by bluecarrot16, adjusted postioning by JaidynReiman |
+| Revised Heater Shield Trim (`shield_heater_revised_trim`) | `shield/heater/revised/trim` | bluecarrot16, Sander Frenken (castelonia), ElizaWy, JaidynReiman | OGA-BY 3.0 | <https://opengameart.org/content/lpc-shields> |
+| Mace (`weapon_blunt_mace`) | `weapon/blunt/mace` | Johannes Sjölund (wulax), bluecarrot16 | OGA-BY 3.0, CC-BY-SA 3.0 | <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites> <https://opengameart.org/content/lpc-extended-weapon-animations> |
+| Glowsword (`weapon_sword_glowsword`) | `weapon/sword/glowsword` | bluecarrot16, tskaufma, Johannes Sjölund (wulax) | OGA-BY 3.0, CC-BY-SA 3.0 | <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites> <https://opengameart.org/content/lpc-glow-sword> <https://opengameart.org/content/lpc-extended-weapon-animations> |
 <!-- LPC:FIN -->
 
 ## Sons

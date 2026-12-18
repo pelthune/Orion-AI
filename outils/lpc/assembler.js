@@ -37,6 +37,8 @@ app.whenReady().then(async () => {
     c.width = 7 * size; c.height = strips.length * size; x.clearRect(0, 0, c.width, c.height);
     let any = false;
     for(let k = 0; k < strips.length; k++){ const s = strips[k];
+      // s.src : taille des images d'origine plus grande (192 px) : on garde le centre de chaque image (marge s.off).
+      if(s.f && s.src){ const im = await load(s.f); if(im){ for(let i = 0; i < s.n; i++) x.drawImage(im, i * s.src + s.off, s.row * s.src + s.off, size, size, i * size, k * size, size, size); any = true; continue; } }
       if(s.f){ const im = await load(s.f); if(im){ x.drawImage(im, 0, s.row * size, s.n * size, size, 0, k * size, s.n * size, size); any = true; continue; } }
       if(s.alt){ const im = await load(s.alt); if(im){ for(let i = 0; i < s.n; i++) x.drawImage(im, 0, s.row * size, size, size, i * size, k * size, size, size); any = true; } } }
     if(!any) return null;
@@ -49,12 +51,13 @@ app.whenReady().then(async () => {
   for (const id in man.elements) {
     const e = man.elements[id], L = [];
     for (const c of e.couches) {
-      const layer = { z: c.z, s: c.taille, img: {} };
+      // Attaques « oversize » (192 px) : recadrées au centre en 128 px, comme les attaques agrandies classiques.
+      const big = c.taille === 192, layer = { z: c.z, s: big ? 128 : c.taille, img: {} };
       for (const v in c.fichiers) for (const b in c.fichiers[v]) {
         const files = c.fichiers[v][b], f = a => files[a] ? url.pathToFileURL(path.join(SRC, files[a])).href : null;
         // Couche d'attaque agrandie (128 px) : une seule bande, l'attaque vue de dos.
-        const strips = c.taille === 128 ? [{ f: f("slash"), row: 0, n: 6 }] : STRIPS.map(s => ({ f: f(s[1]), alt: s[4] ? f(s[4]) : null, row: s[2], n: s[3] }));
-        const r = await crop(null, c.taille, strips); if (!r) continue;
+        const strips = big ? [{ f: f("slash"), row: 0, n: 6, src: 192, off: 32 }] : c.taille === 128 ? [{ f: f("slash"), row: 0, n: 6 }] : STRIPS.map(s => ({ f: f(s[1]), alt: s[4] ? f(s[4]) : null, row: s[2], n: s[3] }));
+        const r = await crop(null, big ? 128 : c.taille, strips); if (!r) continue;
         const data = png(r.w, r.h, Buffer.from(r.b, "base64"));
         (layer.img[v] ||= {})[b] = data; bytes += data.length;
       }

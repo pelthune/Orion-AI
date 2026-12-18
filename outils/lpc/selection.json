@@ -147,6 +147,31 @@
    "variant": [
     "tiara_gold"
    ]
+  },
+  {
+   "id": "shield_heater_revised_paint"
+  },
+  {
+   "id": "shield_heater_revised_trim"
+  },
+  {
+   "id": "weapon_blunt_mace",
+   "variant": [
+    "mace"
+   ],
+   "plus": [
+    "walk"
+   ]
+  },
+  {
+   "id": "weapon_sword_glowsword",
+   "variant": [
+    "blue",
+    "red"
+   ],
+   "plus": [
+    "walk"
+   ]
   }
  ],
  "_plus": "plus = animations en plus (walk : sert de pose de repos quand l'élément n'a pas d'animation idle)"

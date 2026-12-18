@@ -39,3 +39,6 @@ graphismes/a-integrer/
 
 # Dossiers de publication (APK et zip à joindre aux versions GitHub, pas au code)
 publier-*/
+
+# Notes privées sur les secrets du jeu : restent sur le PC, jamais sur GitHub ni dans une appli
+SECRETS-ARCHITECTE.md

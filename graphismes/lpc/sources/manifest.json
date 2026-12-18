@@ -2254,6 +2254,361 @@
      "notes": ""
     }
    ]
+  },
+  "shield_heater_revised_paint": {
+   "nom": "Revised Heater Shield Paint",
+   "recolors": {
+    "material": "cloth",
+    "palettes": [
+     "ulpc",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 3,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "shield_heater_revised_paint/base/male/L1_idle.png"
+       },
+       "female": {
+        "idle": "shield_heater_revised_paint/base/female/L1_idle.png"
+       }
+      }
+     }
+    },
+    {
+     "n": 2,
+     "z": 111,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "shield_heater_revised_paint/base/male/L2_idle.png",
+        "slash": "shield_heater_revised_paint/base/male/L2_slash.png",
+        "spellcast": "shield_heater_revised_paint/base/male/L2_spellcast.png",
+        "hurt": "shield_heater_revised_paint/base/male/L2_hurt.png"
+       },
+       "female": {
+        "idle": "shield_heater_revised_paint/base/female/L2_idle.png",
+        "slash": "shield_heater_revised_paint/base/female/L2_slash.png",
+        "spellcast": "shield_heater_revised_paint/base/female/L2_spellcast.png",
+        "hurt": "shield_heater_revised_paint/base/female/L2_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "shield/heater/revised/paint",
+     "auteurs": [
+      "bluecarrot16",
+      "ElizaWy",
+      "JaidynReiman"
+     ],
+     "licences": [
+      "OGA-BY 3.0"
+     ],
+     "liens": [
+      "https://github.com/ElizaWy/LPC/tree/main/Characters/Props/Shield%2001%20-%20Heater%20Shield",
+      "https://opengameart.org/content/lpc-expanded-sit-run-jump-more"
+     ],
+     "notes": "original by ElizaWy, extended to all animation frames and v3 character base by bluecarrot16, adjusted postioning by JaidynReiman"
+    }
+   ]
+  },
+  "shield_heater_revised_trim": {
+   "nom": "Revised Heater Shield Trim",
+   "recolors": {
+    "material": "metal",
+    "palettes": [
+     "ulpc",
+     "lpcr",
+     "all.lpcr"
+    ]
+   },
+   "couches": [
+    {
+     "n": 1,
+     "z": 6,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "shield_heater_revised_trim/base/male/L1_idle.png",
+        "spellcast": "shield_heater_revised_trim/base/male/L1_spellcast.png"
+       },
+       "female": {
+        "idle": "shield_heater_revised_trim/base/female/L1_idle.png",
+        "spellcast": "shield_heater_revised_trim/base/female/L1_spellcast.png"
+       }
+      }
+     }
+    },
+    {
+     "n": 2,
+     "z": 115,
+     "taille": 64,
+     "fichiers": {
+      "base": {
+       "male": {
+        "idle": "shield_heater_revised_trim/base/male/L2_idle.png",
+        "slash": "shield_heater_revised_trim/base/male/L2_slash.png",
+        "spellcast": "shield_heater_revised_trim/base/male/L2_spellcast.png",
+        "hurt": "shield_heater_revised_trim/base/male/L2_hurt.png"
+       },
+       "female": {
+        "idle": "shield_heater_revised_trim/base/female/L2_idle.png",
+        "slash": "shield_heater_revised_trim/base/female/L2_slash.png",
+        "spellcast": "shield_heater_revised_trim/base/female/L2_spellcast.png",
+        "hurt": "shield_heater_revised_trim/base/female/L2_hurt.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "shield/heater/revised/trim",
+     "auteurs": [
+      "bluecarrot16",
+      "Sander Frenken (castelonia)",
+      "ElizaWy",
+      "JaidynReiman"
+     ],
+     "licences": [
+      "OGA-BY 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-shields"
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "weapon_blunt_mace": {
+   "nom": "Mace",
+   "recolors": null,
+   "couches": [
+    {
+     "n": 1,
+     "z": 140,
+     "taille": 64,
+     "fichiers": {
+      "mace": {
+       "male": {
+        "hurt": "weapon_blunt_mace/mace/male/L1_hurt.png",
+        "walk": "weapon_blunt_mace/mace/male/L1_walk.png"
+       },
+       "female": {
+        "hurt": "weapon_blunt_mace/mace/female/L1_hurt.png",
+        "walk": "weapon_blunt_mace/mace/female/L1_walk.png"
+       }
+      }
+     }
+    },
+    {
+     "n": 2,
+     "z": 9,
+     "taille": 64,
+     "fichiers": {
+      "mace": {
+       "male": {
+        "hurt": "weapon_blunt_mace/mace/male/L2_hurt.png",
+        "walk": "weapon_blunt_mace/mace/male/L2_walk.png"
+       },
+       "female": {
+        "hurt": "weapon_blunt_mace/mace/female/L2_hurt.png",
+        "walk": "weapon_blunt_mace/mace/female/L2_walk.png"
+       }
+      }
+     }
+    },
+    {
+     "n": 3,
+     "z": 9,
+     "taille": 192,
+     "fichiers": {
+      "mace": {
+       "male": {
+        "slash": "weapon_blunt_mace/mace/male/L3_slash.png"
+       },
+       "female": {
+        "slash": "weapon_blunt_mace/mace/female/L3_slash.png"
+       }
+      }
+     }
+    },
+    {
+     "n": 4,
+     "z": 150,
+     "taille": 192,
+     "fichiers": {
+      "mace": {
+       "male": {
+        "slash": "weapon_blunt_mace/mace/male/L4_slash.png"
+       },
+       "female": {
+        "slash": "weapon_blunt_mace/mace/female/L4_slash.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "weapon/blunt/mace",
+     "auteurs": [
+      "Johannes Sjölund (wulax)",
+      "bluecarrot16"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+      "https://opengameart.org/content/lpc-extended-weapon-animations"
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "weapon_sword_glowsword": {
+   "nom": "Glowsword",
+   "recolors": null,
+   "couches": [
+    {
+     "n": 1,
+     "z": 140,
+     "taille": 64,
+     "fichiers": {
+      "blue": {
+       "male": {
+        "hurt": "weapon_sword_glowsword/blue/male/L1_hurt.png",
+        "walk": "weapon_sword_glowsword/blue/male/L1_walk.png"
+       },
+       "female": {
+        "hurt": "weapon_sword_glowsword/blue/female/L1_hurt.png",
+        "walk": "weapon_sword_glowsword/blue/female/L1_walk.png"
+       }
+      },
+      "red": {
+       "male": {
+        "hurt": "weapon_sword_glowsword/red/male/L1_hurt.png",
+        "walk": "weapon_sword_glowsword/red/male/L1_walk.png"
+       },
+       "female": {
+        "hurt": "weapon_sword_glowsword/red/female/L1_hurt.png",
+        "walk": "weapon_sword_glowsword/red/female/L1_walk.png"
+       }
+      }
+     }
+    },
+    {
+     "n": 2,
+     "z": 9,
+     "taille": 64,
+     "fichiers": {
+      "blue": {
+       "male": {
+        "hurt": "weapon_sword_glowsword/blue/male/L2_hurt.png",
+        "walk": "weapon_sword_glowsword/blue/male/L2_walk.png"
+       },
+       "female": {
+        "hurt": "weapon_sword_glowsword/blue/female/L2_hurt.png",
+        "walk": "weapon_sword_glowsword/blue/female/L2_walk.png"
+       }
+      },
+      "red": {
+       "male": {
+        "hurt": "weapon_sword_glowsword/red/male/L2_hurt.png",
+        "walk": "weapon_sword_glowsword/red/male/L2_walk.png"
+       },
+       "female": {
+        "hurt": "weapon_sword_glowsword/red/female/L2_hurt.png",
+        "walk": "weapon_sword_glowsword/red/female/L2_walk.png"
+       }
+      }
+     }
+    },
+    {
+     "n": 3,
+     "z": 8,
+     "taille": 192,
+     "fichiers": {
+      "blue": {
+       "male": {
+        "slash": "weapon_sword_glowsword/blue/male/L3_slash.png"
+       },
+       "female": {
+        "slash": "weapon_sword_glowsword/blue/female/L3_slash.png"
+       }
+      },
+      "red": {
+       "male": {
+        "slash": "weapon_sword_glowsword/red/male/L3_slash.png"
+       },
+       "female": {
+        "slash": "weapon_sword_glowsword/red/female/L3_slash.png"
+       }
+      }
+     }
+    },
+    {
+     "n": 4,
+     "z": 150,
+     "taille": 192,
+     "fichiers": {
+      "blue": {
+       "male": {
+        "slash": "weapon_sword_glowsword/blue/male/L4_slash.png"
+       },
+       "female": {
+        "slash": "weapon_sword_glowsword/blue/female/L4_slash.png"
+       }
+      },
+      "red": {
+       "male": {
+        "slash": "weapon_sword_glowsword/red/male/L4_slash.png"
+       },
+       "female": {
+        "slash": "weapon_sword_glowsword/red/female/L4_slash.png"
+       }
+      }
+     }
+    }
+   ],
+   "credits": [
+    {
+     "fichier": "weapon/sword/glowsword",
+     "auteurs": [
+      "bluecarrot16",
+      "tskaufma",
+      "Johannes Sjölund (wulax)"
+     ],
+     "licences": [
+      "OGA-BY 3.0",
+      "CC-BY-SA 3.0"
+     ],
+     "liens": [
+      "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+      "https://opengameart.org/content/lpc-glow-sword",
+      "https://opengameart.org/content/lpc-extended-weapon-animations"
+     ],
+     "notes": ""
+    }
+   ]
   }
+ },
+ "ajouts": {
+  "shield_heater_revised_paint": "2026-12-18",
+  "shield_heater_revised_trim": "2026-12-18",
+  "weapon_blunt_mace": "2026-12-18",
+  "weapon_sword_glowsword": "2026-12-18"
  }
 }

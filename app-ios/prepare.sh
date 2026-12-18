@@ -29,9 +29,14 @@ csp="default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'sel
 {
   printf '%s' "<!doctype html><html lang=\"fr\"><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"$csp\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\"><meta name=\"color-scheme\" content=\"dark\">"
   printf '%s' '<script src="config.js"></script><script src="img/art.js"></script><script src="native.js"></script></head><body style="margin:0">'
-  cat "$racine/systeme.html"
+  # Le mode test (entre /*TEST:DEBUT*/ et /*TEST:FIN*/) n'existe que dans l'APK perso : retiré ici,
+  # et /*PUBLIC: … */ le remplace par des valeurs neutres.
+  perl -0pe 's#/\*TEST:DEBUT\*/.*?/\*TEST:FIN\*/##gs; s#/\*PUBLIC:(.*?)\*/#$1#g' "$racine/systeme.html"
   printf '%s' '</body></html>'
 } > "$www/index.html"
+for trace in "TEST:DEBUT" "TEST:FIN" "OrionDebug" "openArchiDebug" "archiDebugAct" "ORION_DEBUG" "/debug"; do
+  if grep -qF "$trace" "$www/index.html"; then echo "Version iPhone : « $trace » est encore dans la page." >&2; exit 1; fi
+done
 echo "Page prête : $www/index.html"
 
 if command -v xcodegen >/dev/null 2>&1; then

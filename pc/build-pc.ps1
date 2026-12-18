@@ -38,11 +38,18 @@ if ((Test-Path $cfgFile) -and -not $public) {
   $cfgJs = "window.SYSTEME_CONFIG = " + (@{ supabaseUrl = $cfg.supabaseUrl; supabaseKey = $cfg.supabaseKey } | ConvertTo-Json -Compress) + ";"
   "   synchro : $($cfg.supabaseUrl)"
 } else { $cfgJs = "window.SYSTEME_CONFIG = {};"; "   synchro : aucun serveur par défaut" }
-$cfgJs += ' window.ORION_VERSION = "3.16";'
+$cfgJs += ' window.ORION_VERSION = "3.17";'
 [IO.File]::WriteAllText((Join-Path $appDir "config.js"), $cfgJs, $utf8)
 # Marque la version publique : main.js y refuse alors le débogage à distance.
 [IO.File]::WriteAllText((Join-Path $appDir "build.json"), $(if ($public) { '{"public":true}' } else { '{"public":false}' }), $utf8)
 $page = [IO.File]::ReadAllText((Join-Path $proj "systeme.html"), $utf8)
+# Le mode test (entre /*TEST:DEBUT*/ et /*TEST:FIN*/) n'existe que dans l'APK perso : retiré de la version PC,
+# et /*PUBLIC: … */ le remplace par des valeurs neutres. On s'arrête s'il en reste une trace.
+$page = [regex]::Replace($page, '(?s)/\*TEST:DEBUT\*/.*?/\*TEST:FIN\*/', '')
+$page = [regex]::Replace($page, '/\*PUBLIC:(.*?)\*/', '$1')
+foreach ($trace in "TEST:DEBUT", "TEST:FIN", "OrionDebug", "openArchiDebug", "archiDebugAct", "ORION_DEBUG", "/debug") {
+  if ($page.Contains($trace)) { throw "Version PC : « $trace » est encore dans la page." }
+}
 # Politique de sécurité (CSP) : mêmes règles que l'app Android (aucune connexion directe depuis la page).
 $csp = "default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' file: data: blob:; media-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
 $head = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + $csp + '"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">' +

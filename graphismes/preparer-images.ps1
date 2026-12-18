@@ -117,6 +117,11 @@ foreach ($f in Get-ChildItem $entree -File | Where-Object { $_.Extension -match 
     $liste[$nom] = "img/$fichier"
     "{0,-34} {1,6} Ko" -f $fichier, [Math]::Round((Get-Item (Join-Path $sortie $fichier)).Length / 1KB)
 }
+# Images déjà en webp (3.17 : set de l'Architecte, butin, nouveaux gardiens), préparées à part : gardées et listées.
+foreach ($f in Get-ChildItem $final -Filter *.webp -File -ErrorAction SilentlyContinue | Sort-Object Name) {
+    $nom = [IO.Path]::GetFileNameWithoutExtension($f.Name).ToLower()
+    if (-not $liste.Contains($nom)) { $liste[$nom] = "img/$($f.Name)" }
+}
 $js = "window.ORION_ART = " + ($liste | ConvertTo-Json -Compress) + ";"
 [IO.File]::WriteAllText((Join-Path $sortie "art.js"), $js, (New-Object System.Text.UTF8Encoding $false))
 $copie = "import os, shutil, sys`nsrc, dst = sys.argv[1], sys.argv[2]`nos.makedirs(dst, exist_ok=True)`nfor f in os.listdir(dst):`n    if f.endswith(('.png', '.jpg', '.js')): os.remove(os.path.join(dst, f))`nfor f in os.listdir(src): shutil.copyfile(os.path.join(src, f), os.path.join(dst, f))`nshutil.rmtree(src)"

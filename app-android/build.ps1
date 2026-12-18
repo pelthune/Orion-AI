@@ -39,8 +39,8 @@ if (-not $bt -or -not $plat -or [int]($plat.Name -replace '\D', '') -lt 36) { th
 $jar = Join-Path $plat.FullName "android.jar"
 "Outils : JDK $jdk · build-tools $(Split-Path $bt -Leaf) · $($plat.Name)"
 $out   = Join-Path $root "build"
-$versionCode = "34"
-$versionName = "3.16"
+$versionCode = "35"
+$versionName = "3.17"
 $env:JAVA_HOME = $jdk
 $env:Path = "$jdk\bin;$env:Path"
 $utf8 = New-Object System.Text.UTF8Encoding $false
@@ -56,6 +56,17 @@ New-Item -ItemType Directory -Force "$out\classes", "$out\dex", "$out\gen", "$ou
 
 "1/7 Page de l'app"
 $page = [IO.File]::ReadAllText((Join-Path $root "..\systeme.html"), $utf8)
+if ($public) {
+  # Version publiée : le code du mode test (entre /*TEST:DEBUT*/ et /*TEST:FIN*/) est retiré de la page,
+  # et /*PUBLIC: … */ le remplace par des valeurs neutres. On s'arrête s'il en reste une trace.
+  $avant = $page.Length
+  $page = [regex]::Replace($page, '(?s)/\*TEST:DEBUT\*/.*?/\*TEST:FIN\*/', '')
+  $page = [regex]::Replace($page, '/\*PUBLIC:(.*?)\*/', '$1')
+  foreach ($trace in "TEST:DEBUT", "TEST:FIN", "OrionDebug", "openArchiDebug", "archiDebugAct", "ORION_DEBUG", "/debug") {
+    if ($page.Contains($trace)) { throw "Version publique : « $trace » est encore dans la page." }
+  }
+  "   mode test retiré de la page ($([math]::Round(($avant - $page.Length) / 1KB)) Ko)"
+}
 $cfgFile = Join-Path $root "supabase\supabase.json"
 if ((Test-Path $cfgFile) -and -not $public) {
   $cfg = Get-Content $cfgFile -Raw | ConvertFrom-Json
@@ -67,6 +78,8 @@ if ((Test-Path $cfgFile) -and -not $public) {
 }
 $cfgJs += " window.ORION_VERSION = ""$versionName""; window.ORION_ART_BASE = ""https://appassets.androidplatform.net/"";"
 if ($diag) { $cfgJs += " window.ORION_DIAG = true;" }
+# Mode test : APK perso seulement, jamais avec -public.
+if (-not $public) { $cfgJs += " window.ORION_DEBUG = true;" }
 [IO.File]::WriteAllText("$out\assets\config.js", $cfgJs, $utf8)
 # Images du jeu (avatars, décors, salles…) : dossier graphismes\web\img, préparé par graphismes\preparer-images.ps1.
 # La liste des images (art.js) est mise directement dans la page : un fichier de moins à charger.
