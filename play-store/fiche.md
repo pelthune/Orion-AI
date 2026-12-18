@@ -82,28 +82,24 @@ Les données qui quittent l'appareil (IA ou synchro, à l'initiative de l'utilis
    Un compte personnel affiche publiquement certaines informations : lis ce que Google montre avant de valider.
    Pour le contact public, utilise une adresse e-mail dédiée au projet.
 2. Créer l'application (gratuite, en français).
-3. Signature de l'appli, **au premier envoi, avant tout .aab** (le choix est définitif) : garder ta propre clé,
-   pour que la version Play et l'APK de GitHub soient la même appli (mise à jour de l'une par l'autre, sans
-   désinstaller ni perdre la partie).
-   - Intégrité de l'appli › Signature de l'appli : ne pas prendre la clé générée par Google. Choisir
-     « Utiliser une autre clé », puis « Exporter et importer une clé depuis un keystore Java ».
-   - Télécharger l'outil `pepk.jar` et la clé de chiffrement proposés par Play, puis lancer la commande affichée
-     par Play avec le keystore `app-android\signature\le-systeme.jks` et l'alias `systeme` (mot de passe :
-     `mot-de-passe.txt`). Téléverser le fichier `.zip` chiffré obtenu. L'outil lit la clé sans la modifier.
-   - Clé d'envoi : la même clé (`build.ps1 -play` signe déjà le .aab avec elle).
-   - Vérifier : l'empreinte SHA-256 du certificat de signature de l'appli affichée par Play commence par
-     `03:35:91:28:F3:30:7C:CC`, comme tous les APK publiés.
-   - Avant : sauvegarder `le-systeme.jks` et son mot de passe à deux endroits sûrs (clé USB, gestionnaire de
-     mots de passe). Cette clé signe GitHub et Play : sa perte bloquerait les mises à jour.
+3. Signature de l'appli : **laisser Google Play générer et garder la clé** (choix proposé par défaut au premier
+   envoi). La version Play est une appli à part, de nom de paquet `app.lesysteme.play` ; l'APK de GitHub reste
+   `app.lesysteme` avec la clé de `app-android/signature/`, qui n'est jamais envoyée à Google.
+   - Clé d'envoi : `app-android/signature-play/envoi-play.jks` (alias `envoi`, mot de passe dans le même dossier),
+     créée par la première compilation `build.ps1 -play`. Elle signe seulement le .aab envoyé à Google.
+     La sauvegarder ; si elle se perd, Google peut la remplacer (Signature de l'appli › réinitialiser la clé d'importation).
 4. Test fermé : envoyer `app-android/play/orionai.aab`, ajouter au moins 12 testeurs, les garder inscrits
    14 jours d'affilée (obligatoire pour les comptes personnels récents : la production n'est pas débloquée avant).
 5. Remplir la fiche et les déclarations ci-dessus.
 6. Demander l'accès à la production, puis publier.
 
 ## Bon à savoir
-- Avec ta propre clé (étape 3), la version Play et l'APK de GitHub s'installent l'une par-dessus l'autre, sans
-  désinstaller : la partie est gardée. Pour plus de sûreté (changement de téléphone, désinstallation),
-  Réglages › Sauvegarde de la partie exporte et réimporte toute la partie dans un fichier.
+- La version Play (`app.lesysteme.play`) et l'APK de GitHub (`app.lesysteme`) sont deux applis distinctes : elles ne
+  s'installent pas l'une par-dessus l'autre. Pour passer de l'une à l'autre : Réglages › Sauvegarde de la partie
+  › Exporter dans la première, puis Importer dans la seconde.
+- Ancienne appli Play `app.lesysteme` (3.17, envoyée le 18/12/2026 avec l'ancienne clé) : arrêter son test fermé et
+  la retirer de la vente. Google ne la supprime que si personne ne l'a installée. Ce nom de paquet reste réservé
+  sur Play, sans gêne : il sert toujours à la version GitHub.
 - Chaque nouvel envoi demande un numéro de version plus grand : `$versionCode` dans `app-android/build.ps1`.
 - Connexion Google (synchro) et fonctions vocales : à vérifier sur un vrai téléphone pendant le test fermé.
 - La vérification anti-copie de l'appli laisse passer les installations faites par le Play Store :

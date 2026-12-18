@@ -1,6 +1,8 @@
 # --- À NE JAMAIS PUBLIER ---
 # Clé de signature de l'app : avec elle, n'importe qui pourrait publier une fausse mise à jour.
 app-android/signature/
+# Clé d'envoi Google Play (signe seulement le .aab envoyé à Google).
+app-android/signature-play/
 *.jks
 *.keystore
 mot-de-passe.txt

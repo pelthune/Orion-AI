@@ -7,7 +7,8 @@
 #   -sdk  : le SDK Android (sinon ANDROID_HOME / ANDROID_SDK_ROOT, sinon %LOCALAPPDATA%\Android\Sdk)
 #           avec build-tools 35+ et platforms;android-36+
 #   -public : APK à partager publiquement, SANS le serveur de supabase.json (résultat : public\orionai.apk)
-#   -play   : fichier pour Google Play, toujours sans serveur (résultat : play\orionai.aab)
+#   -play   : fichier pour Google Play, toujours sans serveur (résultat : play\orionai.aab), paquet app.lesysteme.play,
+#             signé avec la clé d'envoi de signature-play\ (Google signe l'appli avec sa propre clé)
 #             demande bundletool dans outils\bundletool\ (github.com/google/bundletool/releases)
 param([string]$jdk = "", [string]$sdk = "", [switch]$public, [switch]$play, [switch]$diag)
 # -diag   : version publique de diagnostic des images (résultat : public\orionai-diag.apk)
@@ -170,7 +171,11 @@ if ($play) {
   "Google Play : fichier .aab"
   $bundletool = Get-ChildItem (Join-Path $root "outils\bundletool") -Filter "bundletool-all-*.jar" -ErrorAction SilentlyContinue | Select-Object -First 1
   if (-not $bundletool) { throw "bundletool introuvable : télécharge bundletool-all-*.jar dans app-android\outils\bundletool\" }
+  # Version Google Play : appli à part (nom de paquet $playPkg), signée par Google avec sa propre clé.
+  # L'APK public garde app.lesysteme et la clé de signature\ : les deux versions ne s'installent pas l'une sur l'autre.
+  $playPkg = "app.lesysteme.play"
   Run "$bt\aapt2.exe" @("link", "--proto-format", "-o", "$out\proto.apk", "-I", $jar, "--manifest", "$root\AndroidManifest.xml",
+    "--rename-manifest-package", $playPkg,
     "-A", "$out\assets", "-A", $web, "--min-sdk-version", "26", "--target-sdk-version", "36",
     "--version-code", $versionCode, "--version-name", $versionName, "$out\res.zip")
   # Module « base » au format attendu par bundletool (chemins avec des barres obliques).
@@ -185,7 +190,20 @@ if ($play) {
   New-Item -ItemType Directory -Force (Join-Path $root "play") | Out-Null
   $aab = Join-Path $root "play\orionai.aab"
   Run "$jdk\bin\java.exe" @("-jar", $bundletool.FullName, "build-bundle", "--modules=$out\base.zip", "--output=$out\unsigned.aab")
-  Run "$jdk\bin\jarsigner.exe" @("-keystore", $ks, "-storepass", $pw, "-keypass", $pw, "-sigalg", "SHA256withRSA", "-digestalg", "SHA-256", "-signedjar", $aab, "$out\unsigned.aab", "systeme")
+  # Clé d'envoi dédiée à Google Play (signature-play\), créée à la première compilation -play.
+  # Elle sert seulement à envoyer le .aab : Google signe l'appli avec sa propre clé. Si elle se perd, Google peut la remplacer.
+  $ksPlay = Join-Path $root "signature-play\envoi-play.jks"
+  $pwPlayFile = Join-Path $root "signature-play\mot-de-passe.txt"
+  if (-not (Test-Path $ksPlay)) {
+    New-Item -ItemType Directory -Force (Split-Path $ksPlay) | Out-Null
+    $pwNew = -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 24 | ForEach-Object { [char]$_ })
+    Set-Content -Path $pwPlayFile -Value $pwNew -Encoding ascii -NoNewline
+    Run "$jdk\bin\keytool.exe" @("-genkeypair", "-keystore", $ksPlay, "-alias", "envoi", "-keyalg", "RSA", "-keysize", "2048",
+      "-validity", "10000", "-storepass", $pwNew, "-keypass", $pwNew, "-dname", "CN=Orion AI envoi Play")
+    "   nouvelle clé d'envoi Google Play : $ksPlay (à sauvegarder)"
+  }
+  $pwPlay = (Get-Content $pwPlayFile -Raw).Trim()
+  Run "$jdk\bin\jarsigner.exe" @("-keystore", $ksPlay, "-storepass", $pwPlay, "-keypass", $pwPlay, "-sigalg", "SHA256withRSA", "-digestalg", "SHA-256", "-signedjar", $aab, "$out\unsigned.aab", "envoi")
   Run "$jdk\bin\java.exe" @("-jar", $bundletool.FullName, "validate", "--bundle=$aab") | Out-Null
-  "AAB prêt : $aab ($([math]::Round((Get-Item $aab).Length / 1KB)) Ko) · version $versionName (code $versionCode)"
+  "AAB prêt : $aab ($([math]::Round((Get-Item $aab).Length / 1KB)) Ko) · version $versionName (code $versionCode) · paquet $playPkg"
 }
